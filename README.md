@@ -78,7 +78,7 @@ The installer builds from source. It reads the server name and address from your
 **Already flashed the public Mesh Extender file? Start at step 2.** A USB charger supplies power. The public file starts without your Thread network.
 
 1. Leave the first radio on Unraid. Flash the [Mesh Extender](#firmware-downloads) on a second board with [ESPHome Web](https://web.esphome.io/). Close the flasher.
-2. Connect the second board to your computer with a USB data cable. Open **Thread Network → USB setup**. Download the helper and run the commands shown for your computer.
+2. Connect the second board to a PC or Mac with a USB data cable. It never needs a USB connection to Unraid. Open **Thread Network → USB setup**. Download the helper and run the commands on the computer with the USB cable.
 3. Check for **READY**, verify the network and port, then type **JOIN**. After the save confirmation, move the board to a charger near the first antenna.
 4. Allow a few minutes. Select **Refresh map**. Look for an attached child or a second router with a link. Thread assigns roles automatically. [Check forwarding and placement](docs/routers.md#5-verify-forwarding).
 

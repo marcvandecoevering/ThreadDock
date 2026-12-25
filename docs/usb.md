@@ -6,6 +6,12 @@ Use this guide for the **second XIAO ESP32-C6** running the public [Mesh Extende
 
 **Leave the first board on the server.** It runs [USB RCP firmware](radio.md). For a file named `td-extender-…-private.bin`, go to [Private builder images](#private-builder-images).
 
+| Where | What to do |
+| --- | --- |
+| Unraid server | Keep board 1 connected. ThreadDock supplies the network over your LAN. |
+| Windows, Linux or Mac desktop or laptop | Plug in board 2 and run the USB helper here. Skip the Unraid terminal. |
+| USB wall charger | Power board 2 here after saving the network. It never needs a USB connection to Unraid. |
+
 ## Connect after flashing
 
 1. Confirm that **Thread Network** shows the network you want to extend. Choose **USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
