@@ -1,0 +1,101 @@
+import {rpc,perform,datasetInfo,ActionError} from './actions.mjs'
+import http from 'node:http'
+import {readFileSync as read,existsSync} from 'node:fs'
+import {isIPv4} from 'node:net'
+import {hostname} from 'node:os'
+const env=process.env, ip=env.LAN_IP, nic=env.BACKBONE_IF, port=8585
+if(!isIPv4(ip)||ip==='0.0.0.0'||!nic||!/^[-\w.]+$/.test(nic))throw Error('LAN_IP / BACKBONE_IF')
+const host=(env.SERVER_HOSTNAME||hostname()).trim().toLowerCase()
+const serverName=env.SERVER_NAME?.trim()||env.SERVER_HOSTNAME?.trim()||hostname()||'Local server'
+const allowedHosts=new Set(['localhost','127.0.0.1',ip])
+if(/^[a-z0-9][a-z0-9_.-]*$/.test(host)&&!isIPv4(host)){
+ allowedHosts.add(host)
+ if(!host.includes('.'))allowedHosts.add(host+'.local')
+}
+const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript'][i]]]))
+const text=v=>String(v??'').replace(/[\x00-\x1f]/g,'').slice(0,100)
+async function matter(){
+ try{
+  const {info,result}=await rpc(ip,'get_nodes',{},4200)
+  const nodes=result.map(n=>{
+   const a=n.attributes??{}, id=text(n.node_id)
+   return {id,name:text(a['0/40/5']||a['0/40/3']||'Node '+id),model:text(a['0/40/3']),vendor:text(a['0/40/1']),online:n.available===true}
+  })
+  return {version:text(info.sdk_version),nodes,bluetooth:info.bluetooth_enabled===true,credentials:info.thread_credentials_set===true}
+ }catch{return null}
+}
+async function thread(){
+ try{
+  const r=await fetch('http://127.0.0.1:8586/node',{signal:AbortSignal.timeout(3200)})
+  if(!r.ok)return null
+  const n=await r.json()
+  const state=n.state??n.State
+  if(typeof state!=='string'||!state)return null
+  const meta=await datasetInfo().catch(()=>({configured:null}))
+  return {...meta,state:text(state),name:text(n.networkName??n.NetworkName),channel:text(meta.channel??n.channel??n.Channel),
+   rloc:text(n.rloc16??n.Rloc16),routers:text(n.routerCount??n.RouterCount??n.NumOfRouter??n.NumOfRouters),
+   version:text(n.version??n.Version)}
+ }catch{return null}
+}
+function setting(key){try{return read('/proc/sys/net/'+key,'utf8').trim()}catch{return ''}}
+const checks=()=>({
+ 'USB radio':existsSync('/dev/ttyUSB0'),'TUN interface':existsSync('/dev/net/tun'),
+ 'LAN interface':existsSync('/sys/class/net/'+nic),
+ 'IPv6 on LAN':setting('ipv6/conf/'+nic+'/disable_ipv6')==='0',
+ 'IPv6 forwarding':setting('ipv6/conf/all/forwarding')==='1',
+ 'IPv4 forwarding':setting('ipv4/ip_forward')==='1',
+ 'Router advertisements':setting('ipv6/conf/'+nic+'/accept_ra')==='2',
+ 'IPv6 route prefix':Number(setting('ipv6/conf/'+nic+'/accept_ra_rt_info_max_plen'))>=64
+})
+let cache,events=[],previous={}
+async function sample(){
+ const [t,m]=await Promise.all([thread(),matter()])
+ const time=Date.now(),state={'Thread':t?.state||'no response','Matter':m?'connected':'no response'}
+ for(const n of m?.nodes||[])state['Node '+n.id]=n.online?'online':'offline'
+ for(const [k,v] of Object.entries(state))if(previous[k]!==v)events.unshift({time,k,v})
+ previous=state;events.length=Math.min(80,events.length)
+ cache={ip,nic,serverName,time,thread:t,matter:m,checks:checks(),events}
+}
+async function loop(){try{await sample()}catch(e){console.error(e.message)}setTimeout(loop,10000)}
+loop()
+let busy=false
+async function action(req,res){
+ const send=(status,message)=>res.writeHead(status).end(JSON.stringify({message}))
+ res.setHeader('Content-Type','application/json')
+ if(req.headers.origin!=='http://'+req.headers.host||req.headers['x-threaddock']!=='1'||req.headers['content-type']!=='application/json')
+  return send(403,'Use the local ThreadDock dashboard.')
+ if(busy)return send(409,'Another request is running. Please wait.')
+ busy=true
+ try{
+  let body=''
+  for await(const chunk of req){
+   body+=chunk
+   if(body.length>2048)return send(413,'Input too long.')
+  }
+  let input
+  try{input=JSON.parse(body)}catch{return send(400,'Invalid request.')}
+  const result=await perform(input,ip,thread)
+  if(input.action!=='check')await sample()
+  send(200,result.message)
+ }catch(e){send(400,e instanceof ActionError?e.message:'Request failed. Check Diagnostics before retrying.')}
+ finally{busy=false}
+}
+http.createServer((req,res)=>{
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+ if(!allowedHosts.has(req.headers.host?.split(':')[0].toLowerCase()))return res.writeHead(403).end()
+ if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
+ if(req.method!=='GET')return res.writeHead(405).end()
+ const path=req.url.split('?')[0]
+ if(path==='/api/status'||path==='/health'){
+  const ok=cache&&Date.now()-cache.time<35000
+  const health=ok&&cache.thread&&cache.matter
+  res.setHeader('Content-Type','application/json')
+  if(path==='/health')return res.writeHead(health?200:503).end(JSON.stringify({ready:!!health}))
+  return res.writeHead(ok?200:503).end(JSON.stringify(ok?cache:{}))
+ }
+ const item=files.get(path==='/'?'/index.html':path)
+ if(!item)return res.writeHead(404).end()
+ res.setHeader('Content-Type',item[1]+'; charset=utf-8');res.end(item[0])
+}).listen(port,ip,()=>console.log('ThreadDock http://'+ip+':8585'))

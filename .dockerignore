@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!web/
+!web/**
+!root/
+!root/**

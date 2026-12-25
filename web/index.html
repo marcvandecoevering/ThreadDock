@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+<body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
+<nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.2.0</small></footer></aside>
+<main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
+<p id="alert" hidden></p>
+<section id="overview">
+<a class="next" id="next" href="#setup" hidden><span id="nextText"></span><span>Getting started →</span></a>
+<div class="hero"><div><div class="label">THREAD NETWORK</div><h2 id="name">Connecting…</h2><div id="state"></div><div class="facts"><div>Role<b id="role">–</b></div><div>Routers<b id="routers">–</b></div><div>Channel<b id="channel">–</b></div><div>RLOC16<b id="rloc">–</b></div></div></div>
+<svg viewBox="0 0 360 245" aria-hidden="true"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff38"/></pattern></defs><rect width="360" height="245" fill="url(#grid)"/><g stroke="#bdfa9f48" fill="none"><circle cx="178" cy="122" r="62"/><circle cx="178" cy="122" r="97"/><circle cx="178" cy="122" r="138"/><path stroke-dasharray="4 5" d="M55 60L178 122L251 58M178 122L271 155L308 77M178 122L119 199"/></g><g fill="#c2f78f"><circle cx="178" cy="122" r="38"/><circle cx="55" cy="60" r="6"/><circle cx="251" cy="58" r="6"/><circle cx="271" cy="155" r="8"/><circle cx="308" cy="77" r="4"/><circle cx="119" cy="199" r="6"/></g><g stroke="#113936" stroke-width="4" fill="none" stroke-linecap="round"><path d="M167 111q-10 11 0 22m22-22q10 11 0 22M161 105q-16 17 0 34m34-34q16 17 0 34"/><circle cx="178" cy="122" r="4" fill="#113936"/></g></svg></div>
+<div class="tiles"><article><div class="between"><strong>OpenThread</strong><span id="ot"></span></div><small id="radio">USB radio</small></article><article><div class="between"><strong>Matter.js</strong><span id="ms"></span></div><small id="version"></small></article><article><div class="between"><strong>Host checks</strong><a href="#diagnostics" id="score">–</a></div><small id="nic"></small></article></div>
+</section>
+<section id="devices"><div class="between"><h2>Devices <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
+<div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name or brand"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline</option></select></div>
+<article id="list"></article></section>
+<section id="diagnostics" hidden><article id="checks"></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
+<section id="activity" hidden><article id="events"></article><p>Up to 80 recent changes since the dashboard started. Status is sampled every ten seconds.</p></section>
+<section id="connections" hidden><article>
+<div class="label">OPTIONAL INTEGRATION</div><h2>Home Assistant</h2>
+<p>ThreadDock works on its own. To use your devices in Home Assistant, open <strong>Settings → Devices &amp; services → Add integration</strong>.</p>
+<ol><li>Add <strong>OpenThread Border Router</strong> with the HTTP address below. In Thread, check the preferred network.</li>
+<li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
+<div id="urls"></div><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
+<label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
+<small>This optional checklist item is saved in this browser.</small>
+</article></section>
+<section id="setup" hidden>
+<article class="guide">
+<div class="between"><h2>Set up ThreadDock</h2><em id="progress">Checking…</em></div>
+<progress id="steps" max="4" value="0" aria-label="Setup progress"></progress>
+<div class="step"><span></span><div><h3>Connect the radio</h3><p id="radioTip"></p></div></div>
+<div class="step"><span></span><div><h3>Check the host</h3><p id="hostTip"></p><a href="#diagnostics">View diagnostics →</a></div></div>
+<div class="step"><span></span><div><h3>Create or join a Thread network</h3><p id="networkTip"></p>
+<form id="networkForm" hidden>
+<label>Network setup<select id="netMode"><option value="create">Create a new network</option><option value="join">Join an existing network</option></select></label>
+<label id="newName">Network name<input id="networkName" maxlength="16" placeholder="Workshop"></label>
+<label id="joinData" hidden>Active dataset TLVs<input id="dataset" type="password" autocomplete="off" placeholder="Paste the complete hexadecimal dataset"></label>
+<small>Only use a trusted LAN. A dataset contains private keys. Do not send it to support.</small>
+<button class="primary" id="netSubmit">Create network</button>
+</form>
+<button id="resume" hidden>Enable saved network</button><button id="sync" hidden>Sync credentials to Matter</button>
+<p id="networkResult" role="status" hidden></p></div></div>
+<div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><button data-add>Add device</button></div></div>
+<div class="step"><span></span><div><h3>Connect Home Assistant <em>Optional</em></h3><p>Use your devices in automations on another server.</p><a href="#connections">Show integration addresses →</a></div></div>
+</article>
+<p><a href="https://github.com/marcvandecoevering/ThreadDock#readme" target="_blank" rel="noreferrer">Read the installation guide ↗</a></p>
+</section>
+</main>
+<dialog id="pairDialog" aria-labelledby="pairTitle">
+<div class="between"><div><div class="label">MATTER</div><h2 id="pairTitle">Add device</h2></div><button id="closeDialog" aria-label="Close">×</button></div>
+<form id="pairForm">
+<fieldset id="pairFields">
+<legend>How is the device connected?</legend>
+<label class="method"><input type="radio" name="mode" value="network" checked><span>Already on the network<small>Use an open pairing window or a new sharing code.</small></span></label>
+<label class="method"><input type="radio" name="mode" value="ble"><span>New Thread device<small>Use Bluetooth on the server for first setup.</small></span></label>
+<p id="modeHint"></p>
+<div id="codeArea">
+<label>Matter setup code<input type="password" id="pairCode" maxlength="280" placeholder="11 or 21 digits, or MT:…" autocomplete="off" spellcheck="false"></label>
+<label class="upload">Choose QR image<input id="qr" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<small>QR images stay in this browser. Only the setup code goes to your local server.</small>
+</div>
+</fieldset>
+<p role="status" id="pairResult" hidden></p>
+<div class="actions"><a id="pairHelp" href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/pairing.md" target="_blank" rel="noreferrer">Pairing guide ↗</a>
+<button id="pairSubmit" class="primary">Check code</button></div>
+</form>
+</dialog>
+<script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/app.js"></script></body></html>

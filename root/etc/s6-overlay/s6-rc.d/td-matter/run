@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv bash
+set -eu
+cd /app
+export THREAD_REST_PROBE_PORT=8586 STORAGE_PATH=/data/matter PORT=5580 LISTEN_ADDRESS="${LAN_IP:?}" PRIMARY_INTERFACE="${BACKBONE_IF:?}" HOME=/data/matter LOG_LEVEL=info TZ=Europe/Amsterdam
+exec setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs --bounding-set=-all /usr/local/bin/node node_modules/matter-server/dist/esm/MatterServer.js

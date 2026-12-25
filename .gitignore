@@ -1,0 +1,10 @@
+*.gz
+*.zip
+__pycache__/
+*.log
+*-before.conf
+*.local.sh
+SHA256SUMS
+SOURCE.sha256
+.env
+.env.*

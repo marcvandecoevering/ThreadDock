@@ -1,0 +1,50 @@
+#!/bin/bash
+set -eu
+: "${LAN_IP:?Set LAN_IP to the Unraid LAN IPv4 address}"
+: "${BACKBONE_IF:?Set BACKBONE_IF}"
+[[ "$LAN_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ && "$LAN_IP" != 0.0.0.0 && "$BACKBONE_IF" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 2
+[[ -d "/sys/class/net/$BACKBONE_IF" ]] || { echo "LAN interface missing"; exit 2; }
+[[ -c /dev/ttyUSB0 && -c /dev/net/tun ]] || { echo "Missing radio or TUN"; exit 2; }
+# Apply the LAN restrictions before any of the three services can listen.
+: "${LAN_CIDR:?Set LAN_CIDR}"
+ensure_rule() {
+    local tool=$1
+    shift
+    "$tool" -w -C INPUT "$@" 2>/dev/null || "$tool" -w -I INPUT 1 "$@"
+}
+ports=(-p tcp -m multiport --dports 5580,8585,8586)
+iptables -w -S TD_LAN >/dev/null 2>&1 || iptables -w -N TD_LAN
+iptables -w -F TD_LAN
+iptables -w -A TD_LAN -i lo -j RETURN
+iptables -w -A TD_LAN -i "$BACKBONE_IF" -s "$LAN_CIDR" -d "$LAN_IP" -j RETURN
+if [[ -d "/sys/class/net/shim-$BACKBONE_IF" ]]; then
+    iptables -w -A TD_LAN -i "shim-$BACKBONE_IF" -s "$LAN_CIDR" -d "$LAN_IP" -j RETURN
+fi
+iptables -w -A TD_LAN -j DROP
+ensure_rule iptables "${ports[@]}" -j TD_LAN
+ensure_rule ip6tables "${ports[@]}" '!' -i lo -j DROP
+
+# Configure just this interface, without installing a new default route.
+set_ipv6() {
+    local path="/td-ipv6/$1"
+    if [[ $(cat "$path") != "$2" ]]; then echo "$2" > "$path"; fi
+}
+if [[ $(cat /td-ipv6/disable_ipv6) == 1 ]]; then
+    set_ipv6 autoconf 0
+    set_ipv6 accept_ra_defrtr 0
+fi
+set_ipv6 accept_ra 2
+set_ipv6 accept_ra_rt_info_max_plen 64
+set_ipv6 disable_ipv6 0
+for attempt in {1..15}; do
+    if grep -Eq "^fe80.* 20 (80|00) +$BACKBONE_IF$" /proc/net/if_inet6; then break; fi
+    sleep 1
+done
+grep -Eq "^fe80.* 20 [0-9a-f]* +$BACKBONE_IF$" /proc/net/if_inet6 || { echo 'Missing link-local IPv6 address'; exit 1; }
+umask 077
+install -d -m 700 -o 1000 -g 1000 /data/matter
+install -d -m 700 /data/thread
+umask 022
+export DEVICE=/dev/ttyUSB0 FLOW_CONTROL=0 BAUDRATE=460800 FIREWALL=1 NAT64=1 AUTOFLASH_FIRMWARE=0 OTBR_REST_PORT=8586 OTBR_LOG_LEVEL=info TREL_IF="$BACKBONE_IF"
+unset NETWORK_DEVICE THREAD_BETA OTBR_WEB
+exec /init
