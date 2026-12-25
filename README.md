@@ -97,7 +97,7 @@ The installer builds from source. It reads the server name and address from your
 
 ## Name your routers
 
-Open **Devices → Thread routers → Rename**. Choose a unique name and save it. ThreadDock remembers the name when the router number changes. Install the [optional Home Assistant integration](docs/router-names.md#optional-home-assistant-integration) to see router names, roles and signal strength in Home Assistant. Existing entity IDs stay unchanged.
+Open **Devices → Thread routers → Rename**. Choose a unique name and save it. ThreadDock remembers the name when the router number changes. Install the [optional Home Assistant integration](docs/router-names.md#optional-home-assistant-integration) to see router names, roles and signal strength in Home Assistant. With integration 0.3.3 or later, renaming or resetting a router also updates its Home Assistant sensor IDs. Check references in automations and dashboards.
 
 <details>
 <summary>Preview the device list and the rename window</summary>

@@ -113,6 +113,7 @@ def frontend():
   page.locator('#search').blur()
   shot('devices')
   page.locator('#routerDevices button').nth(1).click()
+  expect(page.locator('#renameDialog')).to_contain_text('sensor IDs')
   shot('rename')
   page.locator('#resetName').click()
   expect(page.locator('#routerDevices')).to_contain_text('Router 21')

@@ -33,7 +33,7 @@
 <div class="between"><h2 id="renameTitle">Rename router</h2><button id="cancelRename" type="button" aria-label="Close rename">×</button></div>
 <p id="routerIdentity"></p>
 <label>Device name<input id="routerName" maxlength="64" required autocomplete="off"></label>
-<small>Used in Devices, the network map and the optional <a href="#connections" id="nameHelp">ThreadDock integration</a> for Home Assistant. Existing entity IDs stay the same.</small>
+<small>With the <a href="#connections" id="nameHelp">Home Assistant integration</a> 0.3.3 or later, saving or resetting a name also changes this router’s sensor IDs. Check references in your automations and dashboards afterwards.</small>
 <p role="status" id="nameError" hidden></p>
 <div class="actions"><button id="resetName" type="button">Use default</button><button class="primary" id="saveName">Save name</button></div>
 </form></dialog></section>
@@ -46,7 +46,7 @@
 <li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
 <div id="urls"></div>
 <h3>Thread router names</h3>
-<p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name. A manual name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
+<p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name and, from integration 0.3.3, the sensor IDs. A manual display name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
 <label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
 <small>This optional checklist item is saved in this browser.</small>
 </article></section>
@@ -66,7 +66,7 @@
 </form>
 <button id="resume" hidden>Enable saved network</button><button id="sync" hidden>Sync credentials to Matter</button>
 <p id="networkResult" role="status" hidden></p></div></div>
-<div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><button data-add>Add device</button></div></div>
+<div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><small>Check the pairing method under Add device. A Thread radio alone cannot provide Bluetooth setup.</small><button data-add>Add device</button></div></div>
 <div class="step"><span></span><div><h3>Connect Home Assistant <em>Optional</em></h3><p>Use your devices in automations on another server.</p><a href="#connections">Show integration addresses →</a></div></div>
 </article>
 <p><a href="https://github.com/marcvandecoevering/ThreadDock#readme" target="_blank" rel="noreferrer">Read the installation guide ↗</a></p>

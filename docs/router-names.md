@@ -20,7 +20,7 @@ Names are saved on the server in `dashboard/routers.json` inside the ThreadDock 
 
 Thread routing works without these steps. Install this custom integration to see individual routers in the Home Assistant device registry and follow the names you set in ThreadDock. The integration reads your local inventory. It needs no additional container, cloud account, MQTT broker or Home Assistant token on the server.
 
-1. Update ThreadDock to **0.3.2** or later. Open **Devices** and verify your routers. Set your names first if you want Home Assistant to use them when generating the initial entity IDs.
+1. Update ThreadDock to **0.3.2** or later. Open **Devices** and verify your routers. For automatic sensor renaming, install version **0.3.3** or later of the Home Assistant integration. Existing users should update the full integration folder and restart Home Assistant. Keep the existing configuration entry.
 2. Back up Home Assistant. Download the [source archive](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/main.zip) and review [the integration files](../custom_components/threaddock/manifest.json). Copy the complete `custom_components/threaddock` folder, including `translations`, to the Home Assistant configuration directory. The manifest should be at `/config/custom_components/threaddock/manifest.json`.
 3. Check the configuration and restart Home Assistant once. Under **Settings → Devices & services → Add integration**, search for **ThreadDock**. Enter the private IPv4 address of your ThreadDock server without a port. Use the address shown in **Connections**.
 4. Open **ThreadDock → Devices** in Home Assistant. Look for each router's status sensor and, for remote routers, a signal sensor in dBm. New routers appear automatically. Give the first scan and synchronization about a minute.
@@ -33,8 +33,12 @@ Home Assistant polls `http://SERVER_IP:8585/api/routers` every 30 seconds. Keep 
 | --- | --- |
 | ThreadDock device list and map | Use the saved name |
 | Home Assistant device name | Updates on the next poll unless a manual name in Home Assistant takes priority |
-| Existing Home Assistant entity IDs | Remain unchanged to preserve automations |
+| ThreadDock sensor IDs | Follow explicit renames and **Use default** in integration 0.3.3 and later |
 | Matter products and Thread network name | Stay unchanged |
+
+For example, rename a remote router to `Thread - Hallway` and wait for the next poll. The status sensor becomes `sensor.thread_hallway_status` and the signal sensor becomes `sensor.thread_hallway_signal_strength`. The local border router has only the status sensor. The original sensor registrations and unique IDs are preserved. If either ID is occupied, both names use the same free numbered prefix, such as `sensor.thread_hallway_2_status`.
+
+**Review references after saving or resetting a name.** Home Assistant automations, scripts, templates, dashboards and external tools that use a literal entity ID may need an edit. ThreadDock does not rewrite these references. See [Home Assistant entity naming](https://www.home-assistant.io/docs/configuration/customizing-devices/). A change in Thread router number or role alone does not trigger an ID rename.
 
 If a name does not update, check the device's manual name in Home Assistant. Remove the manual override to follow the name from ThreadDock. Renaming in Home Assistant does not write back to ThreadDock.
 

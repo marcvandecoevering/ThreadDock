@@ -50,6 +50,7 @@ node tests/mesh.mjs
 node tests/routers.mjs
 python tests/server_identity.py
 python tests/usb.py
+python tests/entity_ids.py
 python tests/flow.py
 ```
 

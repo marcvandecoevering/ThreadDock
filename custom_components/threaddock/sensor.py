@@ -1,14 +1,24 @@
 """Publish named Thread routers as Home Assistant devices."""
+import logging
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import slugify
+
+from .entity_ids import alias_changed, rename_sensors
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     registry = dr.async_get(hass)
+    entities = er.async_get(hass)
     added = set()
+    aliases = {}
 
     @callback
     def sync():
@@ -18,8 +28,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
             lookup = getattr(registry, "async_get_device_by_identifier", None)
             device = (lookup(ident, entry.entry_id) if lookup
                       else registry.async_get_device(identifiers={ident}))
+            if device and alias_changed(aliases.get(key), device.name, item):
+                try:
+                    rename_sensors(entities, hass.states, entry, ident[1], slugify(item["name"]))
+                except Exception:
+                    _LOGGER.exception("Router entity ID update failed. Will retry next poll")
+                    continue
+            aliases[key] = item.get("alias") or ""
             if device and device.name != item["name"]:
-                # Preserve the user's own Home Assistant override and entity IDs.
+                # Preserve any explicit Home Assistant display name override.
                 registry.async_update_device(device.id, name=item["name"])
             if key not in added:
                 added.add(key)
@@ -42,16 +59,20 @@ class RouterSensor(CoordinatorEntity, SensorEntity):
         self.kind = kind
         self._attr_translation_key = kind
         self._attr_unique_id = f"{ident[1]}_{kind}"
-        item = coordinator.data[key]
-        self._attr_device_info = dr.DeviceInfo(
-            identifiers={ident}, name=item["name"], manufacturer="ThreadDock",
-            model="Thread Border Router" if item["local"] else "Thread Router",
-        )
+        self.ident = ident
         if kind == "signal":
             self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
             self._attr_native_unit_of_measurement = "dBm"
         else:
             self._attr_icon = "mdi:access-point-network"
+
+    @property
+    def device_info(self):
+        item = self.coordinator.data[self.key]
+        return dr.DeviceInfo(
+            identifiers={self.ident}, name=item["name"], manufacturer="ThreadDock",
+            model="Thread Border Router" if item["local"] else "Thread Router",
+        )
 
     @property
     def available(self):
