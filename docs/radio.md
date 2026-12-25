@@ -24,4 +24,4 @@ Use the full path before the arrow in the serial listing. The installer stores i
 
 After [installation](../README.md#install-on-unraid), run `docker exec threaddock ot-ctl rcp version`. A firmware version followed by `Done` confirms radio communication. ThreadDock never flashes the radio automatically. The firmware version alone cannot verify physical antenna selection.
 
-For additional coverage, prepare the second board as a [standalone Thread router](network.md#add-a-router) with different firmware.
+For additional coverage, prepare the second board as a [standalone Thread router](network.md#add-a-router) with different firmware. Both public downloads target the external antenna. The USB extender image configures the RF control on GPIO3 and the external selection on GPIO14. These settings match the [Seeed board guide](https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/). You still need to attach the antenna and check the wireless link after setup.

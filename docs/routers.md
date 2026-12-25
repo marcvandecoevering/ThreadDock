@@ -93,4 +93,4 @@ docker exec threaddock ot-ctl meshdiag topology children
 
 Keep output with device identifiers private. See the [OpenThread CLI reference](https://openthread.io/reference/cli/commands) for table fields.
 
-**Test coverage** includes a physical single-router network, firmware compilation, both antenna selections and simulated multiple routers. The public extender accepted a dataset over physical USB. Check the live link and downstream reachability on your own network.
+**Hardware test** — The public extender joined a two-board network on a wall charger near the first radio. It initially appeared as a child and became a router after about a minute. Both routers reported link quality 3 and the extender replied to three direct pings. The delay can vary. No downstream child was available to test forwarding. [More test details](maintenance.md#testing)

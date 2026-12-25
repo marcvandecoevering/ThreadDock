@@ -15,7 +15,7 @@ Use this guide for the **second XIAO ESP32-C6** running the public [Mesh Extende
 ## Connect after flashing
 
 1. Confirm that **Thread Network** shows the network you want to extend. Choose **USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
-2. On a new board, attach the antenna with power off. Connect only the extender to a computer with a USB data cable. In [ESPHome Web](https://web.esphome.io/), select **Connect → Install** and the public Mesh Extender file. Check the port carefully. Flashing replaces the installed program. Close the flasher and all serial monitors when finished.
+2. This public image targets the **external 2.4 GHz antenna**. With the power off, fit the antenna to the U.FL socket. If you want the built-in antenna, select **Built-in** in the [private builder](routers.md#2-prepare-a-private-firmware-file) instead. Connect only the extender to a computer with a USB data cable. In [ESPHome Web](https://web.esphome.io/), select **Connect → Install** and the public Mesh Extender file. Check the port carefully. Flashing replaces the installed program. Close the flasher and all serial monitors when finished.
 3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
 
 ```powershell
@@ -61,6 +61,8 @@ Use `python3` in place of `py` for the other commands. If necessary, append `--p
 | CHILD | Check **Attached children** on the map. Thread decides whether to promote the board to router. |
 | ROUTER or LEADER | Look for both boards on the same live map and check the link in both directions. Either board can become leader. |
 | Both report LEADER and the map shows only one router | They may be in separate [Thread partitions](https://openthread.io/guides/thread-primer/node-roles-and-types). Move the extender close to the radio, away from metal, power-cycle it and refresh after a few minutes. Check the antenna selection and original network if this persists. |
+
+During a physical test the wall-powered extender first appeared as a child under the server and became a router after about a minute. If the **Routers** count is still one, select **This server → Attached children** and wait before troubleshooting. A child can answer a ping even before it takes a router role. When moving the board to its final position, take it one room at a time and check the link again after each move.
 
 A connection between two routers shows mesh membership. For evidence of relaying traffic, select a remote router with a child and use [Test path](routers.md#5-verify-forwarding). With just two boards there may be no downstream traffic to test.
 

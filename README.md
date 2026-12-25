@@ -24,7 +24,7 @@ Use the file for your board's role. Both downloads are for the **Seeed Studio XI
 | Board | Download | After flashing |
 | --- | --- | --- |
 | 1 · Server radio | [USB RCP · External antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) | [Fit the external antenna](docs/radio.md) before powering up. Keep it on the Unraid USB port. |
-| 2 · Additional Thread router | [Mesh Extender · USB Setup (.factory.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin) | [Configure once over USB](docs/usb.md) before using a wall charger. |
+| 2 · Additional Thread router | [Mesh Extender · External antenna · USB Setup (.factory.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin) | [Configure once over USB](docs/usb.md) before using a wall charger. |
 
 [SHA-256 checksums](firmware/downloads/checksums.sha256) · [Download the USB helper](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) · [Firmware origins](THIRD_PARTY.md)
 
