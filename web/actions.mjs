@@ -56,7 +56,7 @@ export async function datasetInfo(){
  if(!Number.isInteger(channel))fail('Unable to verify the current Thread network.')
  return {configured:true,channel}
 }
-function validTlv(hex){
+export function validTlv(hex){
  if(typeof hex!=='string'||!/^(?:[0-9a-f]{2}){10,254}$/i.test(hex))return false
  const bytes=Buffer.from(hex,'hex'),seen=new Map()
  for(let i=0;i<bytes.length;){
@@ -124,4 +124,13 @@ export async function perform(input,ip,readThread){
  const response=await rpc(ip,'commission_with_code',{code,network_only:input.mode==='network'},180000)
  if(response.result?.node_id==null)fail('No node ID returned. Check Devices before retrying.')
  return {message:'Device paired. Look for node '+String(response.result.node_id).slice(0,24)+' in Devices.'}
+}
+
+export async function activeForBuild(readThread){
+ const t=await readThread()
+ if(!attached(t)||!t.configured)fail('Connect the Thread network first.')
+ const response=await ot(active,{headers:{Accept:'text/plain'}})
+ const hex=(await response.text()).trim()
+ if(response.status!==200||!validTlv(hex))fail('The active dataset could not be verified.')
+ return hex
 }

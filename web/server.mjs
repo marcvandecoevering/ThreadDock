@@ -1,8 +1,11 @@
-import {rpc,perform,datasetInfo,ActionError} from './actions.mjs'
+import {lookup} from './mesh-client.mjs'
+import {loadTemplate} from './firmware.mjs'
+import {rpc,activeForBuild,perform,datasetInfo,ActionError} from './actions.mjs'
 import http from 'node:http'
 import {readFileSync as read,existsSync} from 'node:fs'
 import {isIPv4} from 'node:net'
 import {hostname} from 'node:os'
+const buildFirmware=loadTemplate()
 const env=process.env, ip=env.LAN_IP, nic=env.BACKBONE_IF, port=8585
 if(!isIPv4(ip)||ip==='0.0.0.0'||!nic||!/^[-\w.]+$/.test(nic))throw Error('LAN_IP / BACKBONE_IF')
 const host=(env.SERVER_HOSTNAME||hostname()).trim().toLowerCase()
@@ -12,7 +15,7 @@ if(/^[a-z0-9][a-z0-9_.-]*$/.test(host)&&!isIPv4(host)){
  allowedHosts.add(host)
  if(!host.includes('.'))allowedHosts.add(host+'.local')
 }
-const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript'][i]]]))
+const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js','network.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript','text/javascript'][i]]]))
 const text=v=>String(v??'').replace(/[\x00-\x1f]/g,'').slice(0,100)
 async function matter(){
  try{
@@ -54,7 +57,7 @@ async function sample(){
  for(const n of m?.nodes||[])state['Node '+n.id]=n.online?'online':'offline'
  for(const [k,v] of Object.entries(state))if(previous[k]!==v)events.unshift({time,k,v})
  previous=state;events.length=Math.min(80,events.length)
- cache={ip,nic,serverName,time,thread:t,matter:m,checks:checks(),events}
+ cache={builder:!!buildFirmware,ip,nic,serverName,time,thread:t,matter:m,checks:checks(),events}
 }
 async function loop(){try{await sample()}catch(e){console.error(e.message)}setTimeout(loop,10000)}
 loop()
@@ -74,6 +77,21 @@ async function action(req,res){
   }
   let input
   try{input=JSON.parse(body)}catch{return send(400,'Invalid request.')}
+  if(input?.action==='firmware'){
+   if(!buildFirmware)return send(503,'Install the XIAO firmware template first.')
+   if(input.confirm!==true||!['external','internal'].includes(input.antenna))return send(400,'Confirm the antenna and file protection first.')
+   const bytes=buildFirmware(await activeForBuild(thread),input.antenna)
+   res.setHeader('Content-Type','application/octet-stream')
+   res.setHeader('Content-Disposition','attachment; filename="td-extender-'+input.antenna+'-private.bin"')
+   res.setHeader('Content-Length',bytes.length)
+   return res.end(bytes)
+  }
+  if(input?.action==='test-child'){
+   if(typeof input.child!=='string'||!/^0x[0-9a-f]{4}$/.test(input.child))return send(400,'Select a child.')
+   const r=await lookup(input.child)
+   if(typeof r.reply!=='boolean')return send(409,'Refresh the map and wait ten seconds before retrying.')
+   return send(200,r.reply?'Reply received from '+input.child+' via its Thread parent.':'No reply from '+input.child+'. A sleepy device can miss a request. Wake it and retry.')
+  }
   const result=await perform(input,ip,thread)
   if(input.action!=='check')await sample()
   send(200,result.message)
@@ -88,6 +106,14 @@ http.createServer((req,res)=>{
  if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
  if(req.method!=='GET')return res.writeHead(405).end()
  const path=req.url.split('?')[0]
+ if(path==='/api/mesh'){
+  res.setHeader('Content-Type','application/json')
+  lookup('mesh').then(mesh=>{
+   const ok=mesh.routers?.[0]?.local&&mesh.routers[0].rloc===cache?.thread?.rloc?.toLowerCase()
+   res.writeHead(ok?200:503).end(JSON.stringify(ok?mesh:{}))
+  }).catch(()=>res.writeHead(503).end('{}'))
+  return
+ }
  if(path==='/api/status'||path==='/health'){
   const ok=cache&&Date.now()-cache.time<35000
   const health=ok&&cache.thread&&cache.matter

@@ -8,3 +8,6 @@ SHA256SUMS
 SOURCE.sha256
 .env
 .env.*
+*.bin
+.esphome/
+secrets.yaml

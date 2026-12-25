@@ -23,7 +23,7 @@ if [[ -n "${BLUETOOTH_ADAPTER:-}" ]]; then
  [[ "$BLUETOOTH_ADAPTER" =~ ^[0-9]+$ && -d "/sys/class/bluetooth/hci$BLUETOOTH_ADAPTER" && -S /run/dbus/system_bus_socket ]] && pgrep -x bluetoothd >/dev/null || { echo "Check the selected HCI adapter and BlueZ"; exit 1; }
  bluetooth=(-e NOBLE_BINDINGS=dbus -e BLUETOOTH_ADAPTER="$BLUETOOTH_ADAPTER" -v /run/dbus:/run/dbus:ro)
 fi
-image=threaddock:0.2.0
+image=threaddock:0.3.0
 if [[ ! -e "$LAN-before.conf" ]]; then
  sysctl net/ipv6/conf/"$LAN"/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accept_ra_rt_info_max_plen} > "$LAN-before.conf"
 fi

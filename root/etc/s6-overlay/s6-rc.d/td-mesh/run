@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bash
+set -eu
+umask 007
+exec setpriv --regid=1001 --clear-groups --no-new-privs --bounding-set=-all /usr/local/bin/node /dock/probe.mjs

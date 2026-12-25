@@ -4,7 +4,7 @@
 
 ## Preflight
 
-Run from the Unraid terminal before installing. Use an x86-64 server with Docker, TUN support, an available USB radio and enough space for the two upstream images and the combined image. Only the combined container runs.
+Run from the Unraid terminal before installing. Use an x86-64 server with Docker, TUN support, an available USB radio and enough space for the two upstream images and the combined image. Only the combined container runs. To use the optional XIAO builder, [compile the template](firmware.md) before copying the source to the host.
 
 ```bash
 uname -m
@@ -36,7 +36,7 @@ For a different name, set `export SERVER_NAME='Workshop'` before installation. I
 
 ## What changes on the host
 
-The container uses host networking with NET_ADMIN. The dashboard runs as UID 1001 and Matter as UID 1000. The radio and TUN device are mapped explicitly. OpenThread manages its forwarding rules, IP sets and NAT64. The installer records interface settings in `<interface>-before.conf` on the first run. Store a separate copy.
+The container uses host networking with NET_ADMIN. The dashboard runs as UID 1001 and Matter as UID 1000. The radio and TUN device are mapped explicitly. A local helper in the same container reads OpenThread tables and handles a rate-limited echo test to a recently reported remote child. It communicates with the dashboard over a local Unix socket. It adds no listening TCP port. OpenThread manages its forwarding rules, IP sets and NAT64. The installer records interface settings in `<interface>-before.conf` on the first run. Store a separate copy.
 
 ThreadDock enables IPv6 on the selected interface, sets `accept_ra=2` and accepts route information prefixes up to /64. When IPv6 was disabled, it also disables automatic global addressing and default-router learning on that interface. Review these settings before using a host with custom IPv6 routing. Settings are reapplied when the container starts.
 

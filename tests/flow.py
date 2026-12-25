@@ -84,12 +84,14 @@ def frontend():
    d['time']=time.time()*1000
    route.fulfill(json=d)
   page.route('**/api/status',fixture)
+  sample=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
+  page.route('**/api/mesh',lambda route:route.fulfill(json=sample))
   page.goto(url+'/#overview')
   expect(page.locator('#name')).to_have_text('Workshop')
   expect(page.locator('#channel')).to_have_text('15')
   expect(page.locator('#score')).to_contain_text('8 / 8')
   def shot(name):
-   page.screenshot(path=root/'docs/images'/f'{name}.png',animations='disabled')
+   page.screenshot(path=root/'docs/images'/f'{name}.png',animations='disabled',full_page=(name=='network'))
   shot('overview')
   page.locator('header [data-add]').click()
   shot('pairing')
@@ -116,13 +118,42 @@ def frontend():
   expect(page.locator('#title')).to_have_text('Getting started')
   expect(page.locator('#progress')).to_have_text('4 of 4 complete')
   shot('setup')
+  page.locator('nav [href="#network"]').click()
+  expect(page.locator('#meshCount')).to_have_text('3')
+  page.locator('#routerList button').nth(1).click()
+  expect(page.locator('#routeDetail')).to_contain_text('0x5402')
+  expect(page.locator('#routeDetail')).to_contain_text('R29')
+  shot('network')
+  def reply(route):
+   assert route.request.post_data_json=={'action':'test-child','child':'0x5402'}
+   route.fulfill(json={'message':'Reply received from 0x5402 via its Thread parent.'})
+  page.route('**/api/action',reply,times=1)
+  page.get_by_role('button',name='Test path').click()
+  expect(page.locator('#pathResult')).to_contain_text('Reply received')
+  page.locator('#routerList button').first.click()
+  page.locator('#routerList button').nth(1).click()
+  page.locator('#addRouter').click()
+  expect(page.locator('#makeFirmware')).to_be_disabled()
+  expect(page.locator('#routerDialog .step > span')).to_have_text(['1','2','3'])
+  if (root/'firmware/router-base.bin').exists():
+   shot('builder')
+   page.locator('#privateFile').check()
+   with page.expect_download() as save:
+    page.locator('#makeFirmware').click()
+   fw=save.value.path().read_bytes()
+   assert b'TD03-ESP32C6-FTDE' in fw and bytes.fromhex(dataset) in fw
+   save.value.delete()
+  page.locator('#seeMap').click()
   page.set_viewport_size(dict(width=390,height=844))
-  for tab in ['overview','devices','connections','setup','diagnostics','activity']:
+  page.locator('#addRouter').click()
+  assert page.locator('#routerDialog').evaluate('(d)=>d.scrollWidth<=d.clientWidth')
+  page.locator('#closeRouter').click()
+  for tab in ['network','overview','devices','connections','setup','diagnostics','activity']:
    page.goto(url+'/#'+tab)
    page.wait_for_function('document.querySelector("nav a.active").hash===location.hash')
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),tab
   page.locator('header [data-add]').click()
-  assert page.locator('dialog').evaluate('(d)=>d.scrollWidth<=d.clientWidth')
+  assert page.locator('#pairDialog').evaluate('(d)=>d.scrollWidth<=d.clientWidth')
   page.locator('#pairCode').fill('3497-011-2332')
   page.locator('#pairSubmit').click()
   expect(page.locator('#pairSubmit')).to_have_text('Pair device')
@@ -137,6 +168,11 @@ if __name__=='__main__':
    time.sleep(.8)
    assert proc.poll() is None
    post('create',403,origin='http://untrusted.invalid',name='Blocked')
+   post('firmware',403,origin='http://untrusted.invalid',antenna='external',confirm=True)
+   if (root/'firmware/router-base.bin').exists():
+    post('firmware',400,antenna='external',confirm=True)
+    post('firmware',400,antenna='external',confirm=False)
+   else:post('firmware',503,antenna='external',confirm=True)
    post('join',400,dataset='invalid')
    post('join',dataset=dataset)
    assert network=='Home'
@@ -154,7 +190,7 @@ if __name__=='__main__':
    ble=True
    post('pair',mode='ble',code='34970112332')
    assert commands==[True,False]
-   print('Passed network safeguards, simulated setup, QR, manual pairing, BLE gating, desktop and mobile layouts')
+   print('Passed network safeguards, simulated setup, map, router wizard, path test, QR, manual pairing, BLE gating, desktop and mobile layouts')
   finally:
    proc.terminate();proc.wait(timeout=5)
    radio.shutdown();server.shutdown()

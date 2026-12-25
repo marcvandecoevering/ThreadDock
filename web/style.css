@@ -45,3 +45,49 @@ progress{width:100%;height:10px;accent-color:#178473;margin:18px auto 5px}
 #connections ol{padding-left:22px}#connections li{padding-left:6px;margin:10px 0}
 @media(max-width:900px){.hero svg{opacity:.32;right:-110px}.facts div{padding:0 16px}}
 @media(max-width:650px){#time{display:none}.end{gap:6px}.end .primary{font-size:13px;padding:9px}#refresh{font-size:19px;padding:4px 8px}header{flex-wrap:wrap;gap:10px}h1{font-size:24px}.facts{font-size:12px}.facts div{padding:0 11px}.facts b{font-size:15px}.hero{padding:19px}.hero svg{opacity:.22}.guide,#connections article,dialog{padding:18px}.guide h2{font-size:18px}.guide .between{flex-wrap:wrap}.step{gap:10px}.step>span{width:26px;height:26px;font-size:13px}.step h3{font-size:16px}.next{padding:10px 12px;font-size:12px}nav a{white-space:nowrap}.actions{flex-wrap:wrap}}
+#openNetwork{display:inline-block;margin-top:12px;color:#c2f78f;font-size:13px}
+aside{overflow:auto}
+.meshHead{margin-bottom:16px;flex-wrap:wrap}
+.meshHead h2{overflow-wrap:anywhere}
+.mapBox{background:radial-gradient(circle,#ffffff18 1px,transparent 1.3px) 0 0/19px 19px,linear-gradient(110deg,#113936,#12544c);color:#eaf8ef;padding:18px 22px;border-radius:20px}
+.mapBox .between,.mapLegend{display:flex;flex-wrap:wrap;font-size:13px;color:#c7e4dc;gap:12px}
+.mapLegend{justify-content:center;gap:20px}
+.mapLegend span:first-child{color:#c2f78f}
+.mapLegend span:nth-child(2){color:#72e8c2}
+.mapLegend span:nth-child(3){color:#ffd591}
+.mapLegend span:nth-child(4){color:#ffa792}
+#map{position:relative;max-height:470px;overflow:auto;scrollbar-color:#97c8bb #164941}
+#map svg{display:block;fill:none;stroke-width:2.5}
+.quality1{stroke:#ffa792;stroke-dasharray:6 6}
+.quality2{stroke:#ffd591}
+.quality3{stroke:#72e8c2}
+.mapEmpty{display:grid;place-items:center;min-height:180px}
+.routerNode{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;padding:3px;background:none;border:0;color:white}
+.routerNode:hover{background:#154944}
+.routerNode span{background:#d9f6f0;color:#153835;display:grid;place-items:center;width:53px;height:53px;border-radius:50%;font-size:20px;font-weight:650;box-shadow:0 0 0 6px #ffffff16;margin-bottom:8px}
+.routerNode.here span{background:#c2f78f}
+.routerNode[aria-pressed=true] span{outline:2px solid #ffffff94;outline-offset:6px;box-shadow:0 0 0 17px #ffffff09}
+.routerNode strong,.routerNode small{background:#154944;border-radius:6px;padding:0 5px;line-height:1.35;white-space:nowrap;font-size:15px}
+.routerNode small{font-size:12px;color:#d4ede6;margin:0}
+.meshColumns{display:grid;align-items:start;grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);gap:16px}
+.meshColumns article{padding:20px}
+.meshColumns .between{margin-bottom:10px}
+.meshColumns .row{padding:12px 0;font-size:14px}
+.meshColumns .row small{text-align:right;max-width:60%}
+.meshColumns .row div small{text-align:left;max-width:none}
+.meshColumns .row button,.meshHead button{padding:8px 11px;font-size:13px}
+.routerRow{width:100%;text-align:left;padding:12px;font-size:14px;font-weight:600;flex-wrap:wrap;margin:7px 0}
+.routerRow[aria-pressed=true]{background:#e8f4eb;border-color:#76b59e}
+.routerRow span{font-size:12px;font-weight:500;white-space:nowrap}
+.routerRow small,.meshColumns .between small{margin:2px 0;font-weight:400}
+.meshColumns p{margin-bottom:0;font-size:13px}
+#pathResult:empty{display:none}
+#routerDialog{width:min(590px,94vw)}
+#routerDialog .step{padding:15px 0}
+#routerDialog .notice{font-size:13px;padding:10px 12px;color:#744505;background:#fff2db;border-radius:9px;margin:12px 0}
+#makeFirmware{margin:10px 0 4px}
+#closeRouter{padding:1px 10px;font-size:23px}
+#seeMap{margin-right:8px}
+@media(max-width:980px){.meshColumns{grid-template-columns:1fr}}
+@media(max-width:650px){.mapBox{padding:14px}.mapLegend{font-size:11px;gap:8px}.meshColumns article{padding:16px}#network h2{font-size:18px}.routerNode strong{font-size:13px}.routerNode small{font-size:11px}.mapBox .between{font-size:12px;gap:4px}}
+.routerNode em{position:absolute;top:106px;white-space:nowrap;font-size:11px;padding:2px 8px;background:#1f6259;color:white}

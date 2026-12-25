@@ -35,11 +35,6 @@ Back up the [data directory](maintenance.md) once setup is complete.
 
 ## Add a router
 
-To improve coverage, use a mains-powered Thread router or a second compatible board with standalone router-capable firmware. A second USB RCP connected only to a charger cannot route by itself.
-
-1. Choose firmware supporting a router-eligible Full Thread Device. Review [OpenThread node roles](https://openthread.io/guides/thread-primer/node-roles-and-types) and [ESPHome OpenThread options](https://esphome.io/components/openthread/). Match the antenna selection to your board.
-2. Commission it onto the **same dataset** using that firmware's supported provisioning method. Keep the keys out of public configuration files.
-3. Start close to the border router. After attachment, move it between the existing mesh and the weak spot. Maintain reliable power.
-4. Check **Overview → Routers** or run `docker exec threaddock ot-ctl router table`. Thread chooses roles dynamically. A router-eligible node can remain a child. A dedicated router will only appear in **Devices** if it also implements Matter and has been paired.
+Use **Thread Network → Add router** for a second XIAO ESP32-C6. The [router guide](routers.md) explains the firmware, power supply, placement, link measurements and how to verify forwarding. A second USB RCP connected only to a charger cannot route by itself.
 
 [Back to setup](../README.md#install-on-unraid) · [Troubleshooting](troubleshooting.md)

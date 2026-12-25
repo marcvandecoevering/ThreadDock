@@ -13,6 +13,8 @@ Open **Diagnostics** first. After a restart, allow the radio and Matter server t
 | HTTP 403 | Host name and browser address | Open the printed HTTP URL directly. The dashboard validates the host and requires same-origin requests for actions. |
 | Network setup is missing | **Getting started** | Complete radio and host checks. Existing credentials or a saved network block replacement. Follow [network setup](network.md). |
 | Role stays detached | Power and coverage | Move closer to the mesh and check the dataset source. Avoid creating a second network. |
+| Map unavailable or missing a router | [Map checks](routers.md#troubleshooting) | Wait for attachment, then compare the router, neighbor and topology tables. |
+| Template unavailable | [Build the template](firmware.md) | Include the empty template in the image build. Keep personalized firmware out of the source tree. |
 | One router, zero devices | **Devices** | A leader can run alone. Pair a Matter product to complete step four. |
 | Bluetooth unavailable | [Adapter checks](pairing.md#prepare-bluetooth) | Check host support and adapter selection. Use a temporary sharing code for an already commissioned device. |
 | Code accepted, pairing fails | Window, proximity, IPv6 and multicast | Wake the device. Refresh **Devices** before retrying. Request a fresh sharing code or reopen pairing mode. |

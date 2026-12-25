@@ -31,7 +31,7 @@ function updateSetup(d){
  const count=items.slice(0,4).filter(Boolean).length
  byId('progress').textContent=count+' of 4 complete'
  byId('steps').value=count
- document.querySelectorAll('.step').forEach((row,i)=>{
+ document.querySelectorAll('#setup .step').forEach((row,i)=>{
   row.firstElementChild.textContent=items[i]?'✓':i+1
   row.classList.toggle('done',items[i])
  })

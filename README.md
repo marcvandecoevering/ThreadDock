@@ -1,12 +1,12 @@
 # ThreadDock
 
-**Run a Thread border router and a Matter controller in one Unraid container.** Set up a Thread network, pair Matter devices and check their status from a local dashboard. Home Assistant is optional.
+**Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and pair Matter devices from a local dashboard. Home Assistant is optional.
 
-[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Add a router](#extend-your-network) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.2.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.3.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 ## What you need
 
@@ -19,7 +19,9 @@
 
 ## Install on Unraid
 
-1. Download the [source ZIP](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/main.zip). Extract it and copy the **contents** of the folder containing `Dockerfile` to `/mnt/user/appdata/threaddock-install`.
+Already on an earlier version? Follow [Update and backup](docs/maintenance.md#update) to preserve your network.
+
+1. Download the [source ZIP](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/main.zip). Extract it. If you want the XIAO firmware builder, [prepare its empty template](docs/firmware.md) on your computer first. Copy the **contents** of the folder containing `Dockerfile` to `/mnt/user/appdata/threaddock-install`.
 2. Open the Unraid terminal. Find the LAN interface and the radio path.
 
    ```bash
@@ -27,7 +29,7 @@
    ls -l /dev/serial/by-id/
    ```
 
-3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.2.0/24`. Use the actual LAN bridge, even if a shim has the same address. For Bluetooth, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
+3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.3.0/24`. Use the actual LAN bridge, even if a shim has the same address. For Bluetooth, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
 
    ```bash
    cd /mnt/user/appdata/threaddock-install
@@ -60,6 +62,23 @@ The installer builds from source. It reads the server name and address from your
 
 </details>
 
+## Extend your network
+
+1. Open **Thread Network**. Select a router to inspect link quality, neighbors, routes and attached children.
+2. Select **Add router** for a second XIAO ESP32-C6. Choose the antenna, confirm the privacy warning and download the private firmware. The builder requires the [one-time template](docs/firmware.md).
+3. Flash only the second board. Start it near the first radio and check the map before moving it to a USB charger between the server and the weak area. Thread assigns roles automatically.
+
+[Step-by-step router guide and path test](docs/routers.md)
+
+<details>
+<summary>Preview the interactive map and router wizard</summary>
+
+![Example map with three routers](docs/images/network.png)
+
+![XIAO firmware builder](docs/images/builder.png)
+
+</details>
+
 ## Detailed guides
 
 | Task | Guide |
@@ -67,6 +86,8 @@ The installer builds from source. It reads the server name and address from your
 | Flash the radio and fit the antenna | [Hardware and firmware](docs/radio.md) |
 | Configure Docker, IPv6, ports and access | [Unraid installation](docs/unraid.md) |
 | Choose a network or extend its range | [Thread, Matter and additional routers](docs/network.md) |
+| Map links and test a second XIAO | [Thread routers](docs/routers.md) |
+| Build the empty template from source | [Firmware build](docs/firmware.md) |
 | Pair a new or shared device | [Pairing guide](docs/pairing.md) |
 | Use an external controller with Home Assistant | [Optional integration](docs/home-assistant.md) |
 | Update, back up or restore | [Maintenance](docs/maintenance.md) |

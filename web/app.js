@@ -1,14 +1,19 @@
 const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s
 const links=[...document.querySelectorAll('nav a')]
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 4h13v13H3z M8 17v4 M5 21h6 M15 10h6v11h-6z','M2 12h5l3-8 4 16 3-8h5','M4 5v5h5 M4 10a9 9 0 1 1 1 7 M12 7v5l4 2','M10 14l4-4 M7 12l-2 2a4 4 0 0 0 6 6l3-3 M17 12l2-2a4 4 0 0 0-6-6l-3 3']
+icons.splice(2,0,'M9 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M16 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M11 8l-5 7m7-7 5 7M8 18h8')
 icons.push('M5 3h14v18H5z M8 8l2 2 5-4 M8 14h8 M8 17h5')
 links.forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'))
 function route(){
  const a=links.find(a=>a.hash===location.hash)||links[0]
  links.forEach(l=>{l.classList.toggle('active',a===l);$(l.hash.slice(1)).hidden=a!==l&&!(a===links[0]&&l===links[1])})
+ const network=a.hash==='#network'
+ $('addRouter').hidden=!network
+ document.querySelector('header [data-add]').hidden=network
+ if(network)loadMesh()
  set('title',a.textContent);window.scrollTo(0,0)
 }
-onhashchange=route;route()
+onhashchange=route
 function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function pill(ok,label){return el('span',label,'pill'+(ok?' ok':''))}
 const clock=t=>new Date(t).toLocaleTimeString('en-GB')
@@ -50,10 +55,10 @@ function render(d){
    row('urls',k,url,btn)
   }
  }
- devices();updateSetup(d)
+ devices();updateSetup(d);networkStatus(d)
 }
 async function refresh(){
  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();render(await r.json());$('alert').hidden=true}
  catch{$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }
-$('refresh').onclick=refresh;refresh();setInterval(refresh,10000)
+$('refresh').onclick=refresh;route();refresh();setInterval(refresh,10000)

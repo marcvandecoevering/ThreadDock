@@ -21,7 +21,7 @@ This leaves the container stopped. If any step fails or you only want a backup, 
 
 ## Update
 
-1. Extract the new source into a fresh directory. Confirm the image tag in `install.sh`. In that directory, for version 0.2.0 run `docker build -t threaddock:0.2.0 .` while the previous version is running. Retain the previous image under a distinct tag.
+1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.3.0 run `docker build -t threaddock:0.3.0 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
 2. Record `docker inspect -f '{{.Config.Image}}' threaddock` and complete the [backup](#back-up). Copy the **original** interface settings file into the new installation directory to preserve the rollback baseline.
 3. Set `LAN`, `LAN_CIDR`, `RADIO` and any optional variables using [your previous values](unraid.md#installation-options). Use the same USB path. After a successful backup and stop, run `docker rm threaddock`. The bind-mounted data stays in place.
 4. From the new directory run `USE_LOADED=1 bash install.sh`. This uses the image built in step 1. Only one ThreadDock container should exist.
@@ -39,13 +39,14 @@ Stop and remove the container, retaining its data and backup. Host network setti
 
 ## Testing
 
-The Unraid checks cover image build, update with persistent data, the USB radio, local health endpoint, a connected Thread network, Matter code validation and an external Home Assistant connection. Network creation, dataset import, the two pairing flows and error handling are also exercised against simulated services. Successful physical device commissioning remains to be verified.
+The Unraid checks cover image build, update with persistent data, the USB radio, local health endpoint, a connected Thread network, Matter code validation and an external Home Assistant connection. Network creation, dataset import, the two pairing flows and error handling are also exercised against simulated services. A live single-router map and private image generation for both antenna choices were checked. Multiple routers, path-test responses and child attachments were simulated. Physical commissioning, second-board startup and real downstream forwarding remain to be verified.
 
 To run the isolated tests on a development computer with Node.js 22.4+ and Python 3.11+, leave loopback TCP ports 5580, 8585 and 8586 free. Use a Python virtual environment. The browser test regenerates example screenshots.
 
 ```bash
 python -m pip install "websockets>=14" playwright "qrcode[pil]"
 python -m playwright install chromium
+node tests/mesh.mjs
 python tests/server_identity.py
 python tests/flow.py
 ```
