@@ -15,7 +15,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         new = []
         for key, item in coordinator.data.items():
             ident = (entry.domain, f"{entry.unique_id}_{key}")
-            device = registry.async_get_device(identifiers={ident})
+            lookup = getattr(registry, "async_get_device_by_identifier", None)
+            device = (lookup(ident, entry.entry_id) if lookup
+                      else registry.async_get_device(identifiers={ident}))
             if device and device.name != item["name"]:
                 # Preserve the user's own Home Assistant override and entity IDs.
                 registry.async_update_device(device.id, name=item["name"])
