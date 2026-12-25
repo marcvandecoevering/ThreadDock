@@ -11,3 +11,6 @@ SOURCE.sha256
 *.bin
 .esphome/
 secrets.yaml
+
+!firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin
+!firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin

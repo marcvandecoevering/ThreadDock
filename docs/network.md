@@ -35,6 +35,6 @@ Back up the [data directory](maintenance.md) once setup is complete.
 
 ## Add a router
 
-Use **Thread Network → Add router** for a second XIAO ESP32-C6. The [router guide](routers.md) explains the firmware, power supply, placement, link measurements and how to verify forwarding. A second USB RCP connected only to a charger cannot route by itself.
+For a second XIAO ESP32-C6 with the public image, choose **Thread Network → USB setup**. Follow [USB setup and removal](usb.md). **Add router** builds a private image instead. The [router guide](routers.md) explains the firmware, power supply, placement, link measurements and how to verify forwarding. A second USB RCP connected only to a charger cannot route by itself.
 
 [Back to setup](../README.md#install-on-unraid) · [Troubleshooting](troubleshooting.md)

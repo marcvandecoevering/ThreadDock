@@ -2,6 +2,8 @@
 
 # Prepare the XIAO template once
 
+For the public extender download, follow [USB setup](usb.md). This template is only for private images.
+
 **Skip this page if the wizard already shows your network and antenna options without a template warning.** The GitHub source archive contains the firmware recipe. Prepare its unconfigured image once on a development computer before building the ThreadDock container. The map and diagnostics work without this optional image.
 
 The compiler runs on your computer. ThreadDock personalizes the resulting template in memory on the server. You never need to paste a network key into YAML, pass it to the compiler or create a second container.

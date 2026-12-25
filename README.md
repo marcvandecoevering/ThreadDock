@@ -2,11 +2,11 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and pair Matter devices from a local dashboard. Home Assistant is optional.
 
-[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Add a router](#extend-your-network) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.3.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.3.1 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 ## What you need
 
@@ -16,6 +16,17 @@
 
 > **Before you install**  
 > The dashboard and controller APIs have no login. Every client on the allowed subnet can manage devices. Keep these ports private. The container uses host networking and changes network settings. Read [network access and recovery](docs/unraid.md) first.
+
+## Firmware downloads
+
+Use the file for your board's role. Both downloads are for the **Seeed Studio XIAO ESP32-C6**.
+
+| Board | Download | After flashing |
+| --- | --- | --- |
+| 1 · Server radio | [USB RCP · External antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) | [Fit the external antenna](docs/radio.md) before powering up. Keep it on the Unraid USB port. |
+| 2 · Additional Thread router | [Mesh Extender · USB Setup (.factory.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin) | [Configure once over USB](docs/usb.md) before using a wall charger. |
+
+[SHA-256 checksums](firmware/downloads/checksums.sha256) · [Download the USB helper](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) · [Firmware origins](THIRD_PARTY.md)
 
 ## Install on Unraid
 
@@ -29,7 +40,7 @@ Already on an earlier version? Follow [Update and backup](docs/maintenance.md#up
    ls -l /dev/serial/by-id/
    ```
 
-3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.3.0/24`. Use the actual LAN bridge, even if a shim has the same address. For Bluetooth, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
+3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.2.0/24`. Use the actual LAN bridge, even if a shim has the same address. For Bluetooth, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
 
    ```bash
    cd /mnt/user/appdata/threaddock-install
@@ -64,11 +75,16 @@ The installer builds from source. It reads the server name and address from your
 
 ## Extend your network
 
-1. Open **Thread Network**. Select a router to inspect link quality, neighbors, routes and attached children.
-2. Select **Add router** for a second XIAO ESP32-C6. Choose the antenna, confirm the privacy warning and download the private firmware. The builder requires the [one-time template](docs/firmware.md).
-3. Flash only the second board. Start it near the first radio and check the map before moving it to a USB charger between the server and the weak area. Thread assigns roles automatically.
+**Already flashed the public Mesh Extender file? Start at step 2.** A USB charger supplies power. The public file starts without your Thread network.
 
-[Step-by-step router guide and path test](docs/routers.md)
+1. Leave the first radio on Unraid. Flash the [Mesh Extender](#firmware-downloads) on a second board with [ESPHome Web](https://web.esphome.io/). Close the flasher.
+2. Connect the second board to your computer with a USB data cable. Open **Thread Network → USB setup**. Download the helper and run the commands shown for your computer.
+3. Check for **READY**, verify the network and port, then type **JOIN**. After the save confirmation, move the board to a charger near the first antenna.
+4. Allow a few minutes. Select **Refresh map**. Look for an attached child or a second router with a link. Thread assigns roles automatically. [Check forwarding and placement](docs/routers.md#5-verify-forwarding).
+
+**Start again** with **Thread Network → Remove router**. The [USB removal guide](docs/usb.md#remove-a-router-and-start-again) explains how to clear one extender with a separate confirmation.
+
+**Optional private firmware** from [Add router](docs/routers.md) includes credentials and skips USB setup. Keep that file private. Only this method needs the [builder template](docs/firmware.md).
 
 <details>
 <summary>Preview the interactive map and router wizard</summary>
@@ -86,6 +102,7 @@ The installer builds from source. It reads the server name and address from your
 | Flash the radio and fit the antenna | [Hardware and firmware](docs/radio.md) |
 | Configure Docker, IPv6, ports and access | [Unraid installation](docs/unraid.md) |
 | Choose a network or extend its range | [Thread, Matter and additional routers](docs/network.md) |
+| Join, reset or reuse an extender | [USB setup and removal](docs/usb.md) |
 | Map links and test a second XIAO | [Thread routers](docs/routers.md) |
 | Build the empty template from source | [Firmware build](docs/firmware.md) |
 | Pair a new or shared device | [Pairing guide](docs/pairing.md) |

@@ -156,3 +156,41 @@ async function loadMesh(){
 byId('scanMesh').onclick=loadMesh
 setInterval(loadMesh,30000)
 window.addEventListener('resize',()=>{if(mesh&&location.hash==='#network')drawMap()})
+let removing=false
+function usbCommands(){
+ const python=byId('usbOS').value
+ const script=python+' threaddock_usb.py '
+ const ip=setupStatus?.ip
+ const server=ip&&/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)?' --server '+ip:''
+ set('usbCmd',[python+' -m pip install pyserial==3.5'+(removing?' esptool==5.7.0':''),script+'status',script+(removing?'remove':'join'+server)].join('\n'))
+ set('copyUsb','Copy commands')
+}
+function usbGuide(remove){
+ guide.close()
+ removing=remove
+ byId('usbRemoveNote').hidden=!remove
+ byId('usbFlash').hidden=remove
+ set('usbTitle',remove?'Remove router':'Join after flashing')
+ set('usbIntro',remove?'Use physical USB access to reset your own extender. The map updates automatically as old routes expire.':'The public firmware starts empty. Send the network to the board once over USB before using a wall charger.')
+ set('usbCondition',remove?'Check the port and type the exact REMOVE phrase only for the intended board. Cancel with Ctrl+C.':'Continue only for READY. Check the network and port, then type JOIN. SAVED confirms the write.')
+ set('usbLast',remove?'3. Check for READY':'3. Check the network map')
+ set('usbWhat',remove?'Power-cycle the board and run status again. An empty board reports READY. Use USB setup to join another network.':'Power-cycle near the border router. Allow a few minutes. Look for a new router or attached child. If both boards are leaders, bring them closer and check again.')
+ usbCommands()
+ byId('usbDialog').showModal()
+}
+byId('usbOS').onchange=usbCommands
+byId('usbSetup').onclick=byId('alreadyFlashed').onclick=()=>usbGuide(false)
+byId('removeRouter').onclick=()=>usbGuide(true)
+byId('closeUsb').onclick=()=>byId('usbDialog').close()
+byId('usbMap').onclick=()=>{byId('usbDialog').close();loadMesh()}
+byId('copyUsb').onclick=async()=>{
+ const content=byId('usbCmd').textContent
+ try{await navigator.clipboard.writeText(content)}
+ catch{
+  const area=el('textarea')
+  area.value=content;byId('usbDialog').append(area);area.select()
+  const ok=document.execCommand('copy');area.remove()
+  if(!ok){set('copyUsb','Select the lines above to copy');return}
+ }
+ set('copyUsb','Copied')
+}

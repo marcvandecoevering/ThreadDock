@@ -7,7 +7,15 @@ Keep the first board plugged into your server. It is the USB radio for the borde
 | Board | Firmware | Where it runs |
 | --- | --- | --- |
 | First XIAO | [USB RCP firmware](radio.md) | Connected to the ThreadDock host |
-| Second XIAO | Private factory image from **Add router** | USB charger near the edge of good coverage |
+| Second XIAO | [Public USB Setup](usb.md) or private **Add router** image | USB charger near the edge of good coverage |
+
+## Which file did you flash?
+
+- **Mesh Extender USB Setup** or **ThreadDock-XIAO-C6.factory.bin** — [send your network over USB once](usb.md), then jump to [Check the new node](#4-check-the-new-node). No template is needed.
+- **Private image from Add router** — the network is included. Follow steps 1–4 below. Never share that file.
+- **USB RCP** — this is the server radio. A second RCP cannot operate independently on a charger.
+
+To start over, see [Remove a router](usb.md#remove-a-router-and-start-again).
 
 Use **Add device** for a Matter product. A dedicated router is visible under **Thread Network** and does not add a Matter device or complete the first device checklist item.
 
@@ -15,7 +23,7 @@ Use **Add device** for a Matter product. A dedicated router is visible under **T
 
 Open **Overview → View network map**. Confirm that the network name and channel are correct. A new installation with a single leader and zero measured links is normal. If you see **Map unavailable**, allow startup to finish and select **Refresh map**.
 
-If you installed from GitHub source and see **Template unavailable**, complete [the one-time build](firmware.md) before going further.
+If you want a private image and see **Template unavailable**, complete [the one-time build](firmware.md) before going further.
 
 ## 2. Prepare a private firmware file
 
@@ -71,7 +79,7 @@ A router with no children can still relay traffic to other routers. Thread may c
 
 | Observation | Check |
 | --- | --- |
-| One router after flashing | Inspect its children first. Confirm the second board received the private FTD image and has power. Move closer and check the antenna selection. |
+| One router after flashing | Inspect its children first. Confirm power and complete [USB setup](usb.md) for a public image. Move closer and check the antenna selection. |
 | Separate leaders | Check for a disconnected [partition](https://openthread.io/guides/thread-primer/node-roles-and-types), a stale dataset or insufficient coverage. Leave the existing network in place. |
 | Child visible, no second router | Role promotion is automatic. Do not repeatedly reset the board. |
 | Missing map or links | Run the read-only checks below after startup. Some devices omit diagnostic responses. |
@@ -85,4 +93,4 @@ docker exec threaddock ot-ctl meshdiag topology children
 
 Keep output with device identifiers private. See the [OpenThread CLI reference](https://openthread.io/reference/cli/commands) for table fields.
 
-**Test coverage** includes a physical single-router network, firmware compilation, both antenna selections and simulated multiple routers. First boot on the second physical board, RF performance and a real downstream echo still require hardware verification.
+**Test coverage** includes a physical single-router network, firmware compilation, both antenna selections and simulated multiple routers. The public extender accepted a dataset over physical USB. Check the live link and downstream reachability on your own network.

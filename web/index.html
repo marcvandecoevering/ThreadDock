@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.3.0</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.3.1</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -11,7 +11,7 @@
 <div class="tiles"><article><div class="between"><strong>OpenThread</strong><span id="ot"></span></div><small id="radio">USB radio</small></article><article><div class="between"><strong>Matter.js</strong><span id="ms"></span></div><small id="version"></small></article><article><div class="between"><strong>Host checks</strong><a href="#diagnostics" id="score">–</a></div><small id="nic"></small></article></div>
 </section>
 <section id="network" hidden>
-<div class="between meshHead"><div><div class="label">NETWORK MAP</div><h2 id="meshTitle">Reading network…</h2></div><button id="scanMesh">Refresh map</button></div>
+<div class="between meshHead"><div><div class="label">NETWORK MAP</div><h2 id="meshTitle">Reading network…</h2></div><div class="usbButtons"><button id="usbSetup">USB setup</button><button id="removeRouter">Remove router</button><button id="scanMesh">Refresh map</button></div></div>
 <div class="mapBox">
 <div class="between"><span id="mapSummary"></span><span id="mapClock"></span></div>
 <div id="map" aria-label="Router connections"></div>
@@ -81,7 +81,7 @@
 </dialog>
 <dialog id="routerDialog" aria-labelledby="addHeading">
 <div class="between"><div><div class="label">XIAO ESP32-C6</div><h2 id="addHeading">Add router</h2></div><button id="closeRouter" aria-label="Close router guide">×</button></div>
-<div class="step"><span>1</span><div><h3>Prepare the second board</h3><p>Leave the USB radio connected to your server. Use a separate XIAO ESP32-C6 with a USB data cable. Attach the external antenna before powering it up.</p></div></div>
+<button id="alreadyFlashed">Already flashed the public extender? Start USB setup →</button><div class="step"><span>1</span><div><h3>Prepare the second board</h3><p>Leave the USB radio connected to your server. Use a separate XIAO ESP32-C6 with a USB data cable. Attach the external antenna before powering it up.</p></div></div>
 <div class="step"><span>2</span><div><h3>Firmware builder</h3><p id="buildNetwork"></p>
 <label>Antenna<select id="antenna"><option value="external">External · U.FL, 2.4 GHz</option><option value="internal">Built-in ceramic antenna</option></select></label>
 <small id="pinHint"></small>
@@ -94,4 +94,20 @@
 <p>Power it near the first radio and wait a few minutes. A child can become a router automatically. Verify the new entry before moving it upstairs.</p>
 <button id="seeMap">Check network map</button> <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/routers.md" target="_blank" rel="noreferrer">Full guide ↗</a>
 </div></div></dialog>
+<dialog id="usbDialog" aria-labelledby="usbTitle">
+<div class="between"><div><div class="label">XIAO ESP32-C6 · USB</div><h2 id="usbTitle">USB setup</h2></div><button id="closeUsb" aria-label="Close USB guide">×</button></div>
+<p id="usbIntro"></p>
+<div id="usbRemoveNote" hidden><p class="notice">Removing an extender permanently clears its saved settings. It may interrupt nearby devices. Leave the first radio and the server network intact.</p>
+<p>Only for the public USB Setup image. A private builder image also contains credentials in its firmware. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md#private-builder-images" target="_blank" rel="noreferrer">Private image removal ↗</a></p></div>
+<div class="usbStep"><h3>1. Connect the extender to this computer</h3>
+<p id="usbFlash">Already flashed the public Mesh Extender image? Skip flashing. Otherwise <a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin">download the extender .bin</a> and install it on the second board with <a href="https://web.esphome.io/" target="_blank" rel="noreferrer">ESPHome Web ↗</a>.</p>
+<p>Use a USB data cable. Close the flasher and serial monitors first. Leave the first radio connected to the server.</p></div>
+<div class="usbStep"><h3>2. Run the USB helper locally</h3>
+<p><a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py">Download threaddock_usb.py</a>. Open a terminal in the download folder. Use Python 3.11 or newer. Run each line in order.</p>
+<label>Computer<select id="usbOS"><option value="py">Windows</option><option value="python3">Linux / macOS</option></select></label>
+<pre id="usbCmd"></pre><button id="copyUsb">Copy commands</button>
+<small id="usbCondition"></small></div>
+<div class="usbStep"><h3 id="usbLast"></h3><p id="usbWhat"></p></div>
+<div class="actions"><a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md" target="_blank" rel="noreferrer">USB guide ↗</a><button id="usbMap">Back to map</button></div>
+</dialog>
 <script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/app.js"></script></body></html>
