@@ -11,6 +11,8 @@ function route(){
  $('addRouter').hidden=!network
  document.querySelector('header [data-add]').hidden=network
  if(network)loadMesh()
+ if(a.hash==='#devices'||a===links[0])loadRouters()
+ set('inventoryTitle',a.hash==='#devices'?'All devices':'Devices')
  set('title',a.textContent);window.scrollTo(0,0)
 }
 onhashchange=route
@@ -23,13 +25,76 @@ function row(id,name,detail,last){
  if(detail)col.append(el('small',detail))
  r.append(col,last);$(id).append(r)
 }
+let inventory=[],inventoryReady=false
+async function loadRouters(){
+ try{
+  const res=await fetch('/api/routers',{signal:AbortSignal.timeout(6000)})
+  if(!res.ok)throw Error()
+  inventory=(await res.json()).routers
+  inventoryReady=true
+ }catch{inventoryReady=false}
+ devices()
+}
+const nameDialog=$('renameDialog')
+let editing
+function renameDevice(r){
+ editing=r
+ set('routerIdentity',r.defaultName+' · …'+r.suffix)
+ $('routerName').value=r.name
+ $('nameError').hidden=true
+ $('resetName').disabled=!r.alias
+ nameDialog.showModal()
+ $('routerName').select()
+}
+$('cancelRename').onclick=$('nameHelp').onclick=()=>nameDialog.close()
+async function saveRouterName(name){
+ const target=editing
+ $('saveName').disabled=$('resetName').disabled=true
+ try{
+  await action({action:'rename-router',key:target.key,name})
+  if(target===editing)nameDialog.close()
+  await loadRouters()
+  if(mesh){
+   const item=mesh.routers.find(r=>r.key===target.key)
+   if(item){item.alias=name;drawMesh()}
+  }
+ }catch(e){say('nameError',e.message,true)}
+ finally{$('saveName').disabled=false;$('resetName').disabled=!editing.alias}
+}
+$('renameForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('routerName').value.trim()
+ if(!name)return say('nameError','Enter a name or choose Use default.',true)
+ saveRouterName(name)
+}
+$('resetName').onclick=()=>saveRouterName('')
 function devices(){
  const nodes=data?.matter?.nodes
  $('list').replaceChildren()
- set('count',nodes?nodes.filter(n=>n.online).length+' / '+nodes.length:'–')
+ const box=$('routerDevices')
+ box.replaceChildren()
+ const query=$('search').value.toLowerCase(),filter=$('filter').value
+ const online=inventory.filter(r=>r.state==='online').length
+ set('routerCount',inventoryReady?online+' / '+inventory.length:'–')
+ set('count',nodes&&inventoryReady?(online+nodes.filter(n=>n.online).length)+' / '+(nodes.length+inventory.length)+' online':'–')
+ for(const r of inventory){
+  const active=inventoryReady&&r.state==='online'
+  const state=!inventoryReady?'Unknown':active?'Online':r.state==='offline'?'Offline':'Unconfirmed'
+  const details=[r.local?'Border router':'Thread router',r.role==='Router'?'':r.role,r.role==='Child'?'Last router ID '+r.id:'ID '+r.id,'…'+r.suffix]
+  if(active&&r.rssi!=null)details.push(r.rssi+' dBm')
+  if(!active&&r.seen)details.push('Last confirmed '+new Date(r.seen).toLocaleString())
+  if(filter&&filter!==String(active)||![r.name,...details].join(' ').toLowerCase().includes(query))continue
+  const actions=el('div','','routerActions'),button=el('button','Rename')
+  button.title='Rename '+r.name
+  button.disabled=!inventoryReady
+  button.onclick=()=>renameDevice(r)
+  actions.append(pill(active,state),button)
+  row('routerDevices',r.name,details.filter(Boolean).join(' · '),actions)
+ }
+ if(!box.children.length)box.append(el('p',!inventoryReady?'Waiting for router status…':inventory.length?'No matching routers.':'Waiting for the first Thread network scan…'))
  const matches=(nodes||[]).filter(n=>(!$('filter').value||$('filter').value===String(n.online))&&[n.name,n.vendor,n.model,n.id].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
  for(const n of matches)row('list',n.name,[n.vendor,n.model!==n.name?n.model:'','Node '+n.id].filter(Boolean).join(' · '),pill(n.online,n.online?'Online':'Offline'))
- if(!matches.length)$('list').append(el('p',!nodes?'Waiting for Matter.js…':nodes.length?'No matching devices.':'No devices yet. Select Add device to pair your first Matter device.'))
+ if(!matches.length)$('list').append(el('p',!nodes?'Waiting for Matter.js…':nodes.length?'No matching devices.':'No Matter devices yet. Select Add device to pair your first Matter device.'))
 }
 $('search').oninput=$('filter').onchange=devices
 function render(d){
@@ -58,6 +123,7 @@ function render(d){
  devices();updateSetup(d);networkStatus(d)
 }
 async function refresh(){
+ if(!$('devices').hidden)loadRouters()
  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();render(await r.json());$('alert').hidden=true}
  catch{$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }

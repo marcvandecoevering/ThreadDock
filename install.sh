@@ -23,7 +23,7 @@ if [[ -n "${BLUETOOTH_ADAPTER:-}" ]]; then
  [[ "$BLUETOOTH_ADAPTER" =~ ^[0-9]+$ && -d "/sys/class/bluetooth/hci$BLUETOOTH_ADAPTER" && -S /run/dbus/system_bus_socket ]] && pgrep -x bluetoothd >/dev/null || { echo "Check the selected HCI adapter and BlueZ"; exit 1; }
  bluetooth=(-e NOBLE_BINDINGS=dbus -e BLUETOOTH_ADAPTER="$BLUETOOTH_ADAPTER" -v /run/dbus:/run/dbus:ro)
 fi
-image=threaddock:0.3.1
+image=threaddock:0.3.2
 if [[ ! -e "$LAN-before.conf" ]]; then
  sysctl net/ipv6/conf/"$LAN"/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accept_ra_rt_info_max_plen} > "$LAN-before.conf"
 fi
@@ -41,12 +41,14 @@ data=/mnt/user/appdata/threaddock
 if [[ ! -d "$data" ]]; then install -d -m 710 -g 1000 "$data"; fi
 if [[ ! -L "$data/.radio" ]]; then ln -s "$RADIO" "$data/.radio"; fi
 [[ "$(readlink "$data/.radio")" == "$RADIO" && -c "$data/.radio" ]] || exit 1
+[[ ! -L "$data/dashboard" ]] || exit 1
+install -d -m 700 -o 1001 -g 1001 "$data/dashboard"
 docker run -d "${bluetooth[@]}" --name threaddock --restart unless-stopped --network host --cap-add NET_ADMIN \
  --stop-timeout 30 --device "$data/.radio:/dev/ttyUSB0" --device /dev/net/tun:/dev/net/tun \
  -e LAN_IP="$LAN_IP" -e BACKBONE_IF="$LAN" -e LAN_CIDR="$LAN_CIDR" \
  -e SERVER_NAME="$SERVER_NAME" -e SERVER_HOSTNAME="$SERVER_HOSTNAME" \
  --mount type=bind,src="/proc/sys/net/ipv6/conf/$LAN",dst=/td-ipv6 \
- -v /mnt/user/appdata/threaddock:/data \
+ -v /mnt/user/appdata/threaddock:/data -v "$data/dashboard:/dashboard" \
  --label net.unraid.docker.managed=dockerman --label "net.unraid.docker.webui=http://[IP]:8585/" \
  --log-opt max-size=5m --log-opt max-file=3 "$image"
 echo "http://$LAN_IP:8585"

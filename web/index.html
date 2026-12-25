@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.3.1</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.3.2</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -24,9 +24,19 @@
 </div>
 <p>Link quality runs from 1 to 3. Missing measurements are unknown. Positions show connections, not physical distance. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/routers.md" target="_blank" rel="noreferrer">Router guide ↗</a></p>
 </section>
-<section id="devices"><div class="between"><h2>Devices <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
-<div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name or brand"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline</option></select></div>
-<article id="list"></article></section>
+<section id="devices"><div class="between"><h2><span id="inventoryTitle">Devices</span> <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
+<div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name, brand or router ID"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline or unknown</option></select></div>
+<div class="between"><h3>Thread routers <em id="routerCount">–</em></h3><a href="#network">Network map →</a></div>
+<article id="routerDevices"></article>
+<h3>Matter devices</h3><article id="list"></article>
+<dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">
+<div class="between"><h2 id="renameTitle">Rename router</h2><button id="cancelRename" type="button" aria-label="Close rename">×</button></div>
+<p id="routerIdentity"></p>
+<label>Device name<input id="routerName" maxlength="64" required autocomplete="off"></label>
+<small>Used in Devices, the network map and the optional <a href="#connections" id="nameHelp">ThreadDock integration</a> for Home Assistant. Existing entity IDs stay the same.</small>
+<p role="status" id="nameError" hidden></p>
+<div class="actions"><button id="resetName" type="button">Use default</button><button class="primary" id="saveName">Save name</button></div>
+</form></dialog></section>
 <section id="diagnostics" hidden><article id="checks"></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
 <section id="activity" hidden><article id="events"></article><p>Up to 80 recent changes since the dashboard started. Status is sampled every ten seconds.</p></section>
 <section id="connections" hidden><article>
@@ -34,7 +44,9 @@
 <p>ThreadDock works on its own. To use your devices in Home Assistant, open <strong>Settings → Devices &amp; services → Add integration</strong>.</p>
 <ol><li>Add <strong>OpenThread Border Router</strong> with the HTTP address below. In Thread, check the preferred network.</li>
 <li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
-<div id="urls"></div><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
+<div id="urls"></div>
+<h3>Thread router names</h3>
+<p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name. A manual name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
 <label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
 <small>This optional checklist item is saved in this browser.</small>
 </article></section>

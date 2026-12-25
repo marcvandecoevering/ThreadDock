@@ -1,20 +1,23 @@
+import {createHash} from 'node:crypto'
+const identity=mac=>/^[0-9a-f]{16}$/i.test(mac)&&!/^0{16}$/.test(mac)?createHash('sha256').update('ThreadDock:'+mac.toLowerCase()).digest('hex').slice(0,32):null
 // Parse only radio facts needed by the dashboard. Never forward raw CLI output.
 export const pipe='/run/td-mesh.sock'
 const rows=s=>s.split(/\r?\n/).filter(l=>l.trim().startsWith('|')).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()))
 const valid=id=>Number.isInteger(id)&&id>=0&&id<63
 const number=s=>/^-?\d+$/.test(s)?Number(s):null
 const address=/^0x[0-9a-f]{4}$/i
-export function parseMesh(table,neighbors,topology,local,leader){
+export function parseMesh(table,neighbors,topology,local,leader,localMac){
  if(/^[0-9a-f]{4}$/i.test(local))local='0x'+local
  if(!address.test(local)||!valid(leader))throw Error('Missing local identity')
  const routers=[],edges=new Map()
  const rloc=local.toLowerCase(),self=Number(rloc)>>10
  for(const [id,r,next,cost,input,output,age,mac,link] of rows(table)){
   if(!valid(number(id))||!address.test(r)||Number(r)!==Number(id)*1024)continue
+  const addr=+id===self&&identity(localMac)?localMac:mac
   routers.push({id:+id,rloc:r.toLowerCase(),local:+id===self,leader:+id===leader,
    direct:link==='1',via:valid(number(next))&&+next!==+id&&+next!==self?+next:null,
    cost:number(cost),in:number(input),out:number(output),age:number(age),children:[],rssi:null,
-   suffix:/^[0-9a-f]{16}$/i.test(mac)?mac.slice(-6):null})
+   key:identity(addr),suffix:identity(addr)?addr.slice(-6):null})
  }
  const index=new Map(routers.map(r=>[r.id,r]))
  if(!index.has(self)||index.get(self).rloc!==rloc)throw Error('Radio changed')
@@ -32,6 +35,11 @@ export function parseMesh(table,neighbors,topology,local,leader){
   if(header){
    parent=index.get(+header[1])
    if(parent?.rloc!==header[2].toLowerCase()){parent=null;continue}
+   const extended=line.match(/\bext-addr:([0-9a-f]{16})\b/i)?.[1]
+   if(!parent.key&&identity(extended)){
+    parent.key=identity(extended)
+    parent.suffix=extended.slice(-6)
+   }
    parent.reported=true
    parent.border=/ - br\b/.test(line)
    continue
@@ -43,14 +51,14 @@ export function parseMesh(table,neighbors,topology,local,leader){
   if(child&&Number(child[1])>>10===parent.id&&Number(child[1])%1024)
    parent.children.push({rloc:child[1].toLowerCase(),quality:+child[2],full:child[3].includes('d')})
  }
- for(const [role,id,age,rssi,last,quality,rx,ftd] of rows(neighbors)){
+ for(const [role,id,age,rssi,last,quality,rx,ftd,nd,mac] of rows(neighbors)){
   if(!address.test(id))continue
   const r=index.get(Number(id)>>10)
   if(!r)continue
   if(role==='R'&&r.rloc===id.toLowerCase())r.rssi=number(rssi)
   if(role==='C'&&r.local){
    const c=r.children.find(c=>c.rloc===id.toLowerCase())||{rloc:id.toLowerCase(),quality:number(quality),full:ftd==='1'}
-   c.rssi=number(rssi)
+   c.key=identity(mac);c.rssi=number(rssi)
    if(!r.children.includes(c))r.children.push(c)
   }
  }

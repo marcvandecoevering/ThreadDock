@@ -2,11 +2,11 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and pair Matter devices from a local dashboard. Home Assistant is optional.
 
-[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.3.1 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.3.2 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 ## What you need
 
@@ -95,6 +95,19 @@ The installer builds from source. It reads the server name and address from your
 
 </details>
 
+## Name your routers
+
+Open **Devices → Thread routers → Rename**. Choose a unique name and save it. ThreadDock remembers the name when the router number changes. Install the [optional Home Assistant integration](docs/router-names.md#optional-home-assistant-integration) to see router names, roles and signal strength in Home Assistant. Existing entity IDs stay unchanged.
+
+<details>
+<summary>Preview the device list and the rename window</summary>
+
+![Thread routers in Devices](docs/images/devices.png)
+
+![Rename a router](docs/images/rename.png)
+
+</details>
+
 ## Detailed guides
 
 | Task | Guide |
@@ -104,6 +117,7 @@ The installer builds from source. It reads the server name and address from your
 | Choose a network or extend its range | [Thread, Matter and additional routers](docs/network.md) |
 | Join, reset or reuse an extender | [USB setup and removal](docs/usb.md) |
 | Map links and test a second XIAO | [Thread routers](docs/routers.md) |
+| Manage router names and sync them to Home Assistant | [Router names](docs/router-names.md) |
 | Build the empty template from source | [Firmware build](docs/firmware.md) |
 | Pair a new or shared device | [Pairing guide](docs/pairing.md) |
 | Use an external controller with Home Assistant | [Optional integration](docs/home-assistant.md) |

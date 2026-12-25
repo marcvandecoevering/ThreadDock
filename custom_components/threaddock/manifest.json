@@ -1,0 +1,9 @@
+{
+  "domain": "threaddock",
+  "name": "ThreadDock",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md",
+  "iot_class": "local_polling",
+  "version": "0.3.2"
+}

@@ -1,3 +1,4 @@
+import {registry} from './routers.mjs'
 import {lookup} from './mesh-client.mjs'
 import {loadTemplate} from './firmware.mjs'
 import {rpc,activeForBuild,perform,datasetInfo,ActionError} from './actions.mjs'
@@ -61,6 +62,33 @@ async function sample(){
 }
 async function loop(){try{await sample()}catch(e){console.error(e.message)}setTimeout(loop,10000)}
 loop()
+const directory=env.THREADDOCK_DASHBOARD||'/dashboard'
+const names=existsSync(directory)?registry(directory):null
+let pending
+function scan(){
+ if(pending)return pending
+ pending=lookup('mesh').then(mesh=>{
+  if(!mesh.routers?.[0]?.local||mesh.routers[0].rloc!==cache?.thread?.rloc?.toLowerCase())throw Error('No current topology')
+  names?.observe(mesh)
+  const devices=names?.list().routers||[]
+  for(const r of mesh.routers){
+   const item=devices.find(d=>d.key===r.key)
+   r.alias=item?.alias||''
+   if(item?.state==='unconfirmed'||(!item&&!r.local&&!r.reported)){
+    r.unconfirmed=true
+    r.rssi=null
+    mesh.edges=mesh.edges.filter(e=>e.a!==r.id&&e.b!==r.id)
+   }
+  }
+  return mesh
+ }).finally(()=>{pending=null})
+ return pending
+}
+if(names){
+ const poll=()=>{if(['leader','router'].includes(cache?.thread?.state))scan().catch(()=>{})}
+ setTimeout(poll,3500)
+ setInterval(poll,30000)
+}
 let busy=false
 async function action(req,res){
  const send=(status,message)=>res.writeHead(status).end(JSON.stringify({message}))
@@ -77,6 +105,12 @@ async function action(req,res){
   }
   let input
   try{input=JSON.parse(body)}catch{return send(400,'Invalid request.')}
+  if(input?.action==='rename-router'){
+   if(!names)return send(503,'Router storage unavailable.')
+   try{names.rename(input.key,input.name)}
+   catch{return send(400,'Use a unique name of up to 64 characters. Check the selected router and storage.')}
+   return send(200,'Router name saved.')
+  }
   if(input?.action==='firmware'){
    if(!buildFirmware)return send(503,'Install the XIAO firmware template first.')
    if(input.confirm!==true||!['external','internal'].includes(input.antenna))return send(400,'Confirm the antenna and file protection first.')
@@ -108,10 +142,12 @@ http.createServer((req,res)=>{
  const path=req.url.split('?')[0]
  if(path==='/api/mesh'){
   res.setHeader('Content-Type','application/json')
-  lookup('mesh').then(mesh=>{
-   const ok=mesh.routers?.[0]?.local&&mesh.routers[0].rloc===cache?.thread?.rloc?.toLowerCase()
-   res.writeHead(ok?200:503).end(JSON.stringify(ok?mesh:{}))
-  }).catch(()=>res.writeHead(503).end('{}'))
+  scan().then(mesh=>res.writeHead(200).end(JSON.stringify(mesh))).catch(()=>res.writeHead(503).end('{}'))
+  return
+ }
+ if(path==='/api/routers'){
+  res.setHeader('Content-Type','application/json')
+  res.writeHead(names?200:503).end(JSON.stringify(names?.list()||{}))
   return
  }
  if(path==='/api/status'||path==='/health'){

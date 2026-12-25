@@ -6,6 +6,10 @@ This step is optional. ThreadDock can run independently. Home Assistant can use 
 
 > Home Assistant describes a separately managed Matter server as an advanced, unsupported setup. Review the [Matter integration documentation](https://www.home-assistant.io/integrations/matter/) before relying on it.
 
+## Show individual routers
+
+The border router connects the whole mesh. Dedicated extenders join over Thread. Use the [optional ThreadDock integration](router-names.md) to display and update their names, roles and direct signal strength in Home Assistant.
+
 ## Before changing anything
 
 Confirm that both hosts can communicate over your trusted LAN. Keep local IPv6 and multicast available. In **ThreadDock → Connections**, copy the addresses for your own server. Replace `SERVER_IP` below with the ThreadDock address, even when your browser runs on the Home Assistant server.

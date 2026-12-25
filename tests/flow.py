@@ -2,7 +2,7 @@
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import io,json,threading,os,subprocess,time,urllib.request,urllib.error
-import qrcode
+import qrcode,tempfile,uuid
 from websockets.sync.server import serve
 from websockets.exceptions import ConnectionClosed
 from playwright.sync_api import sync_playwright,expect
@@ -85,6 +85,12 @@ def frontend():
    route.fulfill(json=d)
   page.route('**/api/status',fixture)
   sample=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
+  def routers(route):
+   d=route.fetch().json()
+   for r in d['routers']:
+    r.update(state='online',role='Leader' if r['local'] else 'Router',rssi=-56 if r['id']==21 else None)
+   route.fulfill(json=d)
+  page.route('**/api/routers',routers)
   page.route('**/api/mesh',lambda route:route.fulfill(json=sample))
   page.goto(url+'/#overview')
   expect(page.locator('#name')).to_have_text('Workshop')
@@ -92,7 +98,25 @@ def frontend():
   expect(page.locator('#score')).to_contain_text('8 / 8')
   def shot(name):
    page.screenshot(path=root/'docs/images'/f'{name}.png',animations='disabled',full_page=(name=='network'))
+  expect(page.locator('#routerDevices')).to_contain_text('Router 21')
   shot('overview')
+  page.locator('nav [href="#devices"]').click()
+  page.locator('#routerDevices button').nth(1).click()
+  page.locator('#routerName').fill('Thread - Hallway')
+  page.locator('#saveName').click()
+  expect(page.locator('#routerDevices')).to_contain_text('Thread - Hallway')
+  page.reload()
+  expect(page.locator('#routerDevices')).to_contain_text('Thread - Hallway')
+  page.locator('#search').fill('hallway')
+  expect(page.locator('#routerDevices button')).to_have_count(1)
+  page.locator('#search').fill('')
+  page.locator('#search').blur()
+  shot('devices')
+  page.locator('#routerDevices button').nth(1).click()
+  shot('rename')
+  page.locator('#resetName').click()
+  expect(page.locator('#routerDevices')).to_contain_text('Router 21')
+  page.locator('nav [href="#overview"]').click()
   page.locator('header [data-add]').click()
   shot('pairing')
   page.locator('[value=ble]').check()
@@ -182,10 +206,16 @@ def frontend():
 if __name__=='__main__':
  with serve(controller,'127.0.0.1',5580) as server, ThreadingHTTPServer(('127.0.0.1',8586),Radio) as radio:
   for service in (server,radio):threading.Thread(target=service.serve_forever,daemon=True).start()
-  proc=subprocess.Popen(['node','web/server.mjs'],cwd=root,env=dict(os.environ,LAN_IP='127.0.0.1',BACKBONE_IF='br0',SERVER_NAME='Workshop NAS'))
+  tmp=tempfile.TemporaryDirectory()
+  fixtures=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
+  known={r['key']:dict(id=r['id'],alias='',local=r['local'],suffix=r['suffix'],seen=0) for r in fixtures['routers']}
+  (Path(tmp.name)/'routers.json').write_text(json.dumps(dict(instance=str(uuid.uuid4()),devices=known)))
+  proc=subprocess.Popen(['node','web/server.mjs'],cwd=root,env=dict(os.environ,THREADDOCK_DASHBOARD=tmp.name,LAN_IP='127.0.0.1',BACKBONE_IF='br0',SERVER_NAME='Workshop NAS'))
   try:
    time.sleep(.8)
    assert proc.poll() is None
+   post('rename-router',403,origin='http://untrusted.invalid',key=list(known)[0],name='Blocked')
+   post('rename-router',400,key='invalid',name='Blocked')
    post('create',403,origin='http://untrusted.invalid',name='Blocked')
    post('firmware',403,origin='http://untrusted.invalid',antenna='external',confirm=True)
    if (root/'firmware/router-base.bin').exists():
@@ -212,4 +242,4 @@ if __name__=='__main__':
    print('Passed network safeguards, simulated setup, map, router wizard, path test, QR, manual pairing, BLE gating, desktop and mobile layouts')
   finally:
    proc.terminate();proc.wait(timeout=5)
-   radio.shutdown();server.shutdown()
+   radio.shutdown();server.shutdown();tmp.cleanup()

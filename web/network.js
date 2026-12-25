@@ -1,6 +1,6 @@
 let mesh=null,selectedRouter=null,scanning=false,building=false,testing=false,downloadReady=false,wasAttached=false
 const guide=byId('routerDialog')
-const routerLabel=r=>r.local?'This server':'Router '+r.id
+const routerLabel=r=>r.alias||(r.local?'This server':'Router '+r.id)
 function networkStatus(d){
  const t=d.thread
  set('meshTitle',connected(t)?t.name+' · Channel '+t.channel:'No attached network')
@@ -73,6 +73,7 @@ function drawMap(){
  }
  for(const r of routers){
   const p=points.get(r.id),btn=el('button','','routerNode'+(r.local?' here':''))
+  btn.title=routerLabel(r)
   btn.style.left=p.x+'px';btn.style.top=p.y+'px'
   btn.setAttribute('aria-pressed',String(selectedRouter===r.id))
   btn.append(el('span',String(r.id)),el('strong',routerLabel(r)),el('small',(r.leader?'Leader':'Router')+' · '+r.rloc))
@@ -105,7 +106,7 @@ function drawMesh(){
   btn.setAttribute('aria-pressed',String(selected.id===r.id))
   const title=el('div',routerLabel(r))
   title.append(el('small',(r.leader?'Leader':'Router')+' · '+r.rloc+(r.suffix?' · …'+r.suffix:'')))
-  btn.append(title,el('span',r.local?'Local':r.rssi!=null?r.rssi+' dBm':r.direct?'Direct':r.via!=null?'Via '+r.via:'Unknown'))
+  btn.append(title,el('span',r.local?'Local':r.unconfirmed?'Unconfirmed':r.rssi!=null?r.rssi+' dBm':r.direct?'Direct':r.via!=null?'Via '+r.via:'Unknown'))
   btn.onclick=()=>selectRouter(r.id)
   list.append(btn)
  }
@@ -115,7 +116,7 @@ function drawMesh(){
  const links=mesh.edges.filter(e=>e.a===r.id||e.b===r.id).map(e=>'R'+(e.a===r.id?e.b:e.a)+' · '+e.q+'/3')
  const info=(key,value)=>row('routeDetail',key,'',el('small',value))
  if(!r.local){
-  info('Path from server',r.direct?'Direct':r.via!=null?'Via R'+r.via:'Unconfirmed')
+  info('Path from server',r.unconfirmed?'Unconfirmed':r.direct?'Direct':r.via!=null?'Via R'+r.via:'Unconfirmed')
   if(r.direct)info('Quality in / out',(r.in||'–')+' / '+(r.out||'–'))
   info('Path cost',String(r.cost||'–'))
  }

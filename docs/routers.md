@@ -17,7 +17,7 @@ Keep the first board plugged into your server. It is the USB radio for the borde
 
 To start over, see [Remove a router](usb.md#remove-a-router-and-start-again).
 
-Use **Add device** for a Matter product. A dedicated router is visible under **Thread Network** and does not add a Matter device or complete the first device checklist item.
+Use **Add device** for a Matter product. A dedicated router appears under **Thread Network** and [Devices → Thread routers](router-names.md) and does not add a Matter device or complete the first device checklist item.
 
 ## 1. Check the first radio
 
@@ -74,6 +74,10 @@ In the **example** above, router 21 has a direct connection to the server and is
 - **Test path** sends one ICMPv6 echo to a child recently reported under a remote router. A reply is evidence of reachability through the child's Thread parent at that moment. It does not measure continuous traffic or identify a Matter product. No reply is inconclusive. Wake the child, refresh the map and try again after ten seconds.
 
 A router with no children can still relay traffic to other routers. Thread may change parent, router ID, leader and routes automatically. The map is a snapshot. It places devices for readability and shows only reported links. Missing responses can produce a partial map.
+
+## Give a router a name
+
+Open **Devices → Thread routers → Rename**. See [router names and Home Assistant](router-names.md) for syncing and offline behavior.
 
 ## Troubleshooting
 

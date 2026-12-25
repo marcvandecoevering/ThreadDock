@@ -15,12 +15,13 @@ async function probe(command){
  if(command==='mesh'){
   if(cache&&Date.now()-cache.time<24000)return cache
   const local=await ot('rloc16')
+  const localMac=await ot('extaddr').catch(()=>'')
   const leader=await ot('leaderdata')
   const id=leader.match(/Leader Router ID:\s*(\d+)/i)?.[1]
   const table=await ot('router','table')
   const neighbors=await ot('neighbor','table')
   const topology=await ot('meshdiag','topology','children').catch(()=>'')
-  cache=parseMesh(table,neighbors,topology,local,Number(id))
+  cache=parseMesh(table,neighbors,topology,local,Number(id),localMac)
   return cache
  }
  if(!cache||!/^0x[0-9a-f]{4}$/.test(command)||Date.now()-lastTest<10000)throw Error('Blocked')

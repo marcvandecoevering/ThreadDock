@@ -17,11 +17,11 @@ docker stop threaddock &&
 gzip -t "$archive" && tar -tzf "$archive" >/dev/null && echo "Verified $archive"
 ```
 
-This leaves the container stopped. If any step fails or you only want a backup, run `docker start threaddock` and check its health. Do not remove the container without a verified copy. Keep the hidden radio symlink intact.
+This leaves the container stopped. If any step fails or you only want a backup, run `docker start threaddock` and check its health. Do not remove the container without a verified copy. Keep the hidden radio symlink and the dashboard folder intact. The latter holds your router names and the server identity used by the optional Home Assistant integration.
 
 ## Update
 
-1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.3.1 run `docker build -t threaddock:0.3.1 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
+1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.3.2 run `docker build -t threaddock:0.3.2 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
 2. Record `docker inspect -f '{{.Config.Image}}' threaddock` and complete the [backup](#back-up). Copy the **original** interface settings file into the new installation directory to preserve the rollback baseline.
 3. Set `LAN`, `LAN_CIDR`, `RADIO` and any optional variables using [your previous values](unraid.md#installation-options). Use the same USB path. After a successful backup and stop, run `docker rm threaddock`. The bind-mounted data stays in place.
 4. From the new directory run `USE_LOADED=1 bash install.sh`. This uses the image built in step 1. Only one ThreadDock container should exist.
@@ -47,6 +47,7 @@ To run the isolated tests on a development computer with Node.js 22.4+ and Pytho
 python -m pip install "websockets>=14" playwright "qrcode[pil]" pyserial==3.5 esptool==5.7.0
 python -m playwright install chromium
 node tests/mesh.mjs
+node tests/routers.mjs
 python tests/server_identity.py
 python tests/usb.py
 python tests/flow.py

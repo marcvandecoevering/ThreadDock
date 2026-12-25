@@ -104,3 +104,15 @@ aside{overflow:auto}
 #usbCmd{padding:12px;background:#103934;color:#ceefda;font-size:13px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 #copyUsb{font-size:13px;padding:7px 10px;margin-bottom:8px}
 @media(max-width:550px){.usbButtons{gap:4px}.usbButtons button{font-size:12px;padding:7px}.meshHead .usbButtons{width:100%}#usbDialog{padding:18px}}
+
+#routerDevices{padding:4px 22px}
+#devices h3{margin:18px 0 10px}
+#routerDevices .row>div:first-child{min-width:0;font-weight:600}
+#routerDevices small{display:block;font-weight:400}
+.routerActions{display:flex;align-items:center;gap:14px}
+.routerActions button{font-size:13px;padding:8px 14px}
+.routerNode strong{max-width:134px;overflow:hidden;text-overflow:ellipsis}
+.routerRow div,#routeDetail h2{overflow-wrap:anywhere;min-width:0}
+#cancelRename{padding:3px 11px;font-size:21px}
+#renameForm .problem{color:#943b1e}
+@media(max-width:550px){#routerDevices{padding:4px 14px}.routerActions{flex-direction:column;align-items:end;gap:6px}.routerNode strong{max-width:115px}#renameDialog{padding:18px}}

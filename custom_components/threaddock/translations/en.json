@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to ThreadDock",
+        "description": "Use the private IPv4 address of the server running ThreadDock 0.3.2 or newer. Port 8585 is used automatically.",
+        "data": {
+          "host": "ThreadDock server IP"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot read the ThreadDock router list.",
+      "invalid_host": "Use a private LAN IPv4 address."
+    },
+    "abort": {
+      "already_configured": "This ThreadDock server is already connected."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status"
+      },
+      "signal": {
+        "name": "Signal strength"
+      }
+    }
+  }
+}

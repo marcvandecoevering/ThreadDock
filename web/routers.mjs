@@ -1,0 +1,61 @@
+import {randomUUID} from 'node:crypto'
+import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
+import {join} from 'node:path'
+
+const valid=k=>typeof k==='string'&&/^[a-f0-9]{32}$/.test(k)
+const defaultName=r=>r.local?'This server':'Router '+r.id
+export function registry(dir){
+ const file=join(dir,'routers.json')
+ const store=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{instance:randomUUID(),devices:{}}
+ const known=store.devices
+ if(!store.instance||!known||Object.keys(known).some(k=>!valid(k)))throw Error('Invalid router registry')
+ let last=0,live=new Map(),sample=0,complete=false,dirty=!existsSync(file)
+ function save(){
+  writeFileSync(file+'.new',JSON.stringify(store),{mode:0o600})
+  renameSync(file+'.new',file)
+  dirty=false
+  last=Date.now()
+ }
+ if(dirty)save()
+ function observe(mesh){
+  if(!mesh||!mesh.routers.length||mesh.time<sample)return
+  sample=mesh.time
+  complete=mesh.complete
+  live=new Map()
+  for(const r of mesh.routers){
+   if(!valid(r.key))continue
+   const ok=r.local||!!r.reported||!!(r.direct&&r.in&&r.out&&r.age!=null&&r.age<45)
+   if(!ok&&!known[r.key])continue
+   const rec=known[r.key]
+   if(!rec||rec.id!==r.id||rec.local!==r.local)dirty=true
+   known[r.key]={id:r.id,local:r.local,suffix:r.suffix,alias:rec?.alias||'',seen:ok?sample:rec.seen}
+   live.set(r.key,{state:ok?'online':'unconfirmed',role:r.leader?'Leader':'Router',rssi:ok?r.rssi:null})
+  }
+  for(const r of mesh.routers)for(const c of r.children){
+   if(valid(c.key)&&known[c.key]&&!live.has(c.key)){
+    live.set(c.key,{state:'online',role:'Child',rssi:c.rssi??null})
+    known[c.key].seen=sample
+   }
+  }
+  if(dirty||sample-last>300000)save()
+ }
+ function list(){
+  const fresh=Date.now()-sample<75000
+  const routers=Object.entries(known).map(([key,r])=>{
+   const info=fresh&&live.get(key)
+   return {key,...r,name:r.alias||defaultName(r),defaultName:defaultName(r),
+    state:info?.state||(fresh&&complete?'offline':'unconfirmed'),role:info?.role||null,rssi:info?.rssi??null}
+  }).sort((a,b)=>Number(b.local)-Number(a.local)||a.id-b.id)
+  return {instance:store.instance,time:sample,routers}
+ }
+ function rename(key,value){
+  if(!valid(key)||!Object.hasOwn(known,key)||typeof value!=='string')throw Error('Unknown router')
+  const name=value.normalize('NFC').trim()
+  if(name.length>64||/[\p{Cc}\p{Cf}]/u.test(value)||(!name&&value!==''))throw Error('Invalid name')
+  const rec=known[key],old=rec.alias
+  if(name&&Object.entries(known).some(([k,r])=>k!==key&&(r.alias||defaultName(r)).toLowerCase()===name.toLowerCase()))throw Error('Duplicate name')
+  rec.alias=name
+  try{save()}catch(e){rec.alias=old;throw e}
+ }
+ return {observe,list,rename}
+}

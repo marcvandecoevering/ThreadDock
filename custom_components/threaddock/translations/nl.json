@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met ThreadDock",
+        "description": "Vul het lokale IPv4-adres van de server met ThreadDock 0.3.2 of hoger in. De koppeling gebruikt poort 8585.",
+        "data": {
+          "host": "IP-adres van ThreadDock"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De routerlijst van ThreadDock is niet bereikbaar.",
+      "invalid_host": "Gebruik een lokaal IPv4-adres."
+    },
+    "abort": {
+      "already_configured": "Deze ThreadDock-server is al gekoppeld."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status"
+      },
+      "signal": {
+        "name": "Signaalsterkte"
+      }
+    }
+  }
+}
