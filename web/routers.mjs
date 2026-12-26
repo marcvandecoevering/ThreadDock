@@ -99,5 +99,14 @@ export function registry(dir){
   rec.alias=name
   try{save()}catch(e){rec.alias=old;throw e}
  }
- return {observe,list,rename}
+ function forget(key){
+  const item=list().routers.find(r=>r.key===key)
+  if(!item||item.local||item.state!=='offline')throw Error('Only confirmed offline extenders can be forgotten')
+  const old=known[key],before=history.slice()
+  delete known[key]
+  for(let i=history.length-1;i>=0;i--)if(history[i].key===key)history.splice(i,1)
+  try{save()}catch(err){known[key]=old;history.splice(0,history.length,...before);throw err}
+  waiting.delete(key)
+ }
+ return {observe,list,rename,forget}
 }

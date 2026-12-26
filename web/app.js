@@ -59,10 +59,18 @@ async function loadRouters(){
 }
 const nameDialog=$('renameDialog')
 let editing
+function previewIds(){
+ const name=$('routerName').value.trim()||editing.defaultName
+ const stem=name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')
+ const suffix=editing.local?['status']:['status','signal_strength']
+ set('idPreview',stem?'Expected IDs · '+suffix.map(s=>'sensor.'+stem+'_'+s).join(' · ')+'. Home Assistant may adjust spelling or append a number if occupied.':'Home Assistant will choose the final IDs.')
+}
+$('routerName').oninput=previewIds
 function renameDevice(r){
  editing=r
  set('routerIdentity',r.defaultName+' · …'+r.suffix)
  $('routerName').value=r.name
+ previewIds()
  $('nameError').hidden=true
  $('resetName').disabled=!r.alias
  nameDialog.showModal()
@@ -121,6 +129,16 @@ function devices(){
   button.disabled=!inventoryReady
   button.onclick=()=>renameDevice(r)
   actions.append(pill(active,state),button)
+  if(inventoryReady&&!r.local&&r.state==='offline'){
+   const forget=el('button','Forget')
+   forget.onclick=async()=>{
+    if(!confirm('Forget '+r.name+' and its local incident history? This cannot erase or disconnect the board. It can reappear with a default name. Use USB setup for a physical reset.'))return
+    forget.disabled=true
+    try{await action({action:'forget-router',key:r.key,confirm:true});await loadRouters()}
+    catch(err){set('coverage',err.message);forget.disabled=false}
+   }
+   actions.append(forget)
+  }
   row('routerDevices',r.name,details.filter(Boolean).join(' · '),actions)
  }
  if(!box.children.length)box.append(el('p',!inventoryReady?'Waiting for router status…':inventory.length?'No matching routers.':'Waiting for the first Thread network scan…'))

@@ -66,6 +66,10 @@ During a physical test the wall-powered extender first appeared as a child under
 
 A connection between two routers shows mesh membership. For evidence of relaying traffic, select a remote router with a child and use [Test path](routers.md#5-verify-forwarding). With just two boards there may be no downstream traffic to test.
 
+## Forget a listing or erase a board
+
+**Devices → Forget** is available for a confirmed offline extender only. It removes the local name and incident history. It cannot revoke network access. The same radio can return under its default name. Review the old entries in Home Assistant separately.
+
 ## Remove a router and start again
 
 **Remove router** opens instructions. You need physical access to the extender. A router ID can change, and deleting a route cannot erase a board's credentials.

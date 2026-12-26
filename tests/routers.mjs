@@ -50,6 +50,10 @@ try{
  assert.equal(store.list().routers[2].name,'Router 29')
  store.rename(key,'')
  assert.equal(store.list().routers[1].name,'Router 29')
+ assert.throws(()=>store.forget(store.list().routers[0].key))
+ assert.throws(()=>store.forget(store.list().routers[2].key))
+ store.forget(key)
+ assert.equal(registry(dir).list().routers.length,2)
  assert(!readFileSync(join(dir,'routers.json'),'utf8').includes(mac))
  console.log('Passed naming, restart, ID changes, reused IDs, child attachment and offline state')
 }finally{rmSync(dir,{recursive:true,force:true})}

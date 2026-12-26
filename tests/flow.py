@@ -116,6 +116,7 @@ def frontend():
   page.locator('nav [href="#devices"]').click()
   page.locator('#routerDevices button').nth(1).click()
   page.locator('#routerName').fill('Thread - Hallway')
+  expect(page.locator('#idPreview')).to_contain_text('sensor.thread_hallway_signal_strength')
   page.locator('#saveName').click()
   expect(page.locator('#routerDevices')).to_contain_text('Thread - Hallway')
   page.reload()

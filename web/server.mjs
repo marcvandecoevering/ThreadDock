@@ -115,6 +115,11 @@ async function action(req,res){
   }
   let input
   try{input=JSON.parse(body)}catch{return send(400,'Invalid request.')}
+  if(input?.action==='forget-router'){
+   if(!names||input.confirm!==true||typeof input.key!=='string')return send(400,'Confirm an offline extender.')
+   try{names.forget(input.key)}catch{return send(409,'Refresh Devices and verify this extender is offline.')}
+   return send(200,'Local record forgotten. The board still has its network credentials.')
+  }
   if(input?.action==='rename-router'){
    if(!names)return send(503,'Router storage unavailable.')
    try{names.rename(input.key,input.name)}
