@@ -2,7 +2,7 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and add Matter devices. Use the Home Assistant app for phone setup or pair directly from the dashboard with a compatible server.
 
-[Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
@@ -29,6 +29,8 @@ Use the file for your board's role. Both downloads are for the **Seeed Studio XI
 [SHA-256 checksums](firmware/downloads/checksums.sha256) · [Download the USB helper](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) · [Firmware origins](THIRD_PARTY.md)
 
 ## Install on Unraid
+
+**Community Applications** — [Follow the Apps setup guide](docs/community-apps.md) to use the published container. The steps below are the alternative source installation. Choose one method per server.
 
 Already on an earlier version? Follow [Update and backup](docs/maintenance.md#update) to preserve your network.
 
@@ -128,4 +130,8 @@ Open **Devices → Thread routers → Rename**. Choose a unique name and save it
 | Update, back up or restore | [Maintenance](docs/maintenance.md) |
 | Resolve a failed check | [Troubleshooting](docs/troubleshooting.md) |
 
-This project is distributed as source. It has not been submitted to Unraid Community Applications. See [dependencies and notices](THIRD_PARTY.md) and [test coverage](docs/maintenance.md#testing).
+See [test coverage](docs/maintenance.md#testing) for verified features and hardware tests still needed.
+
+## Maintenance and license
+
+[Weekly security checks](docs/security.md) · [Backup and recovery](docs/maintenance.md) · [MIT license for original work](LICENSE) · [Third-party notices](THIRD_PARTY.md)
