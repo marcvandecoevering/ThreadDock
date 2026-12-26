@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.6.1</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.7.0</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -37,7 +37,11 @@
 <p role="status" id="nameError" hidden></p>
 <div class="actions"><button id="resetName" type="button">Use default</button><button class="primary" id="saveName">Save name</button></div>
 </form></dialog></section>
-<section id="diagnostics" hidden><article id="checks"></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
+<section id="diagnostics" hidden><article id="checks"></article><article class="guide"><h2>Backup and recovery</h2><p>Run the command in the Unraid host terminal from the extracted ThreadDock release folder. Backups and restores briefly stop this service. Use a new directory on private storage. Protect it like a password.</p>
+<label>Container name<input id="backupName" value="ThreadDock" maxlength="64"></label>
+<label>Snapshot directory<input id="backupPath" placeholder="/mnt/user/private/td-snapshot"></label>
+<label>Task<select id="backupMode"><option value="backup">Create backup</option><option value="verify">Verify backup</option><option value="restore">Restore trusted backup</option></select></label>
+<pre id="backupCommand"></pre><small>Check the actual container name under Docker. Restore requires the original image and data path, prompts for confirmation and retains the previous data. A restore can lose more recent pairings.</small></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
 <section id="activity" hidden><h2>Router incidents</h2><p>Alerts start after five minutes of confirmed absence. The last 80 resolved incidents are kept across restarts.</p><article id="incidents"></article><h2>Service activity</h2><article id="events"></article><p>Up to 80 recent changes since the dashboard started. Status is sampled every ten seconds.</p></section>
 <section id="connections" hidden><article id="security" hidden>
 <div class="label">ACCESS</div><h2>Dashboard security</h2><p id="protection"></p>

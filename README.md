@@ -6,7 +6,7 @@
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.6.1 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.7.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 ## What you need
 

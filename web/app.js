@@ -180,3 +180,11 @@ async function refresh(){
  catch{if(request!==refreshId)return;statusLost();$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }
 $('refresh').onclick=refresh;route();refresh();setInterval(refresh,10000)
+
+function recoveryCommand(){
+ const path=$('backupPath').value,name=$('backupName').value
+ const valid=/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(name)&&/^\/mnt\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(path)
+ set('backupCommand',valid?'bash tools/recovery.sh '+$('backupMode').value+' '+name+' '+path:'Enter a container name and absolute path under /mnt without spaces.')
+}
+for(const field of ['backupName','backupPath','backupMode'])$(field).oninput=recoveryCommand
+recoveryCommand()
