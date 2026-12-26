@@ -8,6 +8,38 @@ export function registry(dir){
  const file=join(dir,'routers.json')
  const store=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{instance:randomUUID(),devices:{}}
  const known=store.devices
+ const history=store.incidents??=[]
+ const waiting=new Map()
+ const threshold=300000
+ function track(key,rec){
+  if(rec.local)return
+  const info=live.get(key)
+  const incident=history.find(e=>e.key===key&&!e.routing)
+  // Never count a missed probe or a gap between scans as downtime.
+  if(info||!complete)waiting.delete(key)
+  if(info?.state==='online'){
+   if(!incident)return
+   if(!incident.returned){incident.returned=sample;dirty=true}
+   if(info.role!=='Child'){incident.routing=sample;dirty=true}
+   return
+  }
+  if(info||!complete)return
+  if(incident){
+   if(incident.returned){delete incident.returned;dirty=true}
+   return
+  }
+  const prev=waiting.get(key)
+  const start=prev&&sample-prev.last<=75000?prev.start:sample
+  waiting.set(key,{start,last:sample})
+  if(sample-start<threshold)return
+  history.unshift({key,start,seen:rec.seen,lastSignal:rec.lastSignal,signalTime:rec.signalTime})
+  waiting.delete(key)
+  let finished=0
+  for(let i=0;i<history.length;i++){
+   if(history[i].routing&&++finished>80)history.splice(i--,1)
+  }
+  dirty=true
+ }
  if(!store.instance||!known||Object.keys(known).some(k=>!valid(k)))throw Error('Invalid router registry')
  let last=0,live=new Map(),sample=0,complete=false,dirty=!existsSync(file)
  function save(){
@@ -45,16 +77,18 @@ export function registry(dir){
     if(c.rssi!=null)Object.assign(known[c.key],{lastSignal:c.rssi,signalTime:sample})
    }
   }
+  for(const [key,rec] of Object.entries(known))track(key,rec)
   if(dirty||sample-last>300000)save()
  }
  function list(){
   const fresh=Date.now()-sample<75000
   const routers=Object.entries(known).map(([key,r])=>{
    const info=fresh&&live.get(key)
-   return {key,...r,name:r.alias||defaultName(r),defaultName:defaultName(r),
+   const event=history.find(e=>e.key===key&&!e.routing)||history.find(e=>e.key===key)
+   return {key,...r,incident:event,name:r.alias||defaultName(r),defaultName:defaultName(r),
     evidence:info?.evidence||(!fresh?'stale':complete?'absent':'partial'),state:info?.state||(fresh&&complete?'offline':'unconfirmed'),role:info?.role||null,rssi:info?.rssi??null}
   }).sort((a,b)=>Number(b.local)-Number(a.local)||a.id-b.id)
-  return {instance:store.instance,time:sample,complete:fresh&&complete,routers}
+  return {instance:store.instance,time:sample,complete:fresh&&complete,routers,incidents:history}
  }
  function rename(key,value){
   if(!valid(key)||!Object.hasOwn(known,key)||typeof value!=='string')throw Error('Unknown router')

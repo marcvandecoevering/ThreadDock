@@ -6,6 +6,9 @@ import re
 from uuid import UUID
 
 from aiohttp import ClientError
+from homeassistant.components import persistent_notification
+from homeassistant.helpers.storage import Store
+from .incidents import notice
 from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -43,10 +46,27 @@ async def read_routers(hass, host):
 
 
 async def async_setup_entry(hass, entry):
+    store = Store(hass, 1, f"threaddock.incidents_{entry.entry_id}")
+    delivered = await store.async_load() or {}
+
     async def update():
         instance, routers = await read_routers(hass, entry.data["host"])
         if instance != entry.unique_id:
             raise UpdateFailed("ThreadDock server identity changed")
+        changed = False
+        for key, item in routers.items():
+            notification = notice(item, delivered.get(key))
+            if notification is None:
+                continue
+            token, title, text = notification
+            if text:
+                persistent_notification.async_create(
+                    hass, text, title=title, notification_id=f"threaddock_{entry.entry_id}_{key}"
+                )
+            delivered[key] = token
+            changed = True
+        if changed:
+            await store.async_save(delivered)
         return routers
 
     coordinator = DataUpdateCoordinator(

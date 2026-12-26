@@ -6,6 +6,14 @@
 
 ![Routers and Matter devices in separate sections](images/devices.png)
 
+## Router health and notifications
+
+Open **Devices** for the difference between routing and reachable. **Child** means connected without forwarding. **Unconfirmed** means that the latest measurement is insufficient. A past signal has a timestamp. The server health check alone cannot tell you whether an extender is working.
+
+After five minutes of continuous confirmed absence, **Activity** records one incident. Gaps and incomplete scans interrupt that timer. The same incident shows when the board reconnects and when forwarding resumes. The latest 80 resolved incidents stay in the dashboard data directory. They survive a restart.
+
+Install the entire matching Home Assistant integration (0.4.2 or newer) using the instructions below. Persistent notifications appear inside Home Assistant without enabling phone pushes. The notification is updated as the router returns. An already resolved incident is not announced on first installation. Keep Home Assistant and the dashboard on the same supported version.
+
 ## Choose a name
 
 1. Open **Devices** and identify the router by its current ID and the end of its Thread address. The local border router starts as **This server**.

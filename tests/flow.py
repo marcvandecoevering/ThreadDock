@@ -89,6 +89,7 @@ def frontend():
   sample=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
   def routers(route):
    d=route.fetch().json()
+   d['incidents']=[dict(key=d['routers'][1]['key'],start=1700000000000,returned=1700001440000,routing=1700001500000)]
    for r in d['routers']:
     r.update(state='online',role='Leader' if r['local'] else 'Router',rssi=-56 if r['id']==21 else None)
    route.fulfill(json=d)
@@ -103,6 +104,11 @@ def frontend():
    page.screenshot(path=root/'docs/images'/f'{name}.png',animations='disabled',full_page=(name=='network'))
   expect(page.locator('#routerDevices')).to_contain_text('Router 21')
   shot('overview')
+  expect(page.locator('#coverage')).to_contain_text('3 routing')
+  page.locator('#incidentLink').click()
+  expect(page.locator('#incidents')).to_contain_text('24 min offline')
+  expect(page.locator('#incidents')).to_contain_text('Routing restored')
+  page.locator('nav a[href="#overview"]').click()
   page.locator('nav [href="#devices"]').click()
   page.locator('#routerDevices button').nth(1).click()
   page.locator('#routerName').fill('Thread - Hallway')

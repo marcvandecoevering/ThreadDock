@@ -11,7 +11,7 @@ function route(){
  $('addRouter').hidden=!network
  document.querySelector('header [data-add]').hidden=network
  if(network)loadMesh()
- if(a.hash==='#devices'||a===links[0])loadRouters()
+ if(a.hash==='#devices'||a.hash==='#activity'||a===links[0])loadRouters()
  set('inventoryTitle',a.hash==='#devices'?'All devices':'Devices')
  set('title',a.textContent);window.scrollTo(0,0)
 }
@@ -25,14 +25,36 @@ function row(id,name,detail,last){
  if(detail)col.append(el('small',detail))
  r.append(col,last);$(id).append(r)
 }
-let inventory=[],inventoryReady=false
+let inventory=[],inventoryReady=false,inventoryRequest=0
+function incidentHistory(items){
+ const box=$('incidents'),link=$('incidentLink')
+ box.replaceChildren()
+ const open=items.filter(e=>!e.routing).length
+ link.hidden=!items.length
+ link.textContent=open?open+' open · View router incidents →':'View router history →'
+ const stamp=t=>new Date(t).toLocaleString()
+ for(const e of items){
+  const router=inventory.find(r=>r.key===e.key)
+  const state=e.routing?'Routing restored':e.returned?'Reachable as Child':router?.state==='offline'?'Offline':'Awaiting confirmation'
+  const detail=['Offline '+stamp(e.start)]
+  if(e.lastSignal!=null&&e.signalTime)detail.push(e.lastSignal+' dBm at '+stamp(e.signalTime))
+  if(e.returned)detail.push('Reachable '+stamp(e.returned)+' ('+Math.round((e.returned-e.start)/60000)+' min offline)')
+  if(e.routing)detail.push('Routing '+stamp(e.routing))
+  row('incidents',router?.name||'Former router',detail.join(' · '),pill(!!e.routing,state))
+ }
+ if(!items.length)box.append(el('p','No recorded router incidents.'))
+}
 async function loadRouters(){
+ const request=++inventoryRequest
  try{
   const res=await fetch('/api/routers',{signal:AbortSignal.timeout(6000)})
   if(!res.ok)throw Error()
-  inventory=(await res.json()).routers
+  const payload=await res.json()
+  if(request!==inventoryRequest)return
+  inventory=payload.routers
+  incidentHistory(payload.incidents||[])
   inventoryReady=true
- }catch{inventoryReady=false}
+ }catch{if(request!==inventoryRequest)return;inventoryReady=false}
  devices()
 }
 const nameDialog=$('renameDialog')
@@ -135,7 +157,7 @@ function render(d){
 let refreshId=0
 async function refresh(){
  const request=++refreshId
- if(!$('devices').hidden)loadRouters()
+ if(!$('devices').hidden||!$('activity').hidden)loadRouters()
  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const snapshot=await r.json();if(request!==refreshId)return;render(snapshot);$('alert').hidden=true}
  catch{if(request!==refreshId)return;statusLost();$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }

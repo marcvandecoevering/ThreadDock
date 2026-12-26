@@ -91,4 +91,5 @@ class RouterSensor(CoordinatorEntity, SensorEntity):
             return None
         item = self.coordinator.data.get(self.key, {})
         return {"router_id": item.get("id"), "connection": item.get("state"),
-                "router_name": item.get("name")}
+                "router_name": item.get("name"), "evidence": item.get("evidence"),
+                "routing": item.get("state") == "online" and item.get("role") in ("Router", "Leader")}

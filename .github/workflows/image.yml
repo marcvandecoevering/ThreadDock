@@ -34,8 +34,10 @@ jobs:
           bash -n ci/image.sh
           node tests/mesh.mjs
           node tests/routers.mjs
+          node tests/incidents.mjs
           node --test ci/policy.test.mjs
           python3 tests/entity_ids.py
+          python3 tests/notifications.py
           python3 tests/server_identity.py
       - name: Scan, rebuild when fixable and promote tested image
         env:
