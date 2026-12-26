@@ -15,7 +15,7 @@ Thread carries IPv6 traffic between low-power devices. The USB radio and OpenThr
 
 ### An existing network is connected
 
-Leave it in place. Check its name and channel in **Overview**. If the radio is disabled with a saved dataset, choose **Enable saved network**. If the state is detached, check coverage and allow the radio time to attach. Avoid starting another network to fix a temporary disconnect.
+Leave it in place. Check its name and channel in **Settings → Advanced → Maintenance**. If the radio is disabled with a saved dataset, choose **Enable saved network**. If the state is detached, check coverage and allow the radio time to attach. Avoid starting another network to fix a temporary disconnect.
 
 ### Your first Thread network
 

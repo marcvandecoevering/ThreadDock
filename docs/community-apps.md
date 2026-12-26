@@ -6,6 +6,12 @@ ThreadDock targets x86-64 Unraid. It runs OpenThread, Matter and the dashboard i
 
 > **Already running ThreadDock?** Keep your existing installation and [follow its update procedure](maintenance.md). Installing another copy creates a conflict over the radio, ports and controller data. Switching to a registry image does not migrate settings.
 
+## Connect the first radio
+
+[Find the USB port and check the radio](radio.md#find-your-port) · [Eerste radio aansluiten (NL)](eerste-radio.md)
+
+The first XIAO stays on Unraid. It communicates over USB. Neither a phone nor the **Add device** wizard is involved.
+
 ## Before opening Apps
 
 1. [Flash the USB RCP firmware](radio.md) for your first XIAO ESP32-C6. Use a data cable. Attach the matching antenna before applying power.

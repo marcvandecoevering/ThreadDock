@@ -2,7 +2,7 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and add Matter devices. Use the Home Assistant app for phone setup or pair directly from the dashboard with a compatible server.
 
-[Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[First radio](docs/radio.md) · [Eerste radio aansluiten (NL)](docs/eerste-radio.md) · [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
@@ -10,12 +10,19 @@
 
 [Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
 
-## Start here
+## First installation on Unraid
 
-1. **On Unraid** attach the flashed USB RCP, reserve a LAN address and review [host checks](docs/unraid.md). Set the single Home Assistant IPv4 address in `HA_IP` if needed.
-2. **On your computer** follow [secure first login](docs/access.md). Check the antenna and reuse an existing Thread network where applicable.
-3. **For a new device** leave ThreadDock open on the computer. Open Home Assistant on your phone, turn on Bluetooth and scan the label or enter the numeric code. No camera on the computer is required.
-4. **For an extender** use a second XIAO with the public extender firmware. Use the USB cable on the computer once, then use a charger. See [USB setup](docs/usb.md).
+Your **first radio stays connected to the server by USB**. The second board is optional. No phone, pairing code or second board is required to start a Thread network.
+
+1. With the XIAO ESP32-C6 unplugged, fit the external antenna. [Flash the USB RCP file](docs/radio.md) on your computer. Skip flashing if the board already has this firmware.
+2. Connect it to Unraid with a USB data cable. [Find its serial port](docs/radio.md#find-your-port). In the Unraid template, enter the actual port followed by `:/dev/ttyUSB0` under **USB Thread radio**. Example for ttyACM0 only — `/dev/ttyACM0:/dev/ttyUSB0`.
+3. [Complete installation](docs/community-apps.md). In ThreadDock open **Settings → Advanced → Getting started**. Check **Connect the radio**, confirm the antenna and [create or reuse one network](docs/network.md). A connected network is ready for devices.
+
+## Next steps
+
+1. **For Home Assistant** set its reserved IPv4 address in `HA_IP` and [connect the integrations](docs/home-assistant.md).
+2. **For a new device** leave ThreadDock open on the computer. Open Home Assistant on your phone, turn on Bluetooth and scan the label or enter the numeric code. No camera on the computer is required.
+3. **For an extender** use a second XIAO with the public extender firmware. Use the USB cable on the computer once, then use a charger. See [USB setup](docs/usb.md).
 
 **Upgrading from 0.4.x?** Set HA_IP before the update. The dashboard moves to HTTPS on the same port. Use the source and integration from the same version. [Read the migration guide](docs/access.md) before upgrading. [Check current test coverage](docs/verification.md).
 
