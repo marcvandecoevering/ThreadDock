@@ -32,7 +32,7 @@ Already have paired devices? Back up the current controller first. Switching ser
 1. Under **Devices & services**, add **Matter**. Choose the option to provide a server URL. Deselect the local Matter Server app option if shown.
 2. Paste the WebSocket address, including `/ws`. Verify that Matter and OpenThread Border Router are loaded and that the Thread integration lists the intended network.
 3. In **ThreadDock → Connections**, tick **I verified both integrations in Home Assistant**. The browser remembers this manual check for that server. ThreadDock does not need a Home Assistant token.
-4. [Add a device](pairing.md) and compare the two device lists. An empty list is expected before the first pairing. Test an available entity before using it in an automation.
+4. [Sync Thread credentials to your phone and add a device](pairing.md#set-up-a-new-thread-device). Compare the two device lists. An empty list is expected before the first pairing. Test an available entity before using it in an automation.
 
 If discovery fails, verify the actual address, subnet restrictions and multicast forwarding through the VM bridge. Avoid using `localhost` for services on a different host.
 

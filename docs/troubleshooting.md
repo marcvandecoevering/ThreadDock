@@ -16,7 +16,8 @@ Open **Diagnostics** first. After a restart, allow the radio and Matter server t
 | Map unavailable or missing a router | [Map checks](routers.md#troubleshooting) | Wait for attachment, then compare the router, neighbor and topology tables. |
 | Template unavailable | [Build the template](firmware.md) | Include the empty template in the image build. Keep personalized firmware out of the source tree. |
 | One router, zero devices | **Devices** | A leader can run alone. Pair a Matter product to complete step four. |
-| Bluetooth unavailable | [Adapter checks](pairing.md#prepare-bluetooth) | Check host support and adapter selection. Use a temporary sharing code for an already commissioned device. |
+| Bluetooth unavailable | [Adapter checks](pairing.md#prepare-bluetooth) | Use [the Home Assistant app](pairing.md#set-up-a-new-thread-device) for a new product or a fresh sharing code for an existing one. Only direct Bluetooth pairing needs a host adapter. |
+| Phone setup finished, guide still waiting | **Devices** and **Connections** | Clear filters. Compare Matter server addresses. Reopening the guide starts a new comparison. Verify the device before retrying. |
 | Code accepted, pairing fails | Window, proximity, IPv6 and multicast | Wake the device. Refresh **Devices** before retrying. Request a fresh sharing code or reopen pairing mode. |
 | A paired node is offline | Device power and mesh range | Check coverage at the final location. Allow sleepy devices time to report. |
 | Home Assistant sees no nodes | [Integration addresses](home-assistant.md) | Confirm both services use the same Matter server. Check the WebSocket path and integration status. |

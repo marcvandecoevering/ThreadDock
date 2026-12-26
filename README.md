@@ -1,18 +1,18 @@
 # ThreadDock
 
-**Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and pair Matter devices from a local dashboard. Home Assistant is optional.
+**Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and add Matter devices. Use the Home Assistant app for phone setup or pair directly from the dashboard with a compatible server.
 
 [Install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.3.2 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.4.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 ## What you need
 
 - Unraid with Docker running, a reserved IPv4 address, local IPv6 and multicast on a trusted LAN.
 - A [flashed XIAO ESP32-C6](docs/radio.md) with USB RCP firmware, a data cable and the antenna that matches the firmware.
-- For a **new Thread device** that needs Bluetooth during setup, a separate supported Bluetooth adapter and BlueZ on the server. An existing Matter controller can also [share an already connected device](docs/pairing.md).
+- For a **new Matter-over-Thread device**, use the Home Assistant Companion app on Android or iOS with Bluetooth enabled. No extra Bluetooth adapter on Unraid is required for this route. Without Home Assistant, use [server Bluetooth or a sharing code](docs/pairing.md).
 
 > **Before you install**  
 > The dashboard and controller APIs have no login. Every client on the allowed subnet can manage devices. Keep these ports private. The container uses host networking and changes network settings. Read [network access and recovery](docs/unraid.md) first.
@@ -40,7 +40,7 @@ Already on an earlier version? Follow [Update and backup](docs/maintenance.md#up
    ls -l /dev/serial/by-id/
    ```
 
-3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.2.0/24`. Use the actual LAN bridge, even if a shim has the same address. For Bluetooth, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
+3. Replace all three placeholders with your own values. For example, an interface showing `192.0.2.24/24` uses subnet `192.0.2.0/24`. Use the actual LAN bridge, even if a shim has the same address. Only for direct pairing with a Bluetooth adapter on Unraid, complete [the adapter check](docs/pairing.md#prepare-bluetooth) first.
 
    ```bash
    cd /mnt/user/appdata/threaddock-install
@@ -57,19 +57,23 @@ The installer builds from source. It reads the server name and address from your
 
 ## Add your first device
 
-1. Select **Add device** in the top bar.
-2. Choose **Already on the network** for a reachable device with an open pairing window, or **New Thread device** for first setup over Bluetooth.
-3. Enter the Matter setup code or select **Choose QR image**. For a shared device, use the new code from its existing controller.
-4. Select **Check code**, then **Pair device**. Confirm that the device appears in **Devices**.
+1. [Connect Home Assistant](docs/home-assistant.md) to the border router and Matter server shown under **Connections**. Keep your existing Thread network.
+2. Open **Devices → Add device → New Matter device**. Choose **Android** or **iOS** and follow the instructions to sync the preferred Thread network to your phone.
+3. Put the device in pairing mode. On your home Wi-Fi, enable Bluetooth and scan the product QR code **in the Home Assistant app** under **Settings → Connectivity → Matter → Add device**.
+4. Return to the open guide. ThreadDock checks for new devices on the shared controller. Select **View devices**, verify the product and test it in Home Assistant. The phone can leave once setup is complete.
 
-[Pairing examples and Bluetooth requirements](docs/pairing.md) · [Connect Home Assistant](docs/home-assistant.md)
+**Already paired elsewhere?** Choose **Existing Matter device** and use a fresh sharing code. **Adding a second XIAO?** Choose **Thread Mesh Extender** for [one-time USB setup](docs/usb.md).
+
+[Detailed phone instructions and other pairing methods](docs/pairing.md) · [Troubleshooting](docs/troubleshooting.md)
 
 <details>
 <summary>Preview the setup checklist and pairing window</summary>
 
 ![Getting started checklist](docs/images/setup.png)
 
-![Add device dialog with manual code entry and QR image selection](docs/images/pairing.png)
+![Three ways to add a device](docs/images/pairing.png)
+
+![Phone setup with Thread network name and automatic device check](docs/images/phone.png)
 
 </details>
 

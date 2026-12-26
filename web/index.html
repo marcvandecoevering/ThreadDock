@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.3.2</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.4.0</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -66,19 +66,35 @@
 </form>
 <button id="resume" hidden>Enable saved network</button><button id="sync" hidden>Sync credentials to Matter</button>
 <p id="networkResult" role="status" hidden></p></div></div>
-<div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><small>Check the pairing method under Add device. A Thread radio alone cannot provide Bluetooth setup.</small><button data-add>Add device</button></div></div>
+<div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><small>For phone setup, connect Home Assistant to this Matter server first.</small><button data-add>Add device</button></div></div>
 <div class="step"><span></span><div><h3>Connect Home Assistant <em>Optional</em></h3><p>Use your devices in automations on another server.</p><a href="#connections">Show integration addresses →</a></div></div>
 </article>
 <p><a href="https://github.com/marcvandecoevering/ThreadDock#readme" target="_blank" rel="noreferrer">Read the installation guide ↗</a></p>
 </section>
 </main>
 <dialog id="pairDialog" aria-labelledby="pairTitle">
-<div class="between"><div><div class="label">MATTER</div><h2 id="pairTitle">Add device</h2></div><button id="closeDialog" aria-label="Close">×</button></div>
-<form id="pairForm">
+<div class="between"><div><div class="label" id="pairLabel">THREADDOCK</div><h2 id="pairTitle" tabindex="-1">Add device</h2></div><button id="closeDialog" aria-label="Close">×</button></div>
+<div id="pairChoices">
+<button id="newDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2m-4-8h6m-3-3v6"/></svg><span>New Matter device<small>Scan the QR code in the Home Assistant app. Use your phone’s Bluetooth.</small></span></button>
+<button id="sharedDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4-2 3-3a5 5 0 0 1 7 7l-3 3m-5 3-3 3a5 5 0 0 1-7-7l3-3"/></svg><span>Existing Matter device<small>Use a fresh sharing code or an open pairing window on your network.</small></span></button>
+<button id="extender"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m11 8-5 7m7-7 5 7m-10 3h8"/></svg><span>Thread Mesh Extender<small>Connect a second XIAO ESP32-C6 to your computer for one-time USB setup.</small></span></button>
+</div>
+<div id="phoneGuide" hidden>
+<div class="step"><span>1</span><div><h3>Check Home Assistant</h3>
+<p>Use the Matter server and border router shown in <a href="#connections">Connections</a>. In the Companion app, open Settings → Connectivity → Thread. Check the preferred network.</p>
+<strong id="phoneNetwork"></strong> <a id="fixSetup" href="#setup" hidden>Getting started →</a></div></div>
+<div id="phoneSteps">
+<div class="step"><span>2</span><div><h3>Sync Thread to your phone</h3>
+<div id="platform" role="group" aria-label="Phone platform"><button id="android" aria-pressed="true">Android</button><button id="ios" aria-pressed="false">iOS</button></div>
+<p id="syncTip"></p></div></div>
+<div class="step"><span>3</span><div><h3>Scan in the Companion app</h3>
+<p>Join your home Wi-Fi and turn on Bluetooth. Put the device in pairing mode near the phone. Open Settings → Connectivity → Matter → Add device → No, it’s new. Scan the product QR code and finish in the app.</p></div></div>
+</div>
+<div class="watch"><div role="status" id="watchText"></div><button id="showDevices" hidden>View devices →</button></div>
+<button id="hostBle">Use server Bluetooth instead</button>
+</div>
+<form id="pairForm" hidden>
 <fieldset id="pairFields">
-<legend>How is the device connected?</legend>
-<label class="method"><input type="radio" name="mode" value="network" checked><span>Already on the network<small>Use an open pairing window or a new sharing code.</small></span></label>
-<label class="method"><input type="radio" name="mode" value="ble"><span>New Thread device<small>Use Bluetooth on the server for first setup.</small></span></label>
 <p id="modeHint"></p>
 <div id="codeArea">
 <label>Matter setup code<input type="password" id="pairCode" maxlength="280" placeholder="11 or 21 digits, or MT:…" autocomplete="off" spellcheck="false"></label>
@@ -87,9 +103,9 @@
 </div>
 </fieldset>
 <p role="status" id="pairResult" hidden></p>
-<div class="actions"><a id="pairHelp" href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/pairing.md" target="_blank" rel="noreferrer">Pairing guide ↗</a>
-<button id="pairSubmit" class="primary">Check code</button></div>
+<button id="pairSubmit" class="primary">Check code</button>
 </form>
+<div class="actions"><button id="pairBack" hidden>← Back</button><a id="pairHelp" href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/pairing.md" target="_blank" rel="noreferrer">Pairing guide ↗</a></div>
 </dialog>
 <dialog id="routerDialog" aria-labelledby="addHeading">
 <div class="between"><div><div class="label">XIAO ESP32-C6</div><h2 id="addHeading">Add router</h2></div><button id="closeRouter" aria-label="Close router guide">×</button></div>

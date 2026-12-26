@@ -2,7 +2,7 @@ let setupStatus, working=false, verified=false, reading=false
 const byId=id=>document.getElementById(id)
 const pair=byId('pairDialog'), fields=byId('pairFields'), codeBox=byId('pairCode')
 const connected=t=>['leader','router','child'].includes(t?.state)
-const mode=()=>byId('pairForm').elements.mode.value
+let routeName='menu', watch, statusAvailable=false
 const say=(id,message,error=false)=>{
  const node=byId(id)
  node.textContent=message
@@ -20,6 +20,7 @@ const action=async body=>{
 function updateSetup(d){
  const first=!setupStatus
  setupStatus=d
+ statusAvailable=true
  if(first){
   try{byId('haDone').checked=localStorage.getItem('verified:'+d.ip)==='yes'}catch{}
   if(!location.hash&&d.thread?.configured===false)location.hash='setup'
@@ -52,7 +53,7 @@ function updateSetup(d){
   'Waiting for the radio to attach. Check coverage and the existing network.':
   'Check the saved configuration. ThreadDock will not replace an existing network.')
  say('pairTip',m?.nodes.length?m.nodes.length+' paired. Open Devices to check availability.':
-  'Pair a device on your network or use a Bluetooth adapter for a new Thread device.')
+  'Use the Home Assistant app for first setup or share an existing Matter device.')
  if(pair.open)pairOptions()
 }
 byId('haDone').onchange=()=>{
@@ -84,37 +85,119 @@ byId('networkForm').onsubmit=e=>{e.preventDefault();configureNetwork(byId('netMo
 byId('resume').onclick=()=>configureNetwork('resume')
 byId('sync').onclick=()=>configureNetwork('sync')
 
+function phoneStatus(){
+ const t=setupStatus?.thread, nodes=setupStatus?.matter?.nodes
+ const ready=statusAvailable&&connected(t)&&Array.isArray(nodes)
+ byId('phoneSteps').hidden=!ready
+ byId('fixSetup').hidden=ready
+ say('phoneNetwork',ready?[t.name||'Thread',t.channel&&'Channel '+t.channel].filter(Boolean).join(' · '):
+  !statusAvailable?'Waiting for ThreadDock…':!connected(t)?'Connect your Thread network first.':'Waiting for the Matter server…')
+ const result=byId('watchText')
+ result.parentElement.classList.remove('found')
+ byId('showDevices').hidden=true
+ if(!ready){
+  say('watchText','Waiting for a live device list. If you already scanned, check Devices before trying again.')
+  return
+ }
+ const network=JSON.stringify([t.name,t.channel])
+ if(!watch||watch.network!==network)watch={network,ids:new Set(nodes.map(n=>n.id)),start:Date.now()}
+ const added=nodes.filter(n=>!watch.ids.has(n.id))
+ if(added.length){
+  const first=added[0]
+  const label=added.length===1?first.name+' · Node '+first.id+' · '+(first.online?'Online':'Offline'):added.length+' new Matter devices'
+  say('watchText','New on this controller — '+label+'. Check that this is your device.')
+  result.parentElement.classList.add('found')
+  byId('showDevices').hidden=false
+ }else say('watchText',Date.now()-watch.start>300000?
+   'Still checking. If setup finished, verify the Matter server in Connections and check Devices before retrying.':
+   'Watching for new Matter devices. Leave this guide open and return after setup. Updates can take 30 seconds.')
+}
+function statusLost(){
+ statusAvailable=false
+ if(pair.open)pairOptions()
+}
+function platform(ios){
+ byId('ios').setAttribute('aria-pressed',String(ios))
+ byId('android').setAttribute('aria-pressed',String(!ios))
+ say('syncTip',ios?'Sign in as an administrator. Under Settings → Connectivity → Thread, choose Send credentials to phone on the preferred network.':
+  'Open Settings → Companion app → Troubleshooting → Sync Thread credentials. Confirm the network on your phone.')
+}
+byId('android').onclick=()=>platform(false)
+byId('ios').onclick=()=>platform(true)
 function pairingBlock(){
+ if(!statusAvailable||!['network','ble'].includes(routeName))return 'Waiting for ThreadDock.'
+
  const m=setupStatus?.matter
  if(!m)return 'Waiting for Matter. Check Diagnostics if this persists.'
- if(mode()==='network')return ''
- if(!m.bluetooth)return 'Bluetooth is unavailable on this server. A Thread radio alone cannot perform Bluetooth setup. See the pairing guide or share the device from an existing controller.'
+ if(routeName==='network')return ''
+ if(!m.bluetooth)return 'Bluetooth is unavailable on this server. Go back to use the Home Assistant app with your phone’s Bluetooth.'
  if(!connected(setupStatus.thread)||!m.credentials)return 'Finish Thread setup and sync credentials in Getting started.'
  return ''
 }
 function pairOptions(){
+ byId('pairBack').disabled=working||reading
+ if(routeName==='phone')return phoneStatus()
+ if(routeName==='menu')return
  const block=pairingBlock()
  byId('codeArea').hidden=!!block
  byId('pairSubmit').disabled=!!block||working||reading||!codeBox.value.trim()
  byId('pairSubmit').textContent=verified?'Pair device':'Check code'
- say('modeHint',block||(mode()==='ble'?'Put the device in pairing mode near the server.':'For a paired device, enable sharing in its current controller. Use the temporary code while the window is open.'),!!block)
+ say('modeHint',block||(routeName==='ble'?'Put the device in pairing mode near the server.':'For a paired device, enable sharing in its current controller. Use the temporary code while the window is open.'),!!block)
 }
 function resetCode(){
  verified=false
  say('pairResult','')
  pairOptions()
 }
+function clearPair(){
+ watch=undefined
+ codeBox.value='';byId('qr').value='';verified=false
+ say('pairResult','')
+}
+function showPair(next){
+ if(working||reading)return
+ clearPair()
+ routeName=next
+ const titles={menu:'Add device',phone:'New Matter device',network:'Existing Matter device',ble:'Server Bluetooth'}
+ byId('pairTitle').textContent=titles[next]
+ byId('pairLabel').textContent=next==='phone'?'HOME ASSISTANT':'THREADDOCK'
+ byId('pairChoices').hidden=next!=='menu'
+ byId('pairForm').hidden=!['network','ble'].includes(next)
+ byId('phoneGuide').hidden=next!=='phone'
+ byId('pairBack').hidden=next==='menu'
+ if(next==='phone')platform(/iPad|iPhone|iPod/.test(navigator.userAgent))
+ pairOptions()
+ pair.scrollTop=0
+ if(pair.open)byId('pairTitle').focus()
+}
 document.querySelectorAll('[data-add]').forEach(button=>button.onclick=()=>{
  if(!pair.open){
-  if(!working){byId('pairForm').reset();resetCode()}
+  showPair('menu')
   pair.showModal()
+  refresh()
  }
 })
-byId('closeDialog').onclick=()=>pair.close()
-pair.onclose=()=>{codeBox.value='';byId('qr').value='';verified=false}
-byId('pairForm').querySelectorAll('[name=mode]').forEach(option=>option.onchange=()=>{
- codeBox.value='';byId('qr').value='';resetCode()
+byId('newDevice').onclick=()=>showPair('phone')
+byId('sharedDevice').onclick=()=>showPair('network')
+byId('hostBle').onclick=()=>showPair('ble')
+byId('pairBack').onclick=()=>showPair(routeName==='ble'?'phone':'menu')
+byId('extender').onclick=()=>{
+ pair.close()
+ location.hash='network'
+ usbGuide(false)
+}
+byId('showDevices').onclick=()=>{
+ pair.close()
+ byId('search').value='';byId('filter').value=''
+ location.hash='devices'
+ devices()
+}
+byId('phoneGuide').querySelectorAll('a').forEach(link=>link.onclick=()=>pair.close())
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&pair.open&&routeName==='phone')refresh()
 })
+byId('closeDialog').onclick=()=>pair.close()
+pair.onclose=clearPair
 codeBox.oninput=resetCode
 byId('qr').onchange=async e=>{
  const file=e.target.files[0]
@@ -133,7 +216,7 @@ byId('qr').onchange=async e=>{
   const raw=ctx.getImageData(0,0,canvas.width,canvas.height)
   const qr=jsQR(raw.data,raw.width,raw.height)
   if(!qr?.data.startsWith('MT:'))throw Error()
-  if(pair.open){codeBox.value=qr.data;say('pairResult','Matter QR image read. Select Check code.')}
+  if(pair.open&&['ble','network'].includes(routeName)){codeBox.value=qr.data;say('pairResult','Matter QR image read. Select Check code.')}
  }catch{say('pairResult','No Matter QR found. Choose a clear, cropped image under 10 MB or enter the code.',true)}
  finally{reading=false;fields.disabled=false;pairOptions()}
 }
@@ -147,7 +230,7 @@ byId('pairForm').onsubmit=async e=>{
  say('pairResult',pairing?'Pairing in progress. This may take a few minutes. Keep the device powered.':'Checking code with Matter…')
  pairOptions()
  try{
-  const result=await action({action:pairing?'pair':'check',mode:mode(),code})
+  const result=await action({action:pairing?'pair':'check',mode:routeName,code})
   verified=!pairing&&pair.open&&codeBox.value===code
   say('pairResult',result)
   if(pairing)await refresh()

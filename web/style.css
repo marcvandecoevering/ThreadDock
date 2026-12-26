@@ -116,3 +116,27 @@ aside{overflow:auto}
 #cancelRename{padding:3px 11px;font-size:21px}
 #renameForm .problem{color:#943b1e}
 @media(max-width:550px){#routerDevices{padding:4px 14px}.routerActions{flex-direction:column;align-items:end;gap:6px}.routerNode strong{max-width:115px}#renameDialog{padding:18px}}
+
+#pairDialog{width:min(556px,95vw);overflow-wrap:anywhere}
+#pairTitle:focus{outline:none}
+#pairChoices{display:grid;gap:12px;margin:20px 0}
+#pairChoices button{display:flex;align-items:center;gap:15px;text-align:left;background:#fff;border:1px solid #d6e3df;border-radius:15px;padding:17px;font-size:16px;font-weight:650;color:#143d37}
+#pairChoices button:hover,#pairChoices button:focus-visible{background:#f1faf6;border-color:#168172}
+#pairChoices button:after{content:'›';font-size:23px;margin-left:auto;color:#126659}
+#pairChoices svg{width:42px;height:42px;flex:none;padding:9px;border-radius:12px;background:#e2f4ee;stroke:#126659;fill:none;stroke-width:1.75;stroke-linecap:round}
+#pairChoices button:first-child svg{background:#d6f7b7}
+#pairChoices small{display:block;color:#546b68;line-height:1.45}
+#phoneGuide .step{gap:12px;padding:14px 0}
+#phoneGuide p{font-size:14px;margin:6px 0}
+#phoneGuide .step h3{font-size:16px}
+#phoneNetwork{font-size:14px;color:#126659}
+#platform{display:flex;gap:4px;margin:9px 0 6px}
+#platform [aria-pressed=true]{color:white;background:#126659;border-color:#126659}
+.watch{font-size:14px;padding:13px 15px;border-radius:12px;background:#edf5f2;color:#204e45}
+.watch.found{background:#e2f6d2}
+#showDevices{margin-top:8px}
+#hostBle{font-size:13px;margin-top:12px}
+#pairDialog .actions{flex-wrap:wrap}
+#pairHelp{margin-left:auto}
+#pairSubmit{width:100%}
+@media(max-width:500px){#pairChoices button{gap:10px;padding:13px;font-size:15px}#pairChoices svg{width:34px;height:34px;padding:6px}#phoneGuide .step{gap:8px}#phoneGuide .step>span{width:24px;height:24px}}

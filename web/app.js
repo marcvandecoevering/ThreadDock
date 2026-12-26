@@ -122,9 +122,11 @@ function render(d){
  }
  devices();updateSetup(d);networkStatus(d)
 }
+let refreshId=0
 async function refresh(){
+ const request=++refreshId
  if(!$('devices').hidden)loadRouters()
- try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();render(await r.json());$('alert').hidden=true}
- catch{$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
+ try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const snapshot=await r.json();if(request!==refreshId)return;render(snapshot);$('alert').hidden=true}
+ catch{if(request!==refreshId)return;statusLost();$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }
 $('refresh').onclick=refresh;route();refresh();setInterval(refresh,10000)
