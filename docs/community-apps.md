@@ -2,7 +2,7 @@
 
 # Install from Community Applications
 
-This beta targets x86-64 Unraid. It runs OpenThread, Matter and the dashboard in one container. Keep your first XIAO on Unraid. A second board is optional.
+ThreadDock targets x86-64 Unraid. It runs OpenThread, Matter and the dashboard in one container. Keep your first XIAO on Unraid. A second board is optional.
 
 > **Already running ThreadDock?** Keep your existing installation and [follow its update procedure](maintenance.md). Installing another copy creates a conflict over the radio, ports and controller data. Switching to a registry image does not migrate settings.
 
@@ -22,7 +22,7 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. For this development preview, use the [beta template](https://github.com/marcvandecoevering/unraid-templates/blob/development/1.0/templates/threaddock.xml) and verify that `ghcr.io/marcvandecoevering/threaddock:beta-0.9.0` was published successfully. The public latest channel uses the older setup. For a manual preview, use the beta XML linked above. Never create a second instance over existing data.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.0 or later before following the HTTPS steps. Upgrade an existing container in place.
 
 | Field | What to enter |
 | --- | --- |

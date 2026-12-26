@@ -16,7 +16,7 @@ Use this guide for the **second XIAO ESP32-C6** running the public [Mesh Extende
 
 1. Confirm that **Thread Network** shows the network you want to extend. Choose **USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
 2. This public image targets the **external 2.4 GHz antenna**. With the power off, fit the antenna to the U.FL socket. If you want the built-in antenna, select **Built-in** in the [private builder](routers.md#2-prepare-a-private-firmware-file) instead. Connect only the extender to a computer with a USB data cable. In [ESPHome Web](https://web.esphome.io/), select **Connect → Install** and the public Mesh Extender file. Check the port carefully. Flashing replaces the installed program. Close the flasher and all serial monitors when finished.
-3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/development/1.0/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
+3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
 
 ```powershell
 py -m pip install pyserial==3.5

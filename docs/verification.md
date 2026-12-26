@@ -1,6 +1,6 @@
 # Development verification
 
-The public release channel stays on the 0.4 series while the 0.9 candidate is evaluated. Do not mix the HTTPS template, USB helper or integration with older releases. Use one instance per installation.
+The single update channel follows the tested image on latest. Version 1.0 requires the checks below. Do not mix the HTTPS template, USB helper or integration with older releases. Use one instance per installation.
 
 | Area | Evidence | Still required |
 | --- | --- | --- |
@@ -9,10 +9,10 @@ The public release channel stays on the 0.4 series while the 0.9 candidate is ev
 | 0.6 | Simulated devices exercise phone guidance, manual and QR formats, new node detection, USB safeguards and naming. | Pair a real product, use it after restart, prove its route through the extender, and test erase on a spare board. |
 | 0.7 | A temporary directory and a Docker test double exercise restore confirmation, damaged backups and preservation of old data. | Restore a real paired test system and verify control. |
 | 0.8 | Policy tests cover rejection and improvement. CI starts a TLS dashboard with no physical radio. | Observe scheduled maintenance and a genuine fixable rebuild. Applying a published image is a separate Unraid action. |
-| 0.9 | A separate template and image channel protect existing installations. | Check a clean Apps installation, verify restart with non-default paths, and compare with an upgrade. |
+| 0.9 | One template tracks the published image. Review the migration before updating. | Check a clean Apps installation, verify restart with non-default paths, and compare with an upgrade. |
 
 ## Release decision
 
-Keep the beta designation until the hardware checks pass and repeat unexplained losses affecting control are resolved. No minimum waiting period applies. Publish the exact tested image with aligned source, helper, integration and template. Review migration links and version-specific instructions before moving the release channel.
+Wait to label the release 1.0 until the hardware checks pass and repeat unexplained losses affecting control are resolved. No minimum waiting period applies. Publish the exact tested image with aligned source, helper, integration and template. Review migration links and version-specific instructions before moving the release channel.
 
 Do not attach setup codes, logs with secrets, credentials, private firmware, or identifiable network details to public issue reports.

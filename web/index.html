@@ -22,7 +22,7 @@
 <article><div class="between"><h2>Routers <em id="meshCount">0</em></h2><small>Avg. RSSI</small></div><div id="routerList"></div></article>
 <article><div id="routeDetail"></div><p id="pathResult" role="status"></p></article>
 </div>
-<p>Link quality runs from 1 to 3. Missing measurements are unknown. Positions show connections, not physical distance. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/routers.md" target="_blank" rel="noreferrer">Router guide ↗</a></p>
+<p>Link quality runs from 1 to 3. Missing measurements are unknown. Positions show connections, not physical distance. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/routers.md" target="_blank" rel="noreferrer">Router guide ↗</a></p>
 </section>
 <section id="devices"><div class="between"><h2><span id="inventoryTitle">Devices</span> <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
 <div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name, brand or router ID"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline or unknown</option></select></div>
@@ -53,7 +53,7 @@
 <li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
 <div id="urls"></div>
 <h3>Thread router names</h3>
-<p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name and, from integration 0.3.3, the sensor IDs. A manual display name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
+<p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name and, from integration 0.3.3, the sensor IDs. A manual display name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
 <label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
 <small>This optional checklist item is saved in this browser.</small>
 </article></section>
@@ -112,7 +112,7 @@
 <p role="status" id="pairResult" hidden></p>
 <button id="pairSubmit" class="primary">Check code</button>
 </form>
-<div class="actions"><button id="pairBack" hidden>← Back</button><a id="pairHelp" href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/pairing.md" target="_blank" rel="noreferrer">Pairing guide ↗</a></div>
+<div class="actions"><button id="pairBack" hidden>← Back</button><a id="pairHelp" href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/pairing.md" target="_blank" rel="noreferrer">Pairing guide ↗</a></div>
 </dialog>
 <dialog id="routerDialog" aria-labelledby="addHeading">
 <div class="between"><div><div class="label">XIAO ESP32-C6</div><h2 id="addHeading">Add router</h2></div><button id="closeRouter" aria-label="Close router guide">×</button></div>
@@ -127,23 +127,23 @@
 <div class="step"><span>3</span><div><h3>Flash and check the map</h3>
 <p>Connect the second board by USB to your desktop or laptop. It never needs a USB port on Unraid. Open <a href="https://web.esphome.io/" target="_blank" rel="noreferrer">ESPHome Web ↗</a>, select Connect → Install and choose the downloaded file. Installation replaces its firmware. Erase old settings first if reusing a board.</p>
 <p>After flashing this private image, move the extender to a USB charger near the first radio and wait a few minutes. A child can become a router automatically. Verify the new entry before moving it upstairs.</p>
-<button id="seeMap">Check network map</button> <a href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/routers.md" target="_blank" rel="noreferrer">Full guide ↗</a>
+<button id="seeMap">Check network map</button> <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/routers.md" target="_blank" rel="noreferrer">Full guide ↗</a>
 </div></div></dialog>
 <dialog id="usbDialog" aria-labelledby="usbTitle">
 <div class="between"><div><div class="label">XIAO ESP32-C6 · USB</div><h2 id="usbTitle">USB setup</h2></div><button id="closeUsb" aria-label="Close USB guide">×</button></div>
 <p id="usbIntro"></p>
 <div id="usbRemoveNote" hidden><p class="notice">Removing an extender permanently clears its saved settings. It may interrupt nearby devices. Leave the first radio and the server network intact.</p>
-<p>Only for the public USB Setup image. A private builder image also contains credentials in its firmware. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/usb.md#private-builder-images" target="_blank" rel="noreferrer">Private image removal ↗</a></p></div>
+<p>Only for the public USB Setup image. A private builder image also contains credentials in its firmware. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md#private-builder-images" target="_blank" rel="noreferrer">Private image removal ↗</a></p></div>
 <div class="usbStep"><h3>1. Plug the extender into your PC or Mac</h3>
 <p>Keep the first radio on Unraid. Connect the second board to your desktop or laptop with a USB data cable. The extender never needs a USB port on Unraid.</p>
 <p id="usbFlash"><strong>Already saved your network?</strong> Move the extender to a USB charger and go to step 3. Already flashed the public Mesh Extender image? Skip flashing. Otherwise <a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin">download the extender .bin</a> and install it on the second board with <a href="https://web.esphome.io/" target="_blank" rel="noreferrer">ESPHome Web ↗</a>.</p>
 <p>Close the flasher and serial monitors before step 2.</p></div>
 <div class="usbStep"><h3>2. Run the helper on that PC or Mac</h3>
-<p><a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/development/1.0/firmware/threaddock_usb.py">Download threaddock_usb.py</a>. Open PowerShell or Terminal in the download folder. Do not use the Unraid terminal. Use Python 3.11 or newer. Run each line in order.</p>
+<p><a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py">Download threaddock_usb.py</a>. Open PowerShell or Terminal in the download folder. Do not use the Unraid terminal. Use Python 3.11 or newer. Run each line in order.</p>
 <label>Computer with the USB cable<select id="usbOS"><option value="py">Windows</option><option value="python3">Linux / macOS</option></select></label>
 <div id="ticketGuide"><button id="newTicket">Get one-time USB code</button><p class="finger" id="ticket"></p><small>Paste this private code into the helper prompt within two minutes. It grants access to the Thread network credentials.</small></div><pre id="usbCmd"></pre><button id="copyUsb">Copy commands</button>
 <small id="usbCondition"></small></div>
 <div class="usbStep"><h3 id="usbLast"></h3><p id="usbWhat"></p></div>
-<div class="actions"><a href="https://github.com/marcvandecoevering/ThreadDock/blob/development/1.0/docs/usb.md" target="_blank" rel="noreferrer">USB guide ↗</a><button id="usbMap">Back to map</button></div>
+<div class="actions"><a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md" target="_blank" rel="noreferrer">USB guide ↗</a><button id="usbMap">Back to map</button></div>
 </dialog>
 <script src="/access.js"></script><script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/app.js"></script></body></html>
