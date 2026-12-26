@@ -75,13 +75,23 @@ function devices(){
  box.replaceChildren()
  const query=$('search').value.toLowerCase(),filter=$('filter').value
  const online=inventory.filter(r=>r.state==='online').length
- set('routerCount',inventoryReady?online+' / '+inventory.length:'–')
+ const routing=inventory.filter(r=>r.state==='online'&&['Leader','Router'].includes(r.role)).length
+ set('routerCount',inventoryReady?routing+' / '+inventory.length:'–')
+ const pending=inventory.filter(r=>r.state==='unconfirmed').length
+ const offline=inventory.filter(r=>r.state==='offline').length
+ set('coverage',inventoryReady?[
+  routing+' routing',online+' reachable',pending&&pending+' unconfirmed',offline&&offline+' offline'
+ ].filter(Boolean).join(' · '):'Router measurements unavailable')
+ $('coverage').classList.toggle('attention',!inventoryReady||!!pending||!!offline)
  set('count',nodes&&inventoryReady?(online+nodes.filter(n=>n.online).length)+' / '+(nodes.length+inventory.length)+' online':'–')
  for(const r of inventory){
   const active=inventoryReady&&r.state==='online'
-  const state=!inventoryReady?'Unknown':active?'Online':r.state==='offline'?'Offline':'Unconfirmed'
+  const state=!inventoryReady?'Unknown':active?(r.role==='Child'?'Child':'Online'):r.state==='offline'?'Offline':'Unconfirmed'
   const details=[r.local?'Border router':'Thread router',r.role==='Router'?'':r.role,r.role==='Child'?'Last router ID '+r.id:'ID '+r.id,'…'+r.suffix]
   if(active&&r.rssi!=null)details.push(r.rssi+' dBm')
+  if(r.state==='unconfirmed')details.push(({partial:'Incomplete scan',stale:'Waiting for a fresh scan'})[r.evidence]||'Waiting for radio confirmation')
+  if(active&&r.role==='Child')details.push('Connected, not routing')
+  if(r.rssi==null&&r.lastSignal!=null&&r.signalTime)details.push('Last signal '+r.lastSignal+' dBm at '+new Date(r.signalTime).toLocaleString())
   if(!active&&r.seen)details.push('Last confirmed '+new Date(r.seen).toLocaleString())
   if(filter&&filter!==String(active)||![r.name,...details].join(' ').toLowerCase().includes(query))continue
   const actions=el('div','','routerActions'),button=el('button','Rename')

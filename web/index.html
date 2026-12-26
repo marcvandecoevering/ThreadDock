@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.4.0</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.4.1</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
 <a class="next" id="next" href="#setup" hidden><span id="nextText"></span><span>Getting started →</span></a>
-<div class="hero"><div><div class="label">THREAD NETWORK</div><h2 id="name">Connecting…</h2><div id="state"></div><a id="openNetwork" href="#network">View network map →</a><div class="facts"><div>Role<b id="role">–</b></div><div>Routers<b id="routers">–</b></div><div>Channel<b id="channel">–</b></div><div>RLOC16<b id="rloc">–</b></div></div></div>
+<div class="hero"><div><div class="label">THREAD NETWORK</div><h2 id="name">Connecting…</h2><div id="state"></div><a id="openNetwork" href="#network">View network map →</a><div class="facts"><div>Role<b id="role">–</b></div><div>Router table<b id="routers">–</b></div><div>Channel<b id="channel">–</b></div><div>RLOC16<b id="rloc">–</b></div></div></div>
 <svg viewBox="0 0 360 245" aria-hidden="true"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff38"/></pattern></defs><rect width="360" height="245" fill="url(#grid)"/><g stroke="#bdfa9f48" fill="none"><circle cx="178" cy="122" r="62"/><circle cx="178" cy="122" r="97"/><circle cx="178" cy="122" r="138"/><path stroke-dasharray="4 5" d="M55 60L178 122L251 58M178 122L271 155L308 77M178 122L119 199"/></g><g fill="#c2f78f"><circle cx="178" cy="122" r="38"/><circle cx="55" cy="60" r="6"/><circle cx="251" cy="58" r="6"/><circle cx="271" cy="155" r="8"/><circle cx="308" cy="77" r="4"/><circle cx="119" cy="199" r="6"/></g><g stroke="#113936" stroke-width="4" fill="none" stroke-linecap="round"><path d="M167 111q-10 11 0 22m22-22q10 11 0 22M161 105q-16 17 0 34m34-34q16 17 0 34"/><circle cx="178" cy="122" r="4" fill="#113936"/></g></svg></div>
 <div class="tiles"><article><div class="between"><strong>OpenThread</strong><span id="ot"></span></div><small id="radio">USB radio</small></article><article><div class="between"><strong>Matter.js</strong><span id="ms"></span></div><small id="version"></small></article><article><div class="between"><strong>Host checks</strong><a href="#diagnostics" id="score">–</a></div><small id="nic"></small></article></div>
 </section>
@@ -27,7 +27,7 @@
 <section id="devices"><div class="between"><h2><span id="inventoryTitle">Devices</span> <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
 <div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name, brand or router ID"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline or unknown</option></select></div>
 <div class="between"><h3>Thread routers <em id="routerCount">–</em></h3><a href="#network">Network map →</a></div>
-<article id="routerDevices"></article>
+<p id="coverage" role="status"></p><article id="routerDevices"></article>
 <h3>Matter devices</h3><article id="list"></article>
 <dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">
 <div class="between"><h2 id="renameTitle">Rename router</h2><button id="cancelRename" type="button" aria-label="Close rename">×</button></div>

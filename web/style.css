@@ -140,3 +140,5 @@ aside{overflow:auto}
 #pairHelp{margin-left:auto}
 #pairSubmit{width:100%}
 @media(max-width:500px){#pairChoices button{gap:10px;padding:13px;font-size:15px}#pairChoices svg{width:34px;height:34px;padding:6px}#phoneGuide .step{gap:8px}#phoneGuide .step>span{width:24px;height:24px}}
+
+#coverage{font-size:.875rem;margin:0 0 12px}#coverage.attention{color:#98510b;font-weight:600}

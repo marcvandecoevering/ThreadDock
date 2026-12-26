@@ -99,6 +99,7 @@ def frontend():
   expect(page.locator('#channel')).to_have_text('15')
   expect(page.locator('#score')).to_contain_text('8 / 8')
   def shot(name):
+   if not os.environ.get('THREADDOCK_SCREENSHOTS'):return
    page.screenshot(path=root/'docs/images'/f'{name}.png',animations='disabled',full_page=(name=='network'))
   expect(page.locator('#routerDevices')).to_contain_text('Router 21')
   shot('overview')

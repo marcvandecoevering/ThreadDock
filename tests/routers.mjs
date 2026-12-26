@@ -36,6 +36,14 @@ try{
  const child=parseMesh(self,'| C | 0x4401 | 1 | -65 | -66 | 3 | 1 | 1 | 1 | '+mac+' | 5 |','id:17 rloc16:0x4400','4400',17)
  store.observe(child)
  assert.equal(store.list().routers[1].role,'Child')
+ const lost=sample(29,false)
+ lost.routers[1].in=3;lost.routers[1].out=3;lost.routers[1].age=1;lost.routers[1].neighborAge=90
+ store.observe(lost)
+ const uncertain=store.list().routers[1]
+ assert.equal(uncertain.state,'unconfirmed')
+ assert.equal(uncertain.rssi,null)
+ assert.equal(uncertain.lastSignal,-65)
+ assert.equal(store.list().complete,false)
  store.observe(sample(29,true,'0011223344def456'))
  assert.equal(store.list().routers.length,3)
  assert.equal(store.list().routers[1].state,'offline')

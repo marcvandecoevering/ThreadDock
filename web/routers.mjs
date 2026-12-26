@@ -20,21 +20,29 @@ export function registry(dir){
  function observe(mesh){
   if(!mesh||!mesh.routers.length||mesh.time<sample)return
   sample=mesh.time
-  complete=mesh.complete
+  complete=mesh.complete&&mesh.routers.every(r=>valid(r.key))
   live=new Map()
   for(const r of mesh.routers){
    if(!valid(r.key))continue
-   const ok=r.local||!!r.reported||!!(r.direct&&r.in&&r.out&&r.age!=null&&r.age<45)
+   const age=r.neighborAge??r.age
+   const direct=r.direct&&r.in>0&&r.out>0&&age!=null&&age>=0&&age<45
+   const ok=r.local||!!r.reported||!!direct
+   const evidence=r.local?'local':r.reported?'topology':direct?'neighbor':'unconfirmed'
    if(!ok&&!known[r.key])continue
    const rec=known[r.key]
    if(!rec||rec.id!==r.id||rec.local!==r.local)dirty=true
-   known[r.key]={id:r.id,local:r.local,suffix:r.suffix,alias:rec?.alias||'',seen:ok?sample:rec.seen}
-   live.set(r.key,{state:ok?'online':'unconfirmed',role:r.leader?'Leader':'Router',rssi:ok?r.rssi:null})
+   known[r.key]={...rec,id:r.id,local:r.local,suffix:r.suffix,alias:rec?.alias||'',seen:ok?sample:rec.seen}
+   const signal=ok&&r.rssi!=null&&(r.neighborAge==null||r.neighborAge<45)?r.rssi:null
+   if(signal!=null)Object.assign(known[r.key],{lastSignal:signal,signalTime:sample})
+   live.set(r.key,{evidence,age,state:ok?'online':'unconfirmed',role:r.leader?'Leader':'Router',rssi:signal})
   }
   for(const r of mesh.routers)for(const c of r.children){
-   if(valid(c.key)&&known[c.key]&&!live.has(c.key)){
-    live.set(c.key,{state:'online',role:'Child',rssi:c.rssi??null})
+   if(valid(c.key)&&known[c.key]&&live.get(c.key)?.state!=='online'){
+    const ok=c.neighborAge!=null&&c.neighborAge>=0&&c.neighborAge<45
+    live.set(c.key,{state:ok?'online':'unconfirmed',role:'Child',evidence:ok?'child':'unconfirmed',rssi:ok?c.rssi:null})
+    if(!ok)continue
     known[c.key].seen=sample
+    if(c.rssi!=null)Object.assign(known[c.key],{lastSignal:c.rssi,signalTime:sample})
    }
   }
   if(dirty||sample-last>300000)save()
@@ -44,9 +52,9 @@ export function registry(dir){
   const routers=Object.entries(known).map(([key,r])=>{
    const info=fresh&&live.get(key)
    return {key,...r,name:r.alias||defaultName(r),defaultName:defaultName(r),
-    state:info?.state||(fresh&&complete?'offline':'unconfirmed'),role:info?.role||null,rssi:info?.rssi??null}
+    evidence:info?.evidence||(!fresh?'stale':complete?'absent':'partial'),state:info?.state||(fresh&&complete?'offline':'unconfirmed'),role:info?.role||null,rssi:info?.rssi??null}
   }).sort((a,b)=>Number(b.local)-Number(a.local)||a.id-b.id)
-  return {instance:store.instance,time:sample,routers}
+  return {instance:store.instance,time:sample,complete:fresh&&complete,routers}
  }
  function rename(key,value){
   if(!valid(key)||!Object.hasOwn(known,key)||typeof value!=='string')throw Error('Unknown router')

@@ -74,6 +74,7 @@ function scan(){
   for(const r of mesh.routers){
    const item=devices.find(d=>d.key===r.key)
    r.alias=item?.alias||''
+   if(item)r.rssi=item.rssi
    if(item?.state==='unconfirmed'||(!item&&!r.local&&!r.reported)){
     r.unconfirmed=true
     r.rssi=null

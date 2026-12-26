@@ -55,15 +55,18 @@ export function parseMesh(table,neighbors,topology,local,leader,localMac){
   if(!address.test(id))continue
   const r=index.get(Number(id)>>10)
   if(!r)continue
-  if(role==='R'&&r.rloc===id.toLowerCase())r.rssi=number(rssi)
+  if(role==='R'&&r.rloc===id.toLowerCase()){
+   r.rssi=number(rssi)
+   r.neighborAge=number(age)
+  }
   if(role==='C'&&r.local){
    const c=r.children.find(c=>c.rloc===id.toLowerCase())||{rloc:id.toLowerCase(),quality:number(quality),full:ftd==='1'}
-   c.key=identity(mac);c.rssi=number(rssi)
+   c.neighborAge=number(age);c.key=identity(mac);c.rssi=number(rssi)
    if(!r.children.includes(c))r.children.push(c)
   }
  }
  routers.sort((a,b)=>Number(b.local)-Number(a.local)||a.id-b.id)
- return {routers,edges:[...edges.values()],time:Date.now(),complete:routers.every(r=>r.reported===true)}
+ return {routers,edges:[...edges.values()],time:Date.now(),complete:routers.every(r=>r.reported===true&&r.key!=null)}
 }
 export function targetFor(snapshot,child,localIP){
  if(!/^0x[0-9a-f]{4}$/.test(child)||Date.now()-snapshot.time>60000)throw Error('Stale')
