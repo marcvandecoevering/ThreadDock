@@ -36,6 +36,7 @@ docker run --rm --network none --cap-drop ALL --entrypoint /bin/bash "$candidate
  node --check /dock/preflight.mjs
  cd /app && node --input-type=module -e "import \"@matter/main\""
 '
+bash ci/start-test.sh "$candidate"
 if (( ${#baseline[@]} )); then scan "$candidate" after --skip-db-update; else scan "$candidate" after; fi
 node ci/policy.mjs "$mode" "$dir/after.json" "${baseline[@]}"
 test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"

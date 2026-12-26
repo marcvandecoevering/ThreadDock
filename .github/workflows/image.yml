@@ -1,25 +1,20 @@
 name: Build and maintain ThreadDock
 on:
   push:
-    branches: [main]
-    paths: ['.github/workflows/image.yml', 'ci/**', 'Dockerfile', '.dockerignore', 'root/**', 'web/**']
+    branches: [main, 'development/1.0']
+    paths: ['.github/workflows/image.yml', 'ci/**', 'Dockerfile', '.dockerignore', 'root/**', 'web/**', 'tests/**', 'custom_components/**', 'firmware/**', 'tools/**', 'install.sh', 'check.sh']
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: threaddock-image-publication
+  group: threaddock-image-publication-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  image:
-    if: github.ref == 'refs/heads/main'
+  validation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write
-      issues: write
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -39,12 +34,46 @@ jobs:
           python3 tests/entity_ids.py
           python3 tests/notifications.py
           python3 tests/server_identity.py
+      - name: Test setup, USB, recovery and browser behavior in isolation
+        run: |
+          bash -n install.sh
+          bash -n tools/recovery.sh
+          bash tests/recovery.sh
+          python3 -m venv "$RUNNER_TEMP/td"
+          source "$RUNNER_TEMP/td/bin/activate"
+          pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+          python tests/usb.py
+          python tests/flow.py
+          python tests/access.py
+      - name: Exercise candidate startup without publishing
+        if: github.ref != 'refs/heads/main'
+        run: |
+          docker build -t threaddock:check .
+          bash ci/start-test.sh threaddock:check
+  image:
+    needs: validation
+    if: github.ref == 'refs/heads/main' && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
       - name: Scan, rebuild when fixable and promote tested image
+        if: needs.validation.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash ci/image.sh
       - name: Report blocked publication once
-        if: failure()
+        if: failure() || needs.validation.result == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

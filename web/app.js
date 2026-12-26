@@ -188,3 +188,16 @@ function recoveryCommand(){
 }
 for(const field of ['backupName','backupPath','backupMode'])$(field).oninput=recoveryCommand
 recoveryCommand()
+
+$('checkVersion').onclick=async()=>{
+ $('checkVersion').disabled=true
+ try{
+  const res=await fetch('https://raw.githubusercontent.com/marcvandecoevering/ThreadDock/main/Dockerfile',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(7000)})
+  if(!res.ok)throw Error()
+  const upstream=(await res.text()).match(/org\.opencontainers\.image\.version="([0-9]+\.[0-9]+\.[0-9]+)"/)?.[1]
+  if(!upstream)throw Error()
+  const installed=document.querySelector('footer small:last-child').textContent.trim()
+  set('versionCheck',installed+' installed · GitHub main '+upstream+'. Check Docker in Unraid for a published image update. Back up before applying it.')
+ }catch{set('versionCheck','Version check unavailable. Check Docker in Unraid.')}
+ finally{$('checkVersion').disabled=false}
+}

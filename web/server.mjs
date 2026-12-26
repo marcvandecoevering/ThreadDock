@@ -150,7 +150,7 @@ async function action(req,res){
 async function handle(req,res){
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
- res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/marcvandecoevering/ThreadDock/main/Dockerfile; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
  if(!allowedHosts.has(req.headers.host?.split(':')[0].toLowerCase()))return res.writeHead(403).end()
  if(gate&&await gate(req,res,async()=>({thread:await thread(),dataset:await activeForBuild(thread)})))return
  if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
