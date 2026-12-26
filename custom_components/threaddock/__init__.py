@@ -5,7 +5,7 @@ import logging
 import re
 from uuid import UUID
 
-from aiohttp import ClientError
+from aiohttp import ClientError, Fingerprint
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.storage import Store
 from .incidents import notice
@@ -18,12 +18,13 @@ PLATFORMS = [Platform.SENSOR]
 _LOGGER = logging.getLogger(__name__)
 
 
-async def read_routers(hass, host):
+async def read_routers(hass, host, fingerprint=None):
     """Fetch only the bounded local router inventory."""
     try:
         async with asyncio.timeout(8):
             async with async_get_clientsession(hass).get(
-                f"http://{host}:8585/api/routers", allow_redirects=False
+                f"{'https' if fingerprint else 'http'}://{host}:8585/api/routers",
+                ssl=Fingerprint(bytes.fromhex(fingerprint)) if fingerprint else True, allow_redirects=False
             ) as response:
                 if response.status != 200:
                     raise UpdateFailed("ThreadDock unavailable")
@@ -50,7 +51,7 @@ async def async_setup_entry(hass, entry):
     delivered = await store.async_load() or {}
 
     async def update():
-        instance, routers = await read_routers(hass, entry.data["host"])
+        instance, routers = await read_routers(hass, entry.data["host"], entry.data.get("fingerprint"))
         if instance != entry.unique_id:
             raise UpdateFailed("ThreadDock server identity changed")
         changed = False

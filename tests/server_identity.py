@@ -22,7 +22,7 @@ def request(ip, host):
 
 class ServerIdentity(unittest.TestCase):
     def check_server(self, ip, host, label):
-        env = dict(os.environ, LAN_IP=ip, BACKBONE_IF="eno1", SERVER_HOSTNAME=host, SERVER_NAME=label)
+        env = dict(os.environ, THREADDOCK_TEST="loopback", LAN_IP=ip, BACKBONE_IF="eno1", SERVER_HOSTNAME=host, SERVER_NAME=label)
         process = subprocess.Popen(["node", "web/server.mjs"], cwd=ROOT, env=env)
         try:
             for _ in range(80):

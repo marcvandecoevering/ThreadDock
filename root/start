@@ -27,13 +27,23 @@ ensure_rule() {
     shift
     "$tool" -w -C INPUT "$@" 2>/dev/null || "$tool" -w -I INPUT 1 "$@"
 }
+if [[ -n ${HA_IP:-} ]]; then
+    node -e 'const {BlockList,isIPv4}=require("node:net"),[base,bits]=process.env.LAN_CIDR.split("/"),a=new BlockList();a.addSubnet(base,Number(bits));if(!isIPv4(process.env.HA_IP)||!a.check(process.env.HA_IP))process.exit(1)' || { echo 'Invalid Home Assistant IPv4 address'; exit 1; }
+fi
+command -v openssl >/dev/null || { echo 'OpenSSL is required for TLS'; exit 1; }
 ports=(-p tcp -m multiport --dports 5580,8585,8586)
 iptables -w -S TD_LAN >/dev/null 2>&1 || iptables -w -N TD_LAN
 iptables -w -F TD_LAN
 iptables -w -A TD_LAN -i lo -j RETURN
-iptables -w -A TD_LAN -i "$BACKBONE_IF" -s "$LAN_CIDR" -d "$LAN_IP" -j RETURN
+allow_clients(){
+    iptables -w -A TD_LAN -i "$1" -s "$LAN_CIDR" -d "$LAN_IP" -p tcp --dport 8585 -j RETURN
+    if [[ -n ${HA_IP:-} ]]; then
+        iptables -w -A TD_LAN -i "$1" -s "$HA_IP" -d "$LAN_IP" -p tcp -m multiport --dports 5580,8586 -j RETURN
+    fi
+}
+allow_clients "$BACKBONE_IF"
 if [[ -d "/sys/class/net/shim-$BACKBONE_IF" ]]; then
-    iptables -w -A TD_LAN -i "shim-$BACKBONE_IF" -s "$LAN_CIDR" -d "$LAN_IP" -j RETURN
+    allow_clients "shim-$BACKBONE_IF"
 fi
 iptables -w -A TD_LAN -j DROP
 ensure_rule iptables "${ports[@]}" -j TD_LAN

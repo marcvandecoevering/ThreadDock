@@ -47,7 +47,7 @@ class USBTests(unittest.TestCase):
 
     def test_join(self):
         info = {'thread': {'name':'Home', 'channel':'15', 'state':'leader'}}
-        with patch.object(usb,'read_lan',side_effect=[info,sample,info,sample]), patch.object(usb,'session') as conn, patch('builtins.input',return_value='JOIN'):
+        with patch.object(usb,'read_lan',return_value={**info,'dataset':sample.decode()}), patch.object(usb,'session') as conn, patch('builtins.input',return_value='JOIN'):
             link = conn.return_value.__enter__.return_value
             link.read.side_effect = [b'TD:READY\x1b[0m\r\n',b'TD:READY\n',b'TD:SAVED\n']
             usb.join(MagicMock(device='COM1'),'192.0.2.24')

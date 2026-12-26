@@ -142,3 +142,13 @@ aside{overflow:auto}
 @media(max-width:500px){#pairChoices button{gap:10px;padding:13px;font-size:15px}#pairChoices svg{width:34px;height:34px;padding:6px}#phoneGuide .step{gap:8px}#phoneGuide .step>span{width:24px;height:24px}}
 
 #coverage{font-size:.875rem;margin:0 0 12px}#coverage.attention{color:#98510b;font-weight:600}
+
+.signin{display:block;background:#0d2927;min-height:100vh;padding:8vh 12px}
+.signin main{margin:0 auto;width:min(460px,100%);padding:0}
+.signin article{padding:30px}
+.signin .brand{color:#154b47;padding:0;margin-bottom:26px}
+.signin label{display:grid;gap:8px;margin:18px 0}
+.signin input{width:100%;min-width:0}
+.signin button{margin-right:12px}
+.finger{overflow-wrap:anywhere;white-space:normal;display:block}
+#security{margin-bottom:20px}

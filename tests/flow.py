@@ -261,7 +261,7 @@ if __name__=='__main__':
   fixtures=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
   known={r['key']:dict(id=r['id'],alias='',local=r['local'],suffix=r['suffix'],seen=0) for r in fixtures['routers']}
   (Path(tmp.name)/'routers.json').write_text(json.dumps(dict(instance=str(uuid.uuid4()),devices=known)))
-  proc=subprocess.Popen(['node','web/server.mjs'],cwd=root,env=dict(os.environ,THREADDOCK_DASHBOARD=tmp.name,LAN_IP='127.0.0.1',BACKBONE_IF='br0',SERVER_NAME='Workshop NAS'))
+  proc=subprocess.Popen(['node','web/server.mjs'],cwd=root,env=dict(os.environ, THREADDOCK_TEST="loopback",THREADDOCK_DASHBOARD=tmp.name,LAN_IP='127.0.0.1',BACKBONE_IF='br0',SERVER_NAME='Workshop NAS'))
   try:
    time.sleep(.8)
    assert proc.poll() is None

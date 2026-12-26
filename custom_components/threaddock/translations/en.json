@@ -3,15 +3,16 @@
     "step": {
       "user": {
         "title": "Connect to ThreadDock",
-        "description": "Use the private IPv4 address of the server running ThreadDock 0.3.2 or newer. Port 8585 is used automatically.",
+        "description": "Enter the private IPv4 address and certificate SHA-256 from Connections. Set HA_IP on Unraid first.",
         "data": {
-          "host": "ThreadDock server IP"
+          "host": "ThreadDock server IP",
+          "fingerprint": "SHA-256"
         }
       }
     },
     "error": {
       "cannot_connect": "Cannot read the ThreadDock router list.",
-      "invalid_host": "Use a private LAN IPv4 address."
+      "invalid_host": "Check the IPv4 address and SHA-256."
     },
     "abort": {
       "already_configured": "This ThreadDock server is already connected."

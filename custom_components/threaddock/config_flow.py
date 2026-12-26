@@ -20,15 +20,18 @@ class ThreadDockFlow(ConfigFlow, domain=DOMAIN):
                         or ip.is_unspecified or ip.is_reserved):
                     raise ValueError
                 host = str(ip)
-                instance, _ = await read_routers(self.hass, host)
+                pin = user_input["fingerprint"].replace(":", "").strip()
+                if len(pin) != 64 or len(bytes.fromhex(pin)) != 32:
+                    raise ValueError
+                instance, _ = await read_routers(self.hass, host, pin)
             except ValueError:
                 errors["base"] = "invalid_host"
             except UpdateFailed:
                 errors["base"] = "cannot_connect"
             else:
                 await self.async_set_unique_id(instance)
-                self._abort_if_unique_id_configured(updates={"host": host})
-                return self.async_create_entry(title=f"ThreadDock ({host})", data={"host": host})
+                self._abort_if_unique_id_configured(updates={"host": host, "fingerprint": pin})
+                return self.async_create_entry(title=f"ThreadDock ({host})", data={"host": host, "fingerprint": pin})
         return self.async_show_form(
-            step_id="user", data_schema=vol.Schema({vol.Required("host"): str}), errors=errors
+            step_id="user", data_schema=vol.Schema({vol.Required("host"): str, vol.Required("fingerprint"): str}), errors=errors
         )

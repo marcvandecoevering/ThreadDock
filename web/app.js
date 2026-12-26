@@ -139,7 +139,7 @@ function render(d){
  $('ot').replaceChildren(pill(t,t?'Active':'Offline'));$('ms').replaceChildren(pill(m,m?'Active':'Offline'))
  set('radio','XIAO ESP32-C6 · USB-RCP');set('version',m?.version||'WebSocket unreachable')
  set('score',Object.values(d.checks).filter(Boolean).length+' / '+Object.keys(d.checks).length+' →')
- set('nic',d.nic+' · '+d.ip);$('matter').href='http://'+d.ip+':5580/'
+ set('nic',d.nic+' · '+d.ip);$('matter').hidden=location.protocol==='https:';$('matter').href='http://'+d.ip+':5580/'
  for(const id of ['checks','events'])$(id).replaceChildren()
  for(const [k,v] of Object.entries(d.checks))row('checks',k,'',pill(v,v?'Passed':'Review'))
  for(const e of d.events)row('events',e.k,e.v,el('small',new Date(e.time).toLocaleString('en-GB')))
@@ -158,7 +158,7 @@ let refreshId=0
 async function refresh(){
  const request=++refreshId
  if(!$('devices').hidden||!$('activity').hidden)loadRouters()
- try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const snapshot=await r.json();if(request!==refreshId)return;render(snapshot);$('alert').hidden=true}
+ try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(r.status===401){location.reload();return}if(!r.ok)throw Error();const snapshot=await r.json();if(request!==refreshId)return;render(snapshot);$('alert').hidden=true}
  catch{if(request!==refreshId)return;statusLost();$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
 }
 $('refresh').onclick=refresh;route();refresh();setInterval(refresh,10000)

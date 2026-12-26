@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.4.2</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.5.0</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -39,7 +39,10 @@
 </form></dialog></section>
 <section id="diagnostics" hidden><article id="checks"></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
 <section id="activity" hidden><h2>Router incidents</h2><p>Alerts start after five minutes of confirmed absence. The last 80 resolved incidents are kept across restarts.</p><article id="incidents"></article><h2>Service activity</h2><article id="events"></article><p>Up to 80 recent changes since the dashboard started. Status is sampled every ten seconds.</p></section>
-<section id="connections" hidden><article>
+<section id="connections" hidden><article id="security" hidden>
+<div class="label">ACCESS</div><h2>Dashboard security</h2><p id="protection"></p>
+<button id="toggleLogin"></button> <button id="signOut">Sign out</button>
+<p id="controllerAccess"></p><small id="pin" class="finger"></small></article><article>
 <div class="label">OPTIONAL INTEGRATION</div><h2>Home Assistant</h2>
 <p>ThreadDock works on its own. To use your devices in Home Assistant, open <strong>Settings → Devices &amp; services → Add integration</strong>.</p>
 <ol><li>Add <strong>OpenThread Border Router</strong> with the HTTP address below. In Thread, check the preferred network.</li>
@@ -134,9 +137,9 @@
 <div class="usbStep"><h3>2. Run the helper on that PC or Mac</h3>
 <p><a href="https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py">Download threaddock_usb.py</a>. Open PowerShell or Terminal in the download folder. Do not use the Unraid terminal. Use Python 3.11 or newer. Run each line in order.</p>
 <label>Computer with the USB cable<select id="usbOS"><option value="py">Windows</option><option value="python3">Linux / macOS</option></select></label>
-<pre id="usbCmd"></pre><button id="copyUsb">Copy commands</button>
+<div id="ticketGuide"><button id="newTicket">Get one-time USB code</button><p class="finger" id="ticket"></p><small>Paste this private code into the helper prompt within two minutes. It grants access to the Thread network credentials.</small></div><pre id="usbCmd"></pre><button id="copyUsb">Copy commands</button>
 <small id="usbCondition"></small></div>
 <div class="usbStep"><h3 id="usbLast"></h3><p id="usbWhat"></p></div>
 <div class="actions"><a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md" target="_blank" rel="noreferrer">USB guide ↗</a><button id="usbMap">Back to map</button></div>
 </dialog>
-<script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/app.js"></script></body></html>
+<script src="/access.js"></script><script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/app.js"></script></body></html>

@@ -6,7 +6,9 @@ import json
 import re
 import sys
 import time
-from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
+import ssl
+from http.client import HTTPSConnection
+from getpass import getpass
 
 import serial
 from serial.tools.list_ports import comports
@@ -63,23 +65,33 @@ def status(link):
     return state
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-def read_lan(host, path, kind="application/json"):
-    opener = build_opener(ProxyHandler({}), NoRedirect())
-    req = Request("http://" + host + path, headers={"Accept": kind})
-    with opener.open(req, timeout=8) as response:
-        raw = response.read(1024 * 1024)
-    return json.loads(raw) if kind == "application/json" else raw.strip()
+def read_lan(host):
+    ticket = getpass("One-time USB code from ThreadDock > ").strip()
+    require(re.fullmatch(r"[a-fA-F0-9]{64}\.[a-zA-Z0-9_-]{43}", ticket), "Invalid USB code.")
+    fingerprint, token = ticket.split(".")
+    # Pin this specific self-signed certificate before sending the one-time token.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    client = HTTPSConnection(host, 8585, timeout=8, context=context)
+    client.auto_open = False
+    try:
+        client.connect()
+        cert = client.sock.getpeercert(binary_form=True)
+        require(hashlib.sha256(cert).hexdigest() == fingerprint.lower(), "Wrong ThreadDock certificate.")
+        client.request("POST", "/api/usb", body=b"", headers={"Authorization":"Bearer " + token})
+        reply = client.getresponse()
+        require(reply.status == 200, "Request a fresh USB code in ThreadDock.")
+        return json.loads(reply.read(16384))
+    finally:
+        client.close()
 
 
 def active(host):
-    node = read_lan(host, ":8585/api/status").get("thread") or {}
-    require(node.get("state") in {"leader", "router"}, "Wait for the border router to attach.")
-    raw = read_lan(host, ":8586/node/dataset/active", "text/plain")
+    response = read_lan(host)
+    node = response.get("thread") or {}
+    require(node.get("state") in ("router", "leader"), "Thread network not ready.")
+    raw = response["dataset"].encode("ascii")
     require(re.fullmatch(rb"[0-9a-fA-F]{20,508}", raw) and len(raw) % 2 == 0, "Invalid dataset.")
     data, fields = bytes.fromhex(raw.decode("ascii")), {}
     while data:
@@ -103,9 +115,10 @@ def join(board, server):
     with session(board.device) as link:
         require(status(link) == "READY", "This board is not empty. Check status and the map first.")
         name, channel, dataset = active(str(addr))
+        started = time.monotonic()
         print(f"Join {name} on channel {channel} using {board.device}. Only proceed on a trusted LAN.")
         require(input("Type JOIN to save this network > ").strip() == "JOIN", "Cancelled.")
-        require(active(str(addr)) == (name, channel, dataset), "Network changed. Retry.")
+        require(time.monotonic() - started < 120, "Confirmation timed out. Use a new code.")
         require(status(link) == "READY", "Board state changed. No write sent.")
         require(exchange(link, b"TD=" + dataset) == "SAVED", "Save unconfirmed. Check status before retrying.")
     print("Network saved. Power-cycle near the border router and check Thread Network after a few minutes.")

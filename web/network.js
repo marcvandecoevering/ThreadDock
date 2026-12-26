@@ -169,6 +169,8 @@ function usbCommands(){
 function usbGuide(remove){
  guide.close()
  removing=remove
+ byId('ticketGuide').hidden=remove
+ set('ticket','')
  byId('usbRemoveNote').hidden=!remove
  byId('usbFlash').hidden=remove
  set('usbTitle',remove?'Remove router':'Join after flashing')
@@ -182,6 +184,7 @@ function usbGuide(remove){
 byId('usbOS').onchange=usbCommands
 byId('usbSetup').onclick=byId('alreadyFlashed').onclick=()=>usbGuide(false)
 byId('removeRouter').onclick=()=>usbGuide(true)
+byId('usbDialog').onclose=()=>set('ticket','')
 byId('closeUsb').onclick=()=>byId('usbDialog').close()
 byId('usbMap').onclick=()=>{byId('usbDialog').close();loadMesh()}
 byId('copyUsb').onclick=async()=>{

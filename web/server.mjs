@@ -3,6 +3,8 @@ import {lookup} from './mesh-client.mjs'
 import {loadTemplate} from './firmware.mjs'
 import {rpc,activeForBuild,perform,datasetInfo,ActionError} from './actions.mjs'
 import http from 'node:http'
+import https from 'node:https'
+import {security,credentials} from './access.mjs'
 import {readFileSync as read,existsSync} from 'node:fs'
 import {isIPv4} from 'node:net'
 import {hostname} from 'node:os'
@@ -64,6 +66,13 @@ async function loop(){try{await sample()}catch(e){console.error(e.message)}setTi
 loop()
 const directory=env.THREADDOCK_DASHBOARD||'/dashboard'
 const names=existsSync(directory)?registry(directory):null
+// Only isolated test fixtures bind loopback. LAN installations always use TLS.
+const testOnly=ip.startsWith('127.')&&env.THREADDOCK_TEST==='loopback'
+const tls=testOnly?null:credentials(directory,ip)
+const gate=tls&&security(directory,ip,env,tls)
+for(const name of ['login.html','access.js']){
+ files.set('/'+name,[read(new URL(name,import.meta.url)),name.endsWith('.html')?'text/html':'text/javascript'])
+}
 let pending
 function scan(){
  if(pending)return pending
@@ -94,7 +103,7 @@ let busy=false
 async function action(req,res){
  const send=(status,message)=>res.writeHead(status).end(JSON.stringify({message}))
  res.setHeader('Content-Type','application/json')
- if(req.headers.origin!=='http://'+req.headers.host||req.headers['x-threaddock']!=='1'||req.headers['content-type']!=='application/json')
+ if(req.headers.origin!==(tls?'https://':'http://')+req.headers.host||req.headers['x-threaddock']!=='1'||req.headers['content-type']!=='application/json')
   return send(403,'Use the local ThreadDock dashboard.')
  if(busy)return send(409,'Another request is running. Please wait.')
  busy=true
@@ -133,11 +142,12 @@ async function action(req,res){
  }catch(e){send(400,e instanceof ActionError?e.message:'Request failed. Check Diagnostics before retrying.')}
  finally{busy=false}
 }
-http.createServer((req,res)=>{
+async function handle(req,res){
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
  if(!allowedHosts.has(req.headers.host?.split(':')[0].toLowerCase()))return res.writeHead(403).end()
+ if(gate&&await gate(req,res,async()=>({thread:await thread(),dataset:await activeForBuild(thread)})))return
  if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
  if(req.method!=='GET')return res.writeHead(405).end()
  const path=req.url.split('?')[0]
@@ -161,4 +171,10 @@ http.createServer((req,res)=>{
  const item=files.get(path==='/'?'/index.html':path)
  if(!item)return res.writeHead(404).end()
  res.setHeader('Content-Type',item[1]+'; charset=utf-8');res.end(item[0])
-}).listen(port,ip,()=>console.log('ThreadDock http://'+ip+':8585'))
+}
+const server=tls?https.createServer(tls):http.createServer()
+server.on('request',(req,res)=>handle(req,res).catch(()=>{
+ if(!res.headersSent)res.writeHead(500)
+ res.end()
+}))
+server.listen(port,ip,()=>console.log('ThreadDock '+(tls?'https://':'http://')+ip+':8585'))
