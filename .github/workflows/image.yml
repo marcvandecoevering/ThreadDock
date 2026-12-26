@@ -51,6 +51,25 @@ jobs:
         run: |
           docker build -t threaddock:check .
           bash ci/start-test.sh threaddock:check
+  preview:
+    needs: validation
+    if: github.ref == 'refs/heads/development/1.0' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Scan and publish the isolated beta tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci/image.sh
   image:
     needs: validation
     if: github.ref == 'refs/heads/main' && !cancelled()

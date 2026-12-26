@@ -16,14 +16,14 @@ Use this guide for the **second XIAO ESP32-C6** running the public [Mesh Extende
 
 1. Confirm that **Thread Network** shows the network you want to extend. Choose **USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
 2. This public image targets the **external 2.4 GHz antenna**. With the power off, fit the antenna to the U.FL socket. If you want the built-in antenna, select **Built-in** in the [private builder](routers.md#2-prepare-a-private-firmware-file) instead. Connect only the extender to a computer with a USB data cable. In [ESPHome Web](https://web.esphome.io/), select **Connect → Install** and the public Mesh Extender file. Check the port carefully. Flashing replaces the installed program. Close the flasher and all serial monitors when finished.
-3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
+3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/development/1.0/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
 
 ```powershell
 py -m pip install pyserial==3.5
 py threaddock_usb.py status
 ```
 
-4. Continue only if the expected USB port reports **READY**. Use **Copy commands** in ThreadDock for your server address, or replace `SERVER_IP` below with its private LAN IPv4 address without a port. Check the network name, channel and USB port before typing `JOIN`. Cancel with Ctrl+C if anything is wrong.
+4. Continue only if the expected USB port reports **READY**. In the dashboard open **Get one-time USB code** and enter this code at the helper prompt. Use **Copy commands** in ThreadDock for your server address, or replace `SERVER_IP` below with its private LAN IPv4 address without a port. Check the network name, channel and USB port before typing `JOIN`. Cancel with Ctrl+C if anything is wrong.
 
 ```powershell
 py threaddock_usb.py join --server SERVER_IP
@@ -33,7 +33,7 @@ py threaddock_usb.py join --server SERVER_IP
 
 ![USB setup in ThreadDock with example commands](images/usb.png)
 
-Use a trusted private network. The helper reads the active dataset over unencrypted HTTP from your server on ports 8585 and 8586 and sends it over USB. It does not print the keys or save a dataset file. Keep logs, backups and any private firmware confidential.
+Use a trusted private network. In ThreadDock, select **Get one-time USB code** as administrator. Paste the private code into the helper prompt within two minutes. The helper pins the certificate before sending the one-time token over HTTPS on port 8585. It sends the received credentials to the extender over USB. It does not print the keys or save a dataset file. Keep logs, backups and any private firmware confidential.
 
 <details>
 <summary>Linux, macOS and serial port selection</summary>

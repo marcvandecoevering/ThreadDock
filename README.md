@@ -6,7 +6,16 @@
 
 ![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
 
-*Version 0.8.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.9.0 · Test build for x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+
+## Start here
+
+1. **On Unraid** attach the flashed USB RCP, reserve a LAN address and review [host checks](docs/unraid.md). Set the single Home Assistant IPv4 address in `HA_IP` if needed.
+2. **On your computer** follow [secure first login](docs/access.md). Check the antenna and reuse an existing Thread network where applicable.
+3. **For a new device** leave ThreadDock open on the computer. Open Home Assistant on your phone, turn on Bluetooth and scan the label or enter the numeric code. No camera on the computer is required.
+4. **For an extender** use a second XIAO with the public extender firmware. Use the USB cable on the computer once, then use a charger. See [USB setup](docs/usb.md).
+
+**Development preview.** The public latest image and Apps listing may still use the 0.4.x setup. Use the source and integration from the same version. [Read the migration guide](docs/access.md) before upgrading. [Check current test coverage](docs/verification.md).
 
 ## What you need
 
@@ -15,7 +24,7 @@
 - For a **new Matter-over-Thread device**, use the Home Assistant Companion app on Android or iOS with Bluetooth enabled. No extra Bluetooth adapter on Unraid is required for this route. Without Home Assistant, use [server Bluetooth or a sharing code](docs/pairing.md).
 
 > **Before you install**  
-> The dashboard and controller APIs have no login. Every client on the allowed subnet can manage devices. Keep these ports private. The container uses host networking and changes network settings. Read [network access and recovery](docs/unraid.md) first.
+> Sign-in is on by default. Restrict HTTP and WebSocket controller access to a trusted Home Assistant source address. Keep these ports private. The container uses host networking and changes network settings. Read [network access and recovery](docs/unraid.md) first.
 
 ## Firmware downloads
 
@@ -26,7 +35,7 @@ Use the file for your board's role. Both downloads are for the **Seeed Studio XI
 | 1 · Server radio | [USB RCP · External antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) | [Fit the external antenna](docs/radio.md) before powering up. Keep it on the Unraid USB port. |
 | 2 · Additional Thread router | [Mesh Extender · External antenna · USB Setup (.factory.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-Mesh-Extender-USB-Setup.factory.bin) | [Configure once over USB](docs/usb.md) before using a wall charger. |
 
-[SHA-256 checksums](firmware/downloads/checksums.sha256) · [Download the USB helper](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) · [Firmware origins](THIRD_PARTY.md)
+[SHA-256 checksums](firmware/downloads/checksums.sha256) · [Download the USB helper](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/development/1.0/firmware/threaddock_usb.py) · [Firmware origins](THIRD_PARTY.md)
 
 ## Install on Unraid
 
@@ -34,7 +43,7 @@ Use the file for your board's role. Both downloads are for the **Seeed Studio XI
 
 Already on an earlier version? Follow [Update and backup](docs/maintenance.md#update) to preserve your network.
 
-1. Download the [source ZIP](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/main.zip). Extract it. If you want the XIAO firmware builder, [prepare its empty template](docs/firmware.md) on your computer first. Copy the **contents** of the folder containing `Dockerfile` to `/mnt/user/appdata/threaddock-install`.
+1. Download the [source ZIP](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/development/1.0.zip). Extract it. If you want the XIAO firmware builder, [prepare its empty template](docs/firmware.md) on your computer first. Copy the **contents** of the folder containing `Dockerfile` to `/mnt/user/appdata/threaddock-install`.
 2. Open the Unraid terminal. Find the LAN interface and the radio path.
 
    ```bash
@@ -49,10 +58,11 @@ Already on an earlier version? Follow [Update and backup](docs/maintenance.md#up
    export LAN='YOUR_LAN_INTERFACE'
    export LAN_CIDR='YOUR_TRUSTED_SUBNET_IN_CIDR_FORMAT'
    export RADIO='/dev/serial/by-id/YOUR_USB_RADIO_ID'
+   # Optional for Home Assistant: export HA_IP='YOUR_HOME_ASSISTANT_IPV4'
    bash install.sh
    ```
 
-4. Open the address printed by the installer, usually `http://SERVER_IP:8585`. Select **Getting started**. Check the radio and the host, then choose **Create a new network** or **Join an existing network**. If your network is already connected, keep it.
+4. Open the address printed by the installer, usually `https://SERVER_IP:8585`. Select **Getting started**. Check the radio and the host, then choose **Create a new network** or **Join an existing network**. If your network is already connected, keep it.
 5. Wait for **Connected**. Select **Sync credentials to Matter** if offered. Run `bash check.sh` in the installation folder and enable **Autostart** for `threaddock` in Unraid.
 
 The installer builds from source. It reads the server name and address from your host. See [installation options](docs/unraid.md) for multiple addresses or a custom name.

@@ -1,0 +1,18 @@
+# Development verification
+
+The public release channel stays on the 0.4 series while the 0.9 candidate is evaluated. Do not mix the HTTPS template, USB helper or integration with older releases. Use one instance per installation.
+
+| Area | Evidence | Still required |
+| --- | --- | --- |
+| 0.4.1 and 0.4.2 | A two-board Unraid installation retained its dataset. Both roles and signal returned in Home Assistant. Tests cover incomplete observations, a five-minute alert, restart, rename and two recovery events. | Physically confirm notification delivery and distinguish intermittent radio loss from incomplete scans. |
+| 0.5 | Isolated browser tests exercise TLS, enrollment, login, revocation, open mode and restart. | Verify controller restrictions on a trusted LAN and migration of a real Home Assistant installation. |
+| 0.6 | Simulated devices exercise phone guidance, manual and QR formats, new node detection, USB safeguards and naming. | Pair a real product, use it after restart, prove its route through the extender, and test erase on a spare board. |
+| 0.7 | A temporary directory and a Docker test double exercise restore confirmation, damaged backups and preservation of old data. | Restore a real paired test system and verify control. |
+| 0.8 | Policy tests cover rejection and improvement. CI starts a TLS dashboard with no physical radio. | Observe scheduled maintenance and a genuine fixable rebuild. Applying a published image is a separate Unraid action. |
+| 0.9 | A separate template and image channel protect existing installations. | Check a clean Apps installation, verify restart with non-default paths, and compare with an upgrade. |
+
+## Release decision
+
+Keep the beta designation until the hardware checks pass and repeat unexplained losses affecting control are resolved. No minimum waiting period applies. Publish the exact tested image with aligned source, helper, integration and template. Review migration links and version-specific instructions before moving the release channel.
+
+Do not attach setup codes, logs with secrets, credentials, private firmware, or identifiable network details to public issue reports.

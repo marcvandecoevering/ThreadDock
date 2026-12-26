@@ -4,6 +4,21 @@
 
 Keep a private copy of the installation parameters, the original `<interface>-before.conf`, the previous installer and the exact image tag. Treat the whole application data directory as confidential. It contains Thread credentials and the controller keys needed to keep paired devices working.
 
+## Guided backup and restore
+
+Open **Diagnostics → Backup and recovery**. Enter the exact container name and a new private snapshot directory. Run the generated command from the matching extracted source folder in the Unraid host terminal. It uses Docker to find your actual mounts, stops only this container, makes a private snapshot and resumes the service. No Docker socket is exposed to the web application.
+
+If the dashboard is down, use these commands with your actual container and snapshot. The examples below use the Apps name.
+
+```bash
+bash tools/recovery.sh backup ThreadDock /mnt/user/private/td-example
+bash tools/recovery.sh verify ThreadDock /mnt/user/private/td-example
+# Only with the original image, data path and a trusted snapshot
+bash tools/recovery.sh restore ThreadDock /mnt/user/private/td-example
+```
+
+Archive checks detect corruption. Only use snapshots you created and protected. Keep the matching Docker image, original template and any optional firmware template separately. Restore retains the previous data beside the data folder. Verify healthy service, name, radio, notifications and physical device control. The following manual examples use the lowercase source installation name.
+
 ## Back up
 
 Use the Unraid terminal during a maintenance window. Choose a private backup path outside the installation and data directories. This example keeps a local recovery copy. Move a protected copy to separate storage as well.
@@ -21,7 +36,7 @@ This leaves the container stopped. If any step fails or you only want a backup, 
 
 ## Update
 
-1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.8.0 run `docker build -t threaddock:0.8.0 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
+1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.9.0 run `docker build -t threaddock:0.9.0 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
 2. Record `docker inspect -f '{{.Config.Image}}' threaddock` and complete the [backup](#back-up). Copy the **original** interface settings file into the new installation directory to preserve the rollback baseline.
 3. Set `LAN`, `LAN_CIDR`, `RADIO` and any optional variables using [your previous values](unraid.md#installation-options). Use the same USB path. After a successful backup and stop, run `docker rm threaddock`. The bind-mounted data stays in place.
 4. From the new directory run `USE_LOADED=1 bash install.sh`. This uses the image built in step 1. Only one ThreadDock container should exist.

@@ -39,6 +39,16 @@ docker run --rm --network none --cap-drop ALL --entrypoint /bin/bash "$candidate
 bash ci/start-test.sh "$candidate"
 if (( ${#baseline[@]} )); then scan "$candidate" after --skip-db-update; else scan "$candidate" after; fi
 node ci/policy.mjs "$mode" "$dir/after.json" "${baseline[@]}"
+if [[ "$GITHUB_REF" == refs/heads/development/1.0 ]]; then
+ test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/development/1.0" --jq .object.sha)" = "$GITHUB_SHA"
+ test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$candidate")" = 0.9.0
+ docker push "$candidate"
+ docker tag "$candidate" "$image:beta-0.9.0"
+ docker push "$image:beta-0.9.0"
+ echo 'Beta image published separately. The latest tag is unchanged.' >> "$GITHUB_STEP_SUMMARY"
+ exit 0
+fi
+test "$GITHUB_REF" = refs/heads/main
 test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
 docker push "$candidate"
 docker tag "$candidate" "$image:latest"

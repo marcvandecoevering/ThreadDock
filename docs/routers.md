@@ -34,7 +34,7 @@ If you want a private image and see **Template unavailable**, complete [the one-
 
 ![Add router wizard showing the antenna selection and private download warning](images/builder.png)
 
-> **Keep the file private.** It contains the active network credentials in readable form. The dashboard uses HTTP on the trusted LAN. Anyone allowed on that subnet can access the management APIs. The checkbox is a reminder, not access control. Avoid cloud-synced folders, screenshots of keys and public uploads. Erase the board before transferring ownership.
+> **Keep the file private.** It contains the active network credentials in readable form. Use HTTPS and keep sign-in enabled. Clients with dashboard access can generate an image if the builder is active. The checkbox is a reminder, not access control. Avoid cloud-synced folders, screenshots of keys and public uploads. Erase the board before transferring ownership.
 
 ## 3. Flash only the second board
 

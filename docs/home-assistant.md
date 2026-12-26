@@ -6,6 +6,8 @@ This step is optional. ThreadDock can run independently. Home Assistant can use 
 
 > Home Assistant describes a separately managed Matter server as an advanced, unsupported setup. Review the [Matter integration documentation](https://www.home-assistant.io/integrations/matter/) before relying on it.
 
+Set **HA_IP** on Unraid to the reserved LAN IPv4 address of Home Assistant and check the connection under [secure setup](access.md). Keep the native OTBR and Matter traffic isolated on your trusted LAN. The phone speaks to Home Assistant and does not need direct controller permissions.
+
 ## Show individual routers
 
 The border router connects the whole mesh. Dedicated extenders join over Thread. Use the [optional ThreadDock integration](router-names.md) to display and update their names, roles and direct signal strength in Home Assistant.

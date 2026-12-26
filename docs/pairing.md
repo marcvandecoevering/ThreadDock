@@ -6,7 +6,7 @@ Open **Devices → Add device**. Choose the route that fits the product.
 
 | Your situation | Choose | Code to use |
 | --- | --- | --- |
-| New Matter-over-Thread product | New Matter device | Home Assistant Companion app and the product QR code |
+| New Matter-over-Thread product | New Matter device | Home Assistant app on a phone and the QR code or numeric code |
 | Product already paired elsewhere | Existing Matter device | A temporary code from the current controller |
 | Reachable product with an open pairing window | Existing Matter device | The current Matter setup code |
 | Extra XIAO ESP32-C6 | Thread Mesh Extender | [Public extender firmware and USB setup](usb.md) |
@@ -14,6 +14,8 @@ Open **Devices → Add device**. Choose the route that fits the product.
 A bare Thread radio, a standalone mesh router and a Zigbee or Bluetooth-only sensor cannot be added as Matter devices. Check the product's Matter certification and transport first.
 
 ![Three choices in the Add device dialog](images/pairing.png)
+
+**Desktop setup.** The computer needs no camera. For a new Thread product, leave the guide open on the computer and use Bluetooth on the phone. The Home Assistant app can scan the label or accept the printed digits under **Setup without QR-code** or **More options**. A QR image or code entered on the computer cannot replace the Bluetooth connection. For an already commissioned product, use a fresh sharing code instead.
 
 ## Set up a new Thread device
 
@@ -56,7 +58,7 @@ The USB radio uses Spinel for Thread. Espressif lists simultaneous Thread routin
 
 ## Check and pair
 
-- Enter 11 or 21 digits, paste the single `MT:` payload, or choose **Choose QR image**. Use a clear crop under 10 MB with one Matter code. The browser decodes the image locally. The code travels to your local server over HTTP. Keep both private.
+- Enter 11 or 21 digits, paste the single `MT:` payload, or choose **Choose QR image**. Use a clear crop under 10 MB with one Matter code. The browser decodes the image locally. The code travels to your local server over HTTPS. Keep both private.
 - Select **Check code**. This verifies the format with Matter. It cannot confirm proximity, ownership or whether the pairing window is still open.
 - Confirm the device is yours, then select **Pair device** once. Leave it powered. Allow up to three minutes for a response.
 - Open **Devices** and check the new node and its status. If the operation times out, refresh the list before trying again. Closing the dialog does not cancel a request already sent.

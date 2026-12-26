@@ -46,9 +46,9 @@ ThreadDock enables IPv6 on the selected interface, sets `accept_ra=2` and accept
 | 8586 | OpenThread REST API |
 | 5580 | Matter dashboard and WebSocket at `/ws` |
 
-The management rules allow IPv4 loopback and traffic to LAN_IP from LAN_CIDR on LAN or its Unraid shim. They block non-loopback IPv6 TCP access to these ports. This is separate from local IPv6 traffic for Matter devices. mDNS and multicast must work between the server and devices. Keep them on the same trusted LAN during setup.
+The dashboard allows LAN_CIDR on the selected interface or shim. Native controllers allow loopback and the selected HA_IP only. They block non-loopback IPv6 TCP access to these ports. This is separate from local IPv6 traffic for Matter devices. mDNS and multicast must work between the server and devices. Keep them on the same trusted LAN during setup.
 
-**No authentication or TLS is provided.** Trusted clients can read network secrets and manage devices directly. Restrict access at the network boundary. Avoid public tunnels, port forwarding and untrusted guest clients. Check exposure after changing a bridge, Docker networking or firewall software.
+**The dashboard uses HTTPS.** Use [first login](access.md). The single HA_IP client can read network secrets and manage devices directly using HTTP and WS. Restrict access at the network boundary. Avoid public tunnels, port forwarding and untrusted guest clients. Check exposure after changing a bridge, Docker networking or firewall software.
 
 ## Verify
 

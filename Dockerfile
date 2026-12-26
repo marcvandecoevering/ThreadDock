@@ -10,6 +10,6 @@ COPY root/ /
 COPY web/ /dock/
 COPY firmware/ /firmware/
 RUN chmod 755 /start /etc/s6-overlay/s6-rc.d/td-mesh/run /etc/s6-overlay/s6-rc.d/td-matter/run /etc/s6-overlay/s6-rc.d/threaddock/run && node --check /dock/server.mjs && node --check /dock/actions.mjs && node --check /dock/setup.js && node --check /dock/probe.mjs && node --check /dock/network.js
-LABEL org.opencontainers.image.title="ThreadDock" org.opencontainers.image.version="0.8.0"
+LABEL org.opencontainers.image.title="ThreadDock" org.opencontainers.image.version="0.9.0"
 HEALTHCHECK --interval=30s --timeout=10s --start-period=100s --retries=3 CMD curl --cacert /dashboard/server.crt --noproxy '*' -fsS --max-time 7 "https://${LAN_IP}:8585/health"
 ENTRYPOINT ["/start"]

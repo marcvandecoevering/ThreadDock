@@ -10,7 +10,7 @@ Open **Diagnostics** first. After a restart, allow the radio and Matter server t
 | Radio missing or busy | `ls -l /dev/serial/by-id/` | Verify the data cable, firmware, selected path and exclusive access. A VM cannot own the same radio. |
 | TUN or forwarding fails | [Preflight](unraid.md#preflight) | Check host support and routing policy. The installer expects both forwarding values to be 1. |
 | Dashboard unreachable | Printed URL and `LAN_CIDR` | Use the actual host IPv4 address on the trusted LAN. Check the bridge, firewall and any client isolation. |
-| HTTP 403 | Host name and browser address | Open the printed HTTP URL directly. The dashboard validates the host and requires same-origin requests for actions. |
+| HTTP 403 | Host name and browser address | Open the printed HTTPS URL directly. The dashboard validates the host and requires same-origin requests for actions. |
 | Network setup is missing | **Getting started** | Complete radio and host checks. Existing credentials or a saved network block replacement. Follow [network setup](network.md). |
 | Role stays detached | Power and coverage | Move closer to the mesh and check the dataset source. Avoid creating a second network. |
 | Map unavailable or missing a router | [Map checks](routers.md#troubleshooting) | Wait for attachment, then compare the router, neighbor and topology tables. |

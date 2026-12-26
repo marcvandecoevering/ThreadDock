@@ -146,6 +146,8 @@ def frontend():
   expect(page.locator('#syncTip')).to_contain_text('Troubleshooting')
   expect(page.locator('#watchText')).to_contain_text('Watching')
   expect(page.locator('#codeArea')).to_be_hidden()
+  expect(page.locator('#phoneGuide')).to_contain_text('No computer camera')
+  expect(page.locator('#phoneGuide')).to_contain_text('enter the numeric code')
   shot('phone')
   page.locator('#ios').click()
   expect(page.locator('#syncTip')).to_contain_text('Send credentials to phone')
