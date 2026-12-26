@@ -22,7 +22,9 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.2 or later before following the HTTPS steps. Upgrade an existing container in place.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 1.0.0 or later before following the HTTPS steps. Upgrade an existing container in place.
+
+If Apps does not list ThreadDock yet, download the official XML linked above. Save it as `/boot/config/plugins/dockerMan/templates-user/my-threaddock.xml` on Unraid and select it under **Docker → Add Container**. Use this method for a first installation only. Keep the existing template and its settings on an installed system.
 
 | Field | What to enter |
 | --- | --- |
@@ -42,7 +44,7 @@ Search for **ThreadDock** in **Apps**. Select the template maintained by **marcv
 1. Apply the template and enable Autostart in Docker. Complete [secure first login](access.md), then open **Settings → Advanced → Getting started**. Check the radio and diagnostics. If startup fails, check the container log and the paths before changing any network settings.
 2. [Create or join one Thread network](network.md). Keep a private backup. A connected network should be reused.
 3. [Connect Home Assistant](home-assistant.md) and [pair a new device](pairing.md) using the Companion app. No Bluetooth adapter on the server is needed for phone setup.
-4. For extra coverage, use **Devices → Add device → Thread Mesh Extender**. The [public USB setup](usb.md) works with the registry image. The optional private firmware builder requires a separate source build with its local template.
+4. For extra coverage, use **Devices → Add device → Extra Thread router**. The [public USB setup](usb.md) works with the registry image. The optional private firmware builder requires a separate source build with its local template.
 
 ## Updates
 

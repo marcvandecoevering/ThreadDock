@@ -72,5 +72,6 @@ install -d -m 700 -o 1000 -g 1000 /data/matter
 install -d -m 700 /data/thread
 umask 022
 export DEVICE=/dev/ttyUSB0 FLOW_CONTROL=0 BAUDRATE=460800 FIREWALL=1 NAT64=1 AUTOFLASH_FIRMWARE=0 OTBR_REST_PORT=8586 OTBR_LOG_LEVEL=info TREL_IF="$BACKBONE_IF"
-unset NETWORK_DEVICE THREAD_BETA OTBR_WEB
+# Drop inherited upstream Thread options. ThreadDock supplies the service settings above.
+unset NETWORK_DEVICE OTBR_WEB "${!THREAD_@}"
 exec /init

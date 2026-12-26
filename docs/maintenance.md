@@ -36,7 +36,7 @@ This leaves the container stopped. If any step fails or you only want a backup, 
 
 ## Update
 
-1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 0.9.2 run `docker build -t threaddock:0.9.2 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
+1. Extract the new source into a fresh directory. To enable the XIAO builder, [prepare the template](firmware.md) before the Docker build. Confirm the image tag in `install.sh`. In that directory, for version 1.0.0 run `docker build -t threaddock:1.0.0 .` while the previous version is running. Retain the previous image under a distinct tag. When rebuilding the same version, tag the current image for rollback before starting the build.
 2. Record `docker inspect -f '{{.Config.Image}}' threaddock` and complete the [backup](#back-up). Copy the **original** interface settings file into the new installation directory to preserve the rollback baseline.
 3. Set `LAN`, `LAN_CIDR`, `RADIO` and any optional variables using [your previous values](unraid.md#installation-options). Use the same USB path. After a successful backup and stop, run `docker rm threaddock`. The bind-mounted data stays in place.
 4. From the new directory run `USE_LOADED=1 bash install.sh`. This uses the image built in step 1. Only one ThreadDock container should exist.

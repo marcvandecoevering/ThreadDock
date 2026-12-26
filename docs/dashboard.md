@@ -12,7 +12,7 @@ Choose **English** or **Nederlands** in the top bar. Your browser remembers the 
 
 ## How names work
 
-Use ThreadDock **0.9.2** with [integration **0.5.2**](router-names.md#optional-home-assistant-integration). Replace the whole component and restart Home Assistant. Its Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. The initial sync takes the custom device name from Home Assistant, including the name saved there during phone setup. This supersedes older local aliases. Names in a separate phone ecosystem, entity labels and room assignments are outside this sync.
+Use ThreadDock **1.0.0** with [integration **0.5.2**](router-names.md#optional-home-assistant-integration). Replace the whole component and restart Home Assistant. Its Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. The initial sync takes the custom device name from Home Assistant, including the name saved there during phone setup. This supersedes older local aliases. Names in a separate phone ecosystem, entity labels and room assignments are outside this sync.
 
 - **From Home Assistant** rename the Matter device. Open **Network** and select it to check the synchronized name. A newly paired device may show its product name until the first sync.
 - **From ThreadDock** select a linked device → **Rename** → **Save name**. The device card shows a pending message until Home Assistant reports the new name back. Allow one or two polling cycles for the change and confirmation. During startup this can take longer than a minute. **Use default** clears the custom device name on both sides. Each system then chooses its own product label.

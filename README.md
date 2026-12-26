@@ -6,7 +6,7 @@
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 0.9.2 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 1.0.0 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 [Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
 
@@ -81,7 +81,7 @@ The installer builds from source. It reads the server name and address from your
 [Detailed phone instructions and other pairing methods](docs/pairing.md) · [Troubleshooting](docs/troubleshooting.md)
 
 <details>
-<summary>Preview the setup checklist and pairing window</summary>
+<summary>Show the setup checklist and pairing window</summary>
 
 ![Getting started checklist](docs/images/setup.png)
 
@@ -105,7 +105,7 @@ The installer builds from source. It reads the server name and address from your
 **Optional private firmware** from [Add router](docs/routers.md) includes credentials and skips USB setup. Keep that file private. Only this method needs the [builder template](docs/firmware.md).
 
 <details>
-<summary>Preview the interactive map and router wizard</summary>
+<summary>Show the interactive map and router wizard</summary>
 
 ![Example map with three routers](docs/images/network.png)
 
@@ -118,7 +118,7 @@ The installer builds from source. It reads the server name and address from your
 Open **Devices → Thread routers → Rename**. Choose a unique name and save it. ThreadDock remembers the name when the router number changes. Install the [optional Home Assistant integration](docs/router-names.md#optional-home-assistant-integration) to see router names, roles and signal strength in Home Assistant. With integration 0.3.3 or later, renaming or resetting a router also updates its Home Assistant sensor IDs. Check references in automations and dashboards.
 
 <details>
-<summary>Preview the device list and the rename window</summary>
+<summary>Show the device list and the rename window</summary>
 
 ![Thread routers in Devices](docs/images/devices.png)
 
