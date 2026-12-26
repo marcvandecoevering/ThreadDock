@@ -6,6 +6,8 @@
 
 [Download USB RCP for the external antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) · [Checksums](../firmware/downloads/checksums.sha256)
 
+For a guided installation, keep the default USB setting on a new Unraid template and open WebUI. On an existing server choose **Settings → First radio**. Keep the current USB mapping.
+
 This is the **first** board. If you have already flashed the external-antenna RCP, check the antenna with power disconnected and proceed to step 5. For a board running from a charger, use [Mesh Extender USB Setup](usb.md).
 
 The tested combination is a Seeed Studio XIAO ESP32-C6, a USB data cable and a 2.4 GHz external antenna with a compatible pigtail. ThreadDock expects an OpenThread **radio co-processor** (RCP) using Spinel over USB at 460800 baud, with hardware flow control disabled.

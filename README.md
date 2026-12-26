@@ -6,11 +6,15 @@
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 1.0.0 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 1.0.1 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 [Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
 
 ## First installation on Unraid
+
+**New to ThreadDock?** In the Unraid template leave **USB Thread radio** at its default, fill in the host settings, select **Apply** and open the WebUI. ThreadDock starts with a four-step guide, a local firmware download and a USB port helper. Existing installations must keep their working radio mapping.
+
+![The built-in radio guide converts an example serial port to a Unraid device setting](docs/images/first-radio.png)
 
 Your **first radio stays connected to the server by USB**. The second board is optional. No phone, pairing code or second board is required to start a Thread network.
 

@@ -1,6 +1,8 @@
 # Secure setup and migration from 0.4.x
 
-ThreadDock 1.0.0 uses HTTPS for port 8585. Back up the entire installation and keep the previous image. Do not update unattended. Select a dedicated trusted network. Guest clients must not have access.
+ThreadDock 1.0.1 uses HTTPS for port 8585. Back up the entire installation and keep the previous image. Do not update unattended. Select a dedicated trusted network. Guest clients must not have access.
+
+The first radio guide and its public firmware are available on the permitted LAN without a sign-in. In guide-only mode the controller services and dashboard APIs are absent. After assigning the USB radio, verify the certificate and complete enrollment below.
 
 1. Reserve the server address. If you use Home Assistant, set **HA_IP** to the individual IPv4 address that reaches ThreadDock from Home Assistant. It must be on the trusted subnet. Leave the field empty to block remote controller access. The router inventory is read-only for that address. The OTBR and Matter APIs grant extensive controller access to that address. They still use HTTP and WS and need a protected network.
 2. Start the updated container. Open the container console in Unraid. Run `openssl x509 -in /dashboard/server.crt -noout -fingerprint -sha256`. Compare it with the HTTPS certificate shown by the browser for `https://SERVER_IP:8585`. Stop on any mismatch. The certificate is generated locally. A new IP or certificate renewal requires checking the fingerprint again.

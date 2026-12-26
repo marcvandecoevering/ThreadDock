@@ -1,0 +1,22 @@
+.firstRadio [hidden]{display:none!important}
+.firstRadio main{max-width:820px}
+.firstRadio .top{justify-content:space-between}
+.firstRadio h1{margin-bottom:6px}
+.firstRadio #radioIntro{margin-top:0}
+.firstRadio #radioMode{background:#e2f4eb;color:#174e43;border-radius:12px;padding:12px 16px}
+.firstRadio #instructions{display:block;min-width:0;overflow-wrap:anywhere}
+.firstRadio h2{margin:18px 0 12px;font-size:23px}
+.firstRadio ol{padding-left:24px;line-height:1.55}
+.firstRadio li{padding-left:5px;margin:12px 0}
+.firstRadio li::marker{font-weight:bold;color:#147257}
+.firstRadio .controls{padding-top:18px;margin:20px 0 0;border-top:1px solid #dfe9e6;flex-wrap:wrap;gap:12px}
+.firstRadio .controls button{margin:0}
+.firstRadio .guide{margin:18px 0}
+.firstRadio #instructions a{display:inline-block;margin:4px 10px 4px 0;font-weight:600;text-decoration:underline}
+.firstRadio #instructions code{display:block;background:#edf4f1;color:#113e35;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;padding:12px;border-radius:9px;user-select:all}
+.firstRadio #instructions input{display:block;max-width:100%;width:100%;margin:8px 0}
+.firstRadio #instructions small{display:block}
+.firstRadio #instructions .error{color:#99311b}
+.firstRadio #radioProgress{width:100%;height:7px;margin:12px 0;accent-color:#248567}
+.firstRadio #goSetup{display:inline-block;margin-bottom:32px}
+@media(max-width:600px){.firstRadio .guide{padding:18px}.firstRadio .brand{font-size:19px}.firstRadio .controls button{padding:10px 12px}.firstRadio h1{font-size:27px}}

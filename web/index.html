@@ -18,6 +18,7 @@
 </section>
 <section id="settings" hidden>
 <article class="settingsList">
+<a href="/radio">First radio<small>Antenna, firmware and USB port on Unraid</small></a>
 <a href="#connections">Home Assistant<small>Controller addresses and automatic device names</small></a>
 <a href="#access">Dashboard access<small>Sign-in and certificate</small></a>
 <a href="#activity">Activity<small>Outages, recovery and recent changes</small></a>
@@ -27,7 +28,7 @@
 <a href="#technical">Connection details<small>Routes, signal and connection tests</small></a>
 <a href="#diagnostics">Maintenance<small>Diagnostics, updates and backup</small></a>
 </details></article>
-<footer><span id="serverName"></span><small id="ip"></small><small>ThreadDock 1.0.0</small></footer>
+<footer><span id="serverName"></span><small id="ip"></small><small>ThreadDock 1.0.1</small></footer>
 </section>
 <section id="tools" hidden><article class="guide"><h2>Manage extenders</h2><p>Keep the first radio connected to your server.</p>
 <div class="usbButtons"><button id="usbSetup">USB setup</button><button id="addRouter">Firmware builder</button><button id="removeRouter">Remove router</button></div></article></section>
@@ -65,7 +66,7 @@
 <article class="guide">
 <div class="between"><h2>Set up ThreadDock</h2><em id="progress">Checking…</em></div>
 <progress id="steps" max="4" value="0" aria-label="Setup progress"></progress>
-<div class="step"><span></span><div><h3>Connect the radio</h3><p id="radioTip"></p><label class="confirm"><input type="checkbox" id="antennaConfirmed"> I checked the fitted antenna against the radio firmware</label><small>For the public USB RCP image, fit the external 2.4 GHz antenna before powering the XIAO. ThreadDock cannot detect this cable.</small></div></div>
+<div class="step"><span></span><div><h3>Connect the radio</h3><p id="radioTip"></p><p><a id="openRadioGuide" href="/radio">Connect your first radio step by step →</a></p><label class="confirm"><input type="checkbox" id="antennaConfirmed"> I checked the fitted antenna against the radio firmware</label><small>For the public USB RCP image, fit the external 2.4 GHz antenna before powering the XIAO. ThreadDock cannot detect this cable.</small></div></div>
 <div class="step"><span></span><div><h3>Check the host</h3><p id="hostTip"></p><ul id="repairs"></ul><a href="#diagnostics">View diagnostics →</a></div></div>
 <div class="step"><span></span><div><h3>Create or join a Thread network</h3><p id="networkTip"></p>
 <form id="networkForm" hidden>
@@ -80,7 +81,7 @@
 <div class="step"><span></span><div><h3>Add your first device</h3><p id="pairTip"></p><small>For phone setup, connect Home Assistant to this Matter server first.</small><button data-add>Add device</button></div></div>
 <div class="step"><span></span><div><h3>Connect Home Assistant <em>Optional</em></h3><p>Use your devices in automations on another server.</p><a href="#connections">Show integration addresses →</a></div></div>
 </article>
-<p><a href="https://github.com/marcvandecoevering/ThreadDock#readme" target="_blank" rel="noreferrer">Read the installation guide ↗</a></p>
+
 </section>
 </main>
 <dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">

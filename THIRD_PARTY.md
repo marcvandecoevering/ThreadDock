@@ -10,7 +10,7 @@ The optional [firmware recipe](docs/firmware.md) builds a modified OpenThread co
 
 ## Firmware downloads
 
-- The external-antenna USB RCP matches [rayanamal/esp32-otbr-firmware](https://github.com/rayanamal/esp32-otbr-firmware/blob/main/xiao-esp32c6-external-antenna.bin). Its original filename is `xiao-esp32c6-external-antenna.bin`.
+- The external-antenna USB RCP matches [rayanamal/esp32-otbr-firmware](https://github.com/rayanamal/esp32-otbr-firmware/blob/main/xiao-esp32c6-external-antenna.bin). The dashboard includes this unmodified public binary for the first radio guide. Its original filename is `xiao-esp32c6-external-antenna.bin`.
 - The USB Setup extender is the supplied ESPHome 2026.12.2 factory image `ThreadDock-XIAO-C6.factory.bin`. The exact source for this prebuilt image was unavailable. The optional private builder above produces a different image.
 - Both [downloads](README.md#firmware-downloads) were renamed without changing their bytes. See [SHA-256 checksums](firmware/downloads/checksums.sha256). The [USB helper](firmware/threaddock_usb.py) uses [pySerial](https://github.com/pyserial/pyserial) and optionally [esptool](https://github.com/espressif/esptool) on your computer.
 

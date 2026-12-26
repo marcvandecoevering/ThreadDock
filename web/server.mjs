@@ -1,3 +1,4 @@
+import {radioPage} from './radio.mjs'
 import {equipment} from './equipment.mjs'
 import {registry} from './routers.mjs'
 import {lookup} from './mesh-client.mjs'
@@ -180,6 +181,7 @@ async function handle(req,res){
   }catch{return res.writeHead(400).end()}
   return res.writeHead(204).end()
  }
+ if(radioPage(req,res))return
  if(gate&&await gate(req,res,async()=>({thread:await thread(),dataset:await activeForBuild(thread)})))return
  if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
  if(req.method!=='GET')return res.writeHead(405).end()

@@ -48,6 +48,7 @@ jobs:
           python tests/usb.py
           python tests/flow.py
           python tests/access.py
+          python tests/first_radio.py
       - name: Exercise candidate startup without publishing
         if: github.ref != 'refs/heads/main'
         run: |

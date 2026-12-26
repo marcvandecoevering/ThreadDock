@@ -4,7 +4,13 @@ set -eu
 : "${BACKBONE_IF:?Set BACKBONE_IF}"
 [[ "$LAN_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ && "$LAN_IP" != 0.0.0.0 && "$BACKBONE_IF" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 2
 [[ -d "/sys/class/net/$BACKBONE_IF" ]] || { echo "LAN interface missing"; exit 2; }
-[[ -c /dev/ttyUSB0 && -c /dev/net/tun ]] || { echo "Missing radio or TUN"; exit 2; }
+[[ -c /dev/net/tun ]] || { echo "Missing TUN"; exit 2; }
+# The Unraid template explicitly maps /dev/null to a setup marker for first use.
+guide_only=0
+if [[ ! -c /dev/ttyUSB0 ]]; then
+    [[ ${THREADDOCK_CA:-0} == 1 && -c /dev/td-setup && $(stat -c '%t:%T' /dev/td-setup) == 1:3 ]] || { echo "Missing USB radio. For the setup guide, set USB Thread radio to /dev/null:/dev/td-setup"; exit 2; }
+    guide_only=1
+fi
 # Apply the LAN restrictions before any of the three services can listen.
 : "${LAN_CIDR:?Set LAN_CIDR}"
 if [[ ${THREADDOCK_CA:-0} == 1 ]]; then
@@ -49,6 +55,12 @@ fi
 iptables -w -A TD_LAN -j DROP
 ensure_rule iptables "${ports[@]}" -j TD_LAN
 ensure_rule ip6tables "${ports[@]}" '!' -i lo -j DROP
+
+if [[ $guide_only == 1 ]]; then
+    # No IPv6 changes, OpenThread, Matter, private API or USB access in the guide.
+    export THREADDOCK_DASHBOARD=/dashboard
+    exec setpriv --reuid=1001 --regid=1001 --clear-groups --no-new-privs --bounding-set=-all /usr/local/bin/node /dock/radio-only.mjs
+fi
 
 # Configure just this interface, without installing a new default route.
 set_ipv6() {

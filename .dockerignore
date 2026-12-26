@@ -5,5 +5,8 @@
 !root/
 !root/**
 !firmware/
+!firmware/downloads/
+firmware/downloads/*
+!firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin
 !firmware/router.yaml
 !firmware/router-base.bin

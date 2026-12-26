@@ -110,6 +110,7 @@ def frontend():
   expect(page.locator('#channel')).to_have_text('15')
   expect(page.locator('#score')).to_contain_text('8 / 8')
   go('setup')
+  expect(page.locator('#openRadioGuide')).to_have_attribute('href','/radio')
   page.locator('#antennaConfirmed').check()
   expect(page.locator('#networkForm')).to_be_hidden()
   go('network')
