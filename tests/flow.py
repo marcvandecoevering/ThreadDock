@@ -312,7 +312,7 @@ def frontend():
   page.goto(url+'/#network')
   sample['time']=time.time()*1000
   sample['routers'][1]['children'][0]['key']='1'*32
-  extra[0].update(name='Bath sensor',key='1'*32,online=True,model='Environmental sensor',metrics={'temperature':22.5,'humidity':53,'battery':86})
+  extra[0].update(name='Bath sensor',sync='linked',key='1'*32,online=True,model='Environmental sensor',metrics={'temperature':22.5,'humidity':53,'battery':86})
   page.reload()
   expect(page.locator('#map')).to_contain_text('Bath sensor')
   page.locator('#map .sensor').click()
@@ -325,6 +325,9 @@ def frontend():
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.locator('#map .sensor').click()
   expect(page.locator('#cardBody')).to_contain_text('Luchtvochtigheid')
+  expect(page.locator('#cardBody')).to_contain_text('gesynchroniseerd met Home Assistant')
+  page.get_by_role('button',name='Hernoemen',exact=True).click()
+  expect(page.locator('#cardBody')).to_contain_text('Entiteits-ID’s blijven gelijk')
   page.click('#closeCard')
   extra.append(dict(extra[0],id='53',name='Duplicate'))
   tick()

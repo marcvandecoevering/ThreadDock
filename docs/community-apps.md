@@ -22,7 +22,7 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.1 or later before following the HTTPS steps. Upgrade an existing container in place.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.2 or later before following the HTTPS steps. Upgrade an existing container in place.
 
 | Field | What to enter |
 | --- | --- |

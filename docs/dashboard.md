@@ -12,9 +12,14 @@ Choose **English** or **Nederlands** in the top bar. Your browser remembers the 
 
 ## How names work
 
-The optional [ThreadDock integration 0.5.1](router-names.md#optional-home-assistant-integration) sends user-assigned Matter device names and node numbers over local HTTPS from the configured Home Assistant host. The Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. Restart Home Assistant after replacing the component. Allow a polling cycle for the names to appear. If the updates stop for 150 seconds, the dashboard falls back to the device label or model.
+Use ThreadDock **0.9.2** with [integration **0.5.2**](router-names.md#optional-home-assistant-integration). Replace the whole component and restart Home Assistant. Its Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. The initial sync takes the custom device name from Home Assistant, including the name saved there during phone setup. This supersedes older local aliases. Names in a separate phone ecosystem, entity labels and room assignments are outside this sync.
 
-**Rename** on a Matter device saves a local override. **Use default** restores automatic naming. Neither action changes Home Assistant entity IDs. [Router renaming](router-names.md) can also change the corresponding Home Assistant sensor IDs.
+- **From Home Assistant** rename the Matter device. Open **Network** and select it to check the synchronized name. A newly paired device may show its product name until the first sync.
+- **From ThreadDock** select a linked device → **Rename** → **Save name**. The device card shows a pending message until Home Assistant reports the new name back. Allow about a minute for polling and refresh. **Use default** clears the custom device name on both sides. Each system then chooses its own product label.
+- **While disconnected** ThreadDock retains the confirmed name and pending change across restarts. If Home Assistant also changed the name, its newer name wins and the card reports the conflict. Without a verified match the name remains local. Keep custom names printable and within 64 characters.
+- Matter entity IDs and automations are left alone. [Router naming](router-names.md) works separately and can change router sensor IDs.
+
+The integration exchanges node numbers, custom names and a hashed device identifier over local HTTPS. Only devices on the configured Matter controller qualify. The integration checks the original name and device identity before updating the registry. **Anyone with dashboard access can rename linked devices in Home Assistant.** Keep sign-in enabled on a shared LAN. Protect backups containing the local names.
 
 ## When the connection is unknown
 

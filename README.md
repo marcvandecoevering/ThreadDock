@@ -6,9 +6,9 @@
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 0.9.1 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.9.2 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
-[Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device on the map for its readings, battery and connection.
+[Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
 
 ## Start here
 

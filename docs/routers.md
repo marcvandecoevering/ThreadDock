@@ -58,7 +58,7 @@ python -m esptool --chip esp32c6 --port YOUR_SECOND_BOARD_PORT write-flash 0x0 Y
 
 Start near the first radio. Select **Check network map** and allow a few minutes. The map refreshes every 30 seconds while open and the server reuses results for up to 24 seconds.
 
-A [Full Thread Device](https://esphome.io/components/openthread/) may first join as a child. Select the local router and check **Attached children**. The network decides when to promote a router-eligible device. If a second router appears, select it and check the reported links. Matching channel and network name alone cannot establish that two boards are in the same partition.
+A [Full Thread Device](https://esphome.io/components/openthread/) may first join as a child. Open **Settings → Advanced → Connection details** and select the local router to check **Attached children**. The network decides when to promote a router-eligible device. If a second router appears, select it and check the reported links. Matching channel and network name alone cannot establish that two boards are in the same partition.
 
 Move the second board to a USB charger between the existing mesh and the weak area. A landing or hallway often works better than the far end of a room without coverage. Keep the antenna clear of metal. Check the map again after moving it.
 
@@ -66,7 +66,7 @@ Move the second board to a USB charger between the existing mesh and the weak ar
 
 ## 5. Verify forwarding
 
-In the **example** above, router 21 has a direct connection to the server and is the next hop for router 29. One child is attached to router 21.
+In the **example** above, router 21 has a direct connection to the server and is the next hop for router 29. The Bathroom sensor is attached to router 21. Select **Connection details** on a router for the full graph and path tests.
 
 - **Link quality** ranges from 1 (weak) to 3 (strong). A missing or zero value is unknown. A connection uses the lower of the reported nonzero directional qualities when both are available.
 - **Avg. RSSI** is the local radio's average received signal level for a direct neighbor. A less negative value indicates a stronger signal. A remote router may have no local RSSI.

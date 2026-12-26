@@ -180,25 +180,32 @@ function openNode(n){
  detailLine(tr('Battery','Batterij'),fmt(m.battery,'%'))
  if(n.observed)detailLine(tr('Last observed reading change','Laatste waargenomen wijziging'),new Date(n.observed).toLocaleString(nl?'nl-NL':'en-GB'))
  if(!statusAvailable||!n.online)body.append(el('p',tr('Last known readings.','Laatst bekende meetwaarden.')))
- if(n.fromHA&&!n.alias)body.append(el('p',tr('Name from Home Assistant','Naam uit Home Assistant')))
+ const syncInfo={
+  pending:tr('Name saved here. Waiting for Home Assistant to confirm.','Naam hier opgeslagen. Wacht op bevestiging van Home Assistant.'),
+  cached:tr('Last confirmed name. Waiting for Home Assistant.','Laatst bevestigde naam. Wacht op Home Assistant.'),
+  conflict:tr('The name changed in Home Assistant as well. Its name was kept.','De naam is ook in Home Assistant gewijzigd. Die naam is aangehouden.'),
+  linked:tr('Name synced with Home Assistant','Naam gesynchroniseerd met Home Assistant')
+ }
+ if(n.sync)body.append(el('p',syncInfo[n.sync]))
+ else if(n.fromHA&&!n.alias)body.append(el('p',tr('Name from Home Assistant','Naam uit Home Assistant')))
  technical(['Matter '+n.id,hit?.c?.rloc,fmt(hit?.c?.rssi,' dBm'),hit?.c?.quality?hit.c.quality+'/3':'',n.vendor,n.model])
  const rename=el('button',tr('Rename','Hernoemen'))
  rename.onclick=()=>{
   const input=el('input');input.maxLength=64;input.value=n.name;input.required=true
   input.setAttribute('aria-label',tr('Device name','Apparaatnaam'))
   const form=el('form'),buttons=el('div','','actions'),reset=el('button',tr('Use default','Standaardnaam')),save=el('button',tr('Save name','Naam opslaan'),'primary')
-  reset.type='button';reset.disabled=!n.alias
+  reset.type='button';reset.disabled=!(n.alias||n.sync)
   const error=el('p')
   async function submit(name){
    save.disabled=reset.disabled=true
-   try{await action({action:'rename-device',ref:n.ref,name});card.close();await refresh()}
-   catch(e){error.textContent=e.message}
-   finally{save.disabled=false;reset.disabled=!n.alias}
+   try{await action({action:'rename-device',ref:n.ref,name,version:n.nameVersion});card.close();await refresh();const updated=data?.matter?.nodes.find(d=>d.ref===n.ref);if(updated?.sync&&!card.open)openNode(updated)}
+   catch(e){error.textContent=tr('Could not save. Check the name and reopen the device to see the current name.','Opslaan mislukt. Controleer de naam en open het apparaat opnieuw voor de actuele naam.')}
+   finally{save.disabled=false;reset.disabled=!(n.alias||n.sync)}
   }
   form.onsubmit=e=>{e.preventDefault();if(input.value.trim())submit(input.value.trim())}
   reset.onclick=()=>submit('')
   buttons.append(reset,save)
-  form.append(el('p',tr('Only the display name in ThreadDock changes.','Dit wijzigt alleen de naam in ThreadDock.')),input,error,buttons)
+  form.append(el('p',n.sync?tr('Changes the device name here and in Home Assistant. Entity IDs stay the same. Use default clears the custom name in both.','Wijzigt de apparaatnaam hier en in Home Assistant. Entiteits-ID’s blijven gelijk. Standaardnaam wist de aangepaste naam in beide.'):tr('No two-way connection yet. This name is local until Home Assistant supplies its name.','Nog geen tweerichtingskoppeling. Deze naam is lokaal tot Home Assistant een naam doorgeeft.')),input,error,buttons)
   body.replaceChildren(form);input.select()
  }
  body.append(rename)

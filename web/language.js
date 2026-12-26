@@ -87,7 +87,7 @@ const dictionary={
  "with the HTTP address below. In Thread, check the preferred network.": "toe met het HTTP-adres hieronder. Controleer in Thread het voorkeursnetwerk.",
  ", turn off the option to install a local server, then paste the WebSocket address.": "toe, schakel de installatie van een lokale server uit en plak het WebSocket-adres.",
  "Device names": "Apparaatnamen",
- "Integration 0.5.1 shares custom Matter device names from this controller. A local name in ThreadDock takes priority.": "Integratie 0.5.1 deelt zelfgekozen namen van Matter-apparaten op deze controller. Een lokale naam in ThreadDock krijgt voorrang.",
+ "Integration 0.5.2 synchronizes Matter device names in both directions. Entity IDs stay the same.": "Integratie 0.5.2 synchroniseert Matter-apparaatnamen in beide richtingen. Entiteits-ID’s blijven gelijk.",
  "Install the optional": "Installeer de optionele",
  "ThreadDock integration ↗": "ThreadDock-integratie ↗",
  "in Home Assistant. Use the server IP above without a port. Rename a router in": "in Home Assistant. Gebruik het IP-adres van de server zonder poort. Hernoem een router onder",

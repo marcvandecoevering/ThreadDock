@@ -120,7 +120,7 @@ async function action(req,res){
    return send(200,'Local record forgotten. The board still has its network credentials.')
   }
   if(input?.action==='rename-device'){
-   try{devices.rename(input.ref,input.name,cache?.matter?.nodes)}
+   try{devices.rename(input.ref,input.name,cache?.matter?.nodes,input.version)}
    catch{return send(400,'Check the device and name.')}
    await sample()
    return send(200,'Device name saved.')
@@ -166,11 +166,16 @@ async function handle(req,res){
   req.setEncoding('utf8')
   for await(const chunk of req){
    raw+=chunk
-   if(raw.length>64000)return res.writeHead(413).end()
+   if(raw.length>320000)return res.writeHead(413).end()
   }
   try{
-   const {instance,items}=JSON.parse(raw)
+   const {instance,items,sync}=JSON.parse(raw)
    if(!names||instance!==names.list().instance)throw Error()
+   if(sync===2){
+    const nodes=cache&&Date.now()-cache.time<35000?cache.matter?.nodes:null
+    const updates=devices.updateHA(items,nodes,true)
+    return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({updates}))
+   }
    devices.updateHA(items)
   }catch{return res.writeHead(400).end()}
   return res.writeHead(204).end()

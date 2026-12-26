@@ -51,9 +51,16 @@ with tempfile.TemporaryDirectory() as d:
    page.click('#signOut')
    expect(page.locator('#pass')).to_be_visible()
    assert ctx.request.get(url+'/api/routers').status==401
+   assert ctx.request.post(url+'/api/display-names',headers={'X-ThreadDock':'inventory'},data={'sync':2}).status==403
    proc.terminate();proc.wait(timeout=10)
+   env['HA_IP']='127.0.0.1'
    proc,info=start()
    assert not info['setup'] and not info['allowed']
+   headers={'X-ThreadDock':'inventory'}
+   msg={'instance':json.loads((Path(d)/'routers.json').read_text())['instance'],'sync':2,'items':[]}
+   assert ctx.request.post(url+'/api/display-names',headers={**headers,'Origin':url},data=msg).status==403
+   assert ctx.request.post(url+'/api/display-names',headers=headers,data={**msg,'instance':'wrong'}).status==400
+   assert ctx.request.post(url+'/api/display-names',headers=headers,data=msg).json()=={'updates':[]}
    page.goto(url)
    page.fill('#pass',password)
    page.click('#enter')

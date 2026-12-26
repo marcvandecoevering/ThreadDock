@@ -27,7 +27,7 @@
 <a href="#technical">Connection details<small>Routes, signal and connection tests</small></a>
 <a href="#diagnostics">Maintenance<small>Diagnostics, updates and backup</small></a>
 </details></article>
-<footer><span id="serverName"></span><small id="ip"></small><small>ThreadDock 0.9.1</small></footer>
+<footer><span id="serverName"></span><small id="ip"></small><small>ThreadDock 0.9.2</small></footer>
 </section>
 <section id="tools" hidden><article class="guide"><h2>Manage extenders</h2><p>Keep the first radio connected to your server.</p>
 <div class="usbButtons"><button id="usbSetup">USB setup</button><button id="addRouter">Firmware builder</button><button id="removeRouter">Remove router</button></div></article></section>
@@ -56,7 +56,7 @@
 <ol><li>Add <strong>OpenThread Border Router</strong> with the HTTP address below. In Thread, check the preferred network.</li>
 <li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
 <div id="urls"></div>
-<h3>Device names</h3><p>Integration 0.5.1 shares custom Matter device names from this controller. A local name in ThreadDock takes priority.</p>
+<h3>Device names</h3><p>Integration 0.5.2 synchronizes Matter device names in both directions. Entity IDs stay the same.</p>
 <p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name and, from integration 0.3.3, the sensor IDs. A manual display name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
 <label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
 <small>This optional checklist item is saved in this browser.</small>

@@ -9,7 +9,7 @@ from aiohttp import ClientError, Fingerprint
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.storage import Store
 from .incidents import notice
-from .display_names import display_names
+from .display_names import apply_names, display_names, inventory
 from homeassistant.helpers import device_registry as dr
 from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -75,17 +75,26 @@ async def async_setup_entry(hass, entry):
             # Cosmetic sync must never prevent router state or incident delivery.
             try:
                 host = entry.data["host"]
-                items = display_names(host, hass.config_entries.async_entries("matter"),
-                                      dr.async_get(hass).devices.values())
+                registry = dr.async_get(hass)
+
+                def current():
+                    return inventory(host, hass.config_entries.async_entries("matter"),
+                                     registry.devices.values())
+
                 async with asyncio.timeout(4):
-                    async with async_get_clientsession(hass).post(
-                        f"https://{host}:8585/api/display-names",
-                        headers={"X-ThreadDock": "inventory"},
-                        json={"items": items, "instance": instance},
-                        ssl=Fingerprint(bytes.fromhex(pin)), allow_redirects=False,
-                    ) as response:
-                        if response.status != 204:
-                            _LOGGER.debug("Display name sync unavailable (%s)", response.status)
+                    for step in range(2):
+                        async with async_get_clientsession(hass).post(
+                            f"https://{host}:8585/api/display-names",
+                            headers={"X-ThreadDock": "inventory"},
+                            json={"items": display_names(current()), "instance": instance, "sync": 2},
+                            ssl=Fingerprint(bytes.fromhex(pin)), allow_redirects=False,
+                        ) as response:
+                            if response.status != 200 or step:
+                                break
+                            updates = (await response.json()).get("updates")
+                            if not updates:
+                                break
+                            apply_names(registry, current(), updates)
             except Exception:
                 _LOGGER.debug("Skipping optional device name sync", exc_info=True)
         return routers
