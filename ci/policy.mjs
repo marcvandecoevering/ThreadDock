@@ -25,7 +25,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const current=read(file)
  const count=current.filter(v=>v.fixed).length
  console.error(current.length+' findings, '+count+' fixable')
- for(const v of current.filter(v=>v.fixed).slice(0,30))console.error(v.level,v.key)
+ for(const v of current.filter(v=>v.fixed).slice(0,100))console.error(v.level,v.key)
  if(mode==='count')console.log(count)
  else{
   const before=base?read(base):[]

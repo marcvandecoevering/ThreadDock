@@ -32,7 +32,7 @@ docker run --rm --network none --cap-drop ALL --entrypoint /bin/bash "$candidate
  bash -n /start
  test -x /init && test -x /start
  command -v ot-ctl && command -v iptables
- test ! -f /firmware/router-base.bin
+ test ! -f /firmware/router-base.bin && test ! -e /usr/bin/tempio
  node --check /dock/preflight.mjs
  cd /app && node --input-type=module -e "import \"@matter/main\""
 '
