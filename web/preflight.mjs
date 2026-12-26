@@ -11,6 +11,6 @@ if(!allowed.check(ip))throw Error('The trusted LAN must include the host address
 for(const port of [5580,8585,8586]){
  const probe=createServer(socket=>socket.destroy())
  probe.listen(port,ip)
- await once(probe,'listening')
+ try{await once(probe,'listening')}catch{throw Error('Port '+port+' is unavailable on the chosen address. Stop the conflicting service or correct the server address.')}
  await new Promise(resolve=>probe.close(resolve))
 }

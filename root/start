@@ -19,6 +19,7 @@ if [[ ${THREADDOCK_CA:-0} == 1 ]]; then
     /usr/local/bin/node /dock/preflight.mjs
     [[ -d /dashboard && ! -L /dashboard && -d /data && ! -L /data && ! /dashboard -ef /data ]] || { echo 'Check private data paths'; exit 1; }
     for p in /data/matter /data/thread; do [[ ! -L $p ]] || exit 1; done
+    [[ -d /data/dashboard && /dashboard -ef /data/dashboard ]] || { echo 'Map Dashboard data to the dashboard subfolder of your private appdata'; exit 1; }
     install -d -m 700 -o 1001 -g 1001 /dashboard
     export SERVER_HOSTNAME="${HOST_HOSTNAME:-$(hostname -s)}"
 fi

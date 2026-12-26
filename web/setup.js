@@ -17,18 +17,38 @@ const action=async body=>{
  if(!response.ok)throw Error(result.message)
  return result.message
 }
+const repairs={
+ 'USB radio':'Map the flashed USB RCP to /dev/ttyUSB0 and check the cable.',
+ 'TUN interface':'Map /dev/net/tun in the Unraid template.',
+ 'LAN interface':'Use the interface owning the reserved server address.',
+ 'IPv6 on LAN':'Check the selected interface and the IPv6 settings mount.',
+ 'IPv6 forwarding':'Enable IPv6 forwarding on the host.',
+ 'IPv4 forwarding':'Enable IPv4 forwarding on the host.',
+ 'Router advertisements':'Check accept_ra on the selected interface.',
+ 'IPv6 route prefix':'Check accept_ra_rt_info_max_plen on the selected interface.'
+}
+byId('antennaConfirmed').onchange=()=>{
+ try{localStorage.setItem('antenna:'+setupStatus.ip,byId('antennaConfirmed').checked?'yes':'no')}catch{}
+ if(setupStatus)updateSetup(setupStatus)
+}
 function updateSetup(d){
  const first=!setupStatus
  setupStatus=d
  statusAvailable=true
  if(first){
+  try{byId('antennaConfirmed').checked=localStorage.getItem('antenna:'+d.ip)==='yes'}catch{}
   try{byId('haDone').checked=localStorage.getItem('verified:'+d.ip)==='yes'}catch{}
   if(!location.hash&&d.thread?.configured===false)location.hash='setup'
  }
  const t=d.thread,m=d.matter
  const radio=!!t&&d.checks['USB radio'],host=Object.values(d.checks).every(Boolean)
  const network=connected(t)&&m?.credentials
- const items=[radio,host,!!network,!!m?.nodes.length,byId('haDone').checked]
+ const checked=byId('antennaConfirmed').checked
+ byId('repairs').replaceChildren(...Object.entries(d.checks).filter(([,ok])=>!ok).map(([key])=>{
+  const li=document.createElement('li')
+  li.textContent=repairs[key]||'Review '+key;return li
+ }))
+ const items=[radio&&checked,host,!!network,!!m?.nodes.length,byId('haDone').checked]
  const count=items.slice(0,4).filter(Boolean).length
  byId('progress').textContent=count+' of 4 complete'
  byId('steps').value=count
@@ -37,12 +57,12 @@ function updateSetup(d){
   row.classList.toggle('done',items[i])
  })
  byId('next').hidden=count===4
- byId('nextText').textContent=['Connect your radio','Review host settings','Finish Thread setup','Ready for your first device'][items.slice(0,4).indexOf(false)]||''
+ byId('nextText').textContent=[radio?'Confirm your antenna':'Connect your radio','Review host settings','Finish Thread setup','Ready for your first device'][items.slice(0,4).indexOf(false)]||''
  say('radioTip',radio?'OpenThread is responding through the USB radio.':'Connect the flashed USB radio and check its device mapping. Use a data cable.')
  say('hostTip',host?'All host checks passed on '+d.nic+'.':'Review the failed checks before setting up Thread.')
  const empty=t?.state==='disabled'&&t.configured===false&&!m?.credentials
  const canStart=t?.state==='disabled'&&t.configured===true
- byId('networkForm').hidden=!(radio&&host&&empty&&m)
+ byId('networkForm').hidden=!(radio&&checked&&host&&empty&&m)
  byId('resume').hidden=!(radio&&host&&canStart&&m)
  byId('sync').hidden=!(connected(t)&&m&&!m.credentials)
  say('networkTip',!t||!m?'Waiting for OpenThread and Matter.':network?
@@ -62,12 +82,14 @@ byId('haDone').onchange=()=>{
 }
 byId('netMode').onchange=()=>{
  const join=byId('netMode').value==='join'
+ byId('netSubmit').disabled=false
  byId('newName').hidden=join
  byId('joinData').hidden=!join
  byId('dataset').value=''
  byId('netSubmit').textContent=join?'Join network':'Create network'
 }
 async function configureNetwork(kind){
+ if(!['create','join','sync','resume'].includes(kind))return
  if(working)return
  working=true
  const body={action:kind}

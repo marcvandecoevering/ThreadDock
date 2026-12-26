@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.5.0</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.5.1</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -57,15 +57,15 @@
 <article class="guide">
 <div class="between"><h2>Set up ThreadDock</h2><em id="progress">Checking…</em></div>
 <progress id="steps" max="4" value="0" aria-label="Setup progress"></progress>
-<div class="step"><span></span><div><h3>Connect the radio</h3><p id="radioTip"></p></div></div>
-<div class="step"><span></span><div><h3>Check the host</h3><p id="hostTip"></p><a href="#diagnostics">View diagnostics →</a></div></div>
+<div class="step"><span></span><div><h3>Connect the radio</h3><p id="radioTip"></p><label class="confirm"><input type="checkbox" id="antennaConfirmed"> I checked the fitted antenna against the radio firmware</label><small>For the public USB RCP image, fit the external 2.4 GHz antenna before powering the XIAO. ThreadDock cannot detect this cable.</small></div></div>
+<div class="step"><span></span><div><h3>Check the host</h3><p id="hostTip"></p><ul id="repairs"></ul><a href="#diagnostics">View diagnostics →</a></div></div>
 <div class="step"><span></span><div><h3>Create or join a Thread network</h3><p id="networkTip"></p>
 <form id="networkForm" hidden>
-<label>Network setup<select id="netMode"><option value="create">Create a new network</option><option value="join">Join an existing network</option></select></label>
-<label id="newName">Network name<input id="networkName" maxlength="16" placeholder="Workshop"></label>
+<label>Network setup<select id="netMode"><option value="" selected disabled>Choose an action</option><option value="create">Create a new network</option><option value="join">Join an existing network</option></select></label>
+<label id="newName" hidden>Network name<input id="networkName" maxlength="16" placeholder="Workshop"></label>
 <label id="joinData" hidden>Active dataset TLVs<input id="dataset" type="password" autocomplete="off" placeholder="Paste the complete hexadecimal dataset"></label>
 <small>Only use a trusted LAN. A dataset contains private keys. Do not send it to support.</small>
-<button class="primary" id="netSubmit">Create network</button>
+<button class="primary" id="netSubmit" disabled>Choose a network action</button>
 </form>
 <button id="resume" hidden>Enable saved network</button><button id="sync" hidden>Sync credentials to Matter</button>
 <p id="networkResult" role="status" hidden></p></div></div>
