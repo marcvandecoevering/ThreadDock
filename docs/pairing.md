@@ -9,7 +9,7 @@ Open **Devices → Add device**. Choose the route that fits the product.
 | New Matter-over-Thread product | New Matter device | Home Assistant app on a phone and the QR code or numeric code |
 | Product already paired elsewhere | Existing Matter device | A temporary code from the current controller |
 | Reachable product with an open pairing window | Existing Matter device | The current Matter setup code |
-| Extra XIAO ESP32-C6 | Thread Mesh Extender | [Public extender firmware and USB setup](usb.md) |
+| Extra XIAO ESP32-C6 | Extra Thread router | [Public extender firmware and USB setup](usb.md) |
 
 A bare Thread radio, a standalone mesh router and a Zigbee or Bluetooth-only sensor cannot be added as Matter devices. Check the product's Matter certification and transport first.
 
@@ -21,7 +21,7 @@ A bare Thread radio, a standalone mesh router and a Zigbee or Bluetooth-only sen
 
 The phone supplies Bluetooth during setup. The first XIAO stays on Unraid as the Thread radio. The second XIAO, if present, keeps extending the mesh. This route needs no extra Bluetooth hardware on Unraid and no firmware change.
 
-1. **Check the controller.** [Connect Home Assistant](home-assistant.md) to the addresses in **Connections**. The Home Assistant Matter integration must use this ThreadDock Matter server. Sharing a Thread network alone does not share the Matter device list. If the device is already on another controller, [use a sharing code](#share-a-device-from-a-controller).
+1. **Check the controller.** [Connect Home Assistant](home-assistant.md) to the addresses in **Settings → Home Assistant**. The Home Assistant Matter integration must use this ThreadDock Matter server. Sharing a Thread network alone does not share the Matter device list. If the device is already on another controller, [use a sharing code](#share-a-device-from-a-controller).
 2. **Open the guide.** Select **New Matter device** before scanning. Keep the tab open. Compare the displayed network name and channel with **Settings → Connectivity → Thread** in Home Assistant. Confirm the preferred network and its credentials. If the network is missing, [check the border router](home-assistant.md#connect-the-border-router) before proceeding. Keep the existing network.
 3. **Sync to your phone.** Choose the instructions below for your platform. If the phone already has another preferred network, check which one it will use. The dashboard cannot read credentials stored on your phone.
 4. **Scan the label.** Connect the phone to home Wi-Fi and enable Bluetooth. Allow nearby-device and camera access when needed. Power up the device near the phone with good Thread coverage. Enter pairing mode using the product instructions. In the Companion app select **Settings → Connectivity → Matter → Add device → No, it’s new**. Scan the Matter QR code or use the manual code option. Finish the prompts in the app. On versions without Connectivity, open **Settings → Devices & services** and find the corresponding integration.
@@ -49,7 +49,7 @@ If Home Assistant already uses this same ThreadDock Matter server, a device pair
 
 ## Direct pairing with server Bluetooth
 
-1. Open **Getting started**. Wait for the Thread network to connect and confirm that Matter has credentials. Use [the network guide](network.md) if either check fails.
+1. Open **Settings → Advanced → Getting started**. Wait for the Thread network to connect and confirm that Matter has credentials. Use [the network guide](network.md) if either check fails.
 2. Confirm [Bluetooth is ready](#prepare-bluetooth) on the machine running ThreadDock. Place the product close to that adapter. Put it in pairing mode as described by its manufacturer.
 3. Select **New Matter device → Use server Bluetooth instead** and enter the factory code. Bluetooth is used during initial setup. The product then needs Thread coverage and working local IPv6.
 4. Follow [Check and pair](#check-and-pair). Check that the device stays online after moving it to its final location.

@@ -9,6 +9,8 @@ from aiohttp import ClientError, Fingerprint
 from homeassistant.components import persistent_notification
 from homeassistant.helpers.storage import Store
 from .incidents import notice
+from .display_names import display_names
+from homeassistant.helpers import device_registry as dr
 from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -68,6 +70,24 @@ async def async_setup_entry(hass, entry):
             changed = True
         if changed:
             await store.async_save(delivered)
+        pin = entry.data.get("fingerprint")
+        if pin:
+            # Cosmetic sync must never prevent router state or incident delivery.
+            try:
+                host = entry.data["host"]
+                items = display_names(host, hass.config_entries.async_entries("matter"),
+                                      dr.async_get(hass).devices.values())
+                async with asyncio.timeout(4):
+                    async with async_get_clientsession(hass).post(
+                        f"https://{host}:8585/api/display-names",
+                        headers={"X-ThreadDock": "inventory"},
+                        json={"items": items, "instance": instance},
+                        ssl=Fingerprint(bytes.fromhex(pin)), allow_redirects=False,
+                    ) as response:
+                        if response.status != 204:
+                            _LOGGER.debug("Display name sync unavailable (%s)", response.status)
+            except Exception:
+                _LOGGER.debug("Skipping optional device name sync", exc_info=True)
         return routers
 
     coordinator = DataUpdateCoordinator(

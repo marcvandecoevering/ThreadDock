@@ -1,19 +1,23 @@
 const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s
 const links=[...document.querySelectorAll('nav a')]
-const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 4h13v13H3z M8 17v4 M5 21h6 M15 10h6v11h-6z','M2 12h5l3-8 4 16 3-8h5','M4 5v5h5 M4 10a9 9 0 1 1 1 7 M12 7v5l4 2','M10 14l4-4 M7 12l-2 2a4 4 0 0 0 6 6l3-3 M17 12l2-2a4 4 0 0 0-6-6l-3 3']
-icons.splice(2,0,'M9 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M16 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M11 8l-5 7m7-7 5 7M8 18h8')
-icons.push('M5 3h14v18H5z M8 8l2 2 5-4 M8 14h8 M8 17h5')
-links.forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'))
+const titles={network:tr('My network','Mijn netwerk'),devices:tr('Devices','Apparaten'),settings:tr('Settings','Instellingen'),technical:tr('Connection details','Verbindingsdetails'),diagnostics:tr('Maintenance','Onderhoud'),activity:tr('Activity','Activiteit'),access:tr('Dashboard access','Toegang'),connections:'Home Assistant',tools:tr('Routers and USB','Routers en USB'),setup:tr('Getting started','Aan de slag')}
 function route(){
- const a=links.find(a=>a.hash===location.hash)||links[0]
- links.forEach(l=>{l.classList.toggle('active',a===l);$(l.hash.slice(1)).hidden=a!==l&&!(a===links[0]&&l===links[1])})
- const network=a.hash==='#network'
- $('addRouter').hidden=!network
- document.querySelector('header [data-add]').hidden=network
- if(network)loadMesh()
- if(a.hash==='#devices'||a.hash==='#activity'||a===links[0])loadRouters()
- set('inventoryTitle',a.hash==='#devices'?'All devices':'Devices')
- set('title',a.textContent);window.scrollTo(0,0)
+ const page=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'network'
+ const top=['network','devices'].includes(page)?page:'settings'
+ for(const link of links){
+  link.classList.toggle('active',link.hash==='#'+top)
+  if(link.classList.contains('active'))link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ for(const id of Object.keys(titles))$(id).hidden=id!==page
+ $('settingsBack').hidden=page===top
+ $('summary').hidden=top==='settings'
+ document.querySelector('header [data-add]').hidden=top==='settings'
+ if(['network','technical','devices'].includes(page))loadMesh()
+ loadRouters()
+ set('inventoryTitle',tr('All devices','Alle apparaten'))
+ set('title',titles[page]);document.title='ThreadDock · '+titles[page]
+ window.scrollTo(0,0)
 }
 onhashchange=route
 function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
@@ -31,18 +35,18 @@ function incidentHistory(items){
  box.replaceChildren()
  const open=items.filter(e=>!e.routing).length
  link.hidden=!items.length
- link.textContent=open?open+' open · View router incidents →':'View router history →'
+ link.textContent=open?open+tr(' open · View router incidents →'," open · Bekijk storingen →"):tr('View router history →',"Routergeschiedenis bekijken →")
  const stamp=t=>new Date(t).toLocaleString()
  for(const e of items){
   const router=inventory.find(r=>r.key===e.key)
-  const state=e.routing?'Routing restored':e.returned?'Reachable as Child':router?.state==='offline'?'Offline':'Awaiting confirmation'
+  const state=e.routing?tr('Routing restored',"Routerfunctie hersteld"):e.returned?tr('Reachable as Child',"Bereikbaar als eindapparaat"):router?.state==='offline'?'Offline':tr('Awaiting confirmation',"Wachten op bevestiging")
   const detail=['Offline '+stamp(e.start)]
   if(e.lastSignal!=null&&e.signalTime)detail.push(e.lastSignal+' dBm at '+stamp(e.signalTime))
-  if(e.returned)detail.push('Reachable '+stamp(e.returned)+' ('+Math.round((e.returned-e.start)/60000)+' min offline)')
-  if(e.routing)detail.push('Routing '+stamp(e.routing))
-  row('incidents',router?.name||'Former router',detail.join(' · '),pill(!!e.routing,state))
+  if(e.returned)detail.push(tr('Reachable ',"Bereikbaar ")+stamp(e.returned)+' ('+Math.round((e.returned-e.start)/60000)+' min offline)')
+  if(e.routing)detail.push(tr('Routing ',"Routerfunctie ")+stamp(e.routing))
+  row('incidents',router?.name||tr('Former router',"Eerdere router"),detail.join(' · '),pill(!!e.routing,state))
  }
- if(!items.length)box.append(el('p','No recorded router incidents.'))
+ if(!items.length)box.append(el('p',tr('No recorded router incidents.',"Geen routerstoringen geregistreerd.")))
 }
 async function loadRouters(){
  const request=++inventoryRequest
@@ -63,7 +67,7 @@ function previewIds(){
  const name=$('routerName').value.trim()||editing.defaultName
  const stem=name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')
  const suffix=editing.local?['status']:['status','signal_strength']
- set('idPreview',stem?'Expected IDs · '+suffix.map(s=>'sensor.'+stem+'_'+s).join(' · ')+'. Home Assistant may adjust spelling or append a number if occupied.':'Home Assistant will choose the final IDs.')
+ set('idPreview',stem?tr('Expected IDs · ',"Verwachte ID’s · ")+suffix.map(s=>'sensor.'+stem+'_'+s).join(' · ')+tr('. Home Assistant may adjust spelling or append a number if occupied.',". Home Assistant kan de spelling aanpassen of een nummer toevoegen als de naam bezet is."):tr('Home Assistant will choose the final IDs.',"Home Assistant bepaalt de definitieve ID’s."))
 }
 $('routerName').oninput=previewIds
 function renameDevice(r){
@@ -94,7 +98,7 @@ async function saveRouterName(name){
 $('renameForm').onsubmit=e=>{
  e.preventDefault()
  const name=$('routerName').value.trim()
- if(!name)return say('nameError','Enter a name or choose Use default.',true)
+ if(!name)return say('nameError',tr('Enter a name or choose Use default.',"Vul een naam in of kies Standaardnaam."),true)
  saveRouterName(name)
 }
 $('resetName').onclick=()=>saveRouterName('')
@@ -110,29 +114,29 @@ function devices(){
  const pending=inventory.filter(r=>r.state==='unconfirmed').length
  const offline=inventory.filter(r=>r.state==='offline').length
  set('coverage',inventoryReady?[
-  routing+' routing',online+' reachable',pending&&pending+' unconfirmed',offline&&offline+' offline'
- ].filter(Boolean).join(' · '):'Router measurements unavailable')
+  routing+tr(' routing',' actief als router'),online+tr(' reachable'," bereikbaar"),pending&&pending+tr(' unconfirmed'," onbevestigd"),offline&&offline+' offline'
+ ].filter(Boolean).join(' · '):tr('Router measurements unavailable',"Routergegevens niet beschikbaar"))
  $('coverage').classList.toggle('attention',!inventoryReady||!!pending||!!offline)
  set('count',nodes&&inventoryReady?(online+nodes.filter(n=>n.online).length)+' / '+(nodes.length+inventory.length)+' online':'–')
  for(const r of inventory){
   const active=inventoryReady&&r.state==='online'
-  const state=!inventoryReady?'Unknown':active?(r.role==='Child'?'Child':'Online'):r.state==='offline'?'Offline':'Unconfirmed'
-  const details=[r.local?'Border router':'Thread router',r.role==='Router'?'':r.role,r.role==='Child'?'Last router ID '+r.id:'ID '+r.id,'…'+r.suffix]
+  const state=!inventoryReady?tr('Unknown',"Onbekend"):active?(r.role==='Child'?'Child':'Online'):r.state==='offline'?'Offline':tr('Unconfirmed',"Onbevestigd")
+  const details=[radioText(r)]
   if(active&&r.rssi!=null)details.push(r.rssi+' dBm')
-  if(r.state==='unconfirmed')details.push(({partial:'Incomplete scan',stale:'Waiting for a fresh scan'})[r.evidence]||'Waiting for radio confirmation')
-  if(active&&r.role==='Child')details.push('Connected, not routing')
-  if(r.rssi==null&&r.lastSignal!=null&&r.signalTime)details.push('Last signal '+r.lastSignal+' dBm at '+new Date(r.signalTime).toLocaleString())
-  if(!active&&r.seen)details.push('Last confirmed '+new Date(r.seen).toLocaleString())
-  if(filter&&filter!==String(active)||![r.name,...details].join(' ').toLowerCase().includes(query))continue
-  const actions=el('div','','routerActions'),button=el('button','Rename')
-  button.title='Rename '+r.name
+  if(r.state==='unconfirmed')details.push(({partial:tr('Incomplete scan',"Onvolledige meting"),stale:tr('Waiting for a fresh scan',"Wachten op een nieuwe meting")})[r.evidence]||tr('Waiting for radio confirmation',"Wachten op de radio"))
+  if(active&&r.role==='Child')details.push(tr('Connected, not routing',"Verbonden, stuurt geen verkeer door"))
+  if(r.rssi==null&&r.lastSignal!=null&&r.signalTime)details.push(tr('Last signal ',"Laatste signaal ")+r.lastSignal+' dBm at '+new Date(r.signalTime).toLocaleString())
+  if(!active&&r.seen)details.push(tr('Last confirmed ',"Laatst bevestigd ")+new Date(r.seen).toLocaleString())
+  if(filter&&filter!==String(active)||![r.name,r.id,...details].join(' ').toLowerCase().includes(query))continue
+  const actions=el('div','','routerActions'),button=el('button',tr('Rename','Hernoemen'))
+  button.title=tr('Rename ',"Hernoem ")+r.name
   button.disabled=!inventoryReady
   button.onclick=()=>renameDevice(r)
   actions.append(pill(active,state),button)
   if(inventoryReady&&!r.local&&r.state==='offline'){
-   const forget=el('button','Forget')
+   const forget=el('button',tr('Forget',"Vergeten"))
    forget.onclick=async()=>{
-    if(!confirm('Forget '+r.name+' and its local incident history? This cannot erase or disconnect the board. It can reappear with a default name. Use USB setup for a physical reset.'))return
+    if(!confirm(tr('Forget ',"Verwijder ")+r.name+tr(' and its local incident history? This cannot erase or disconnect the board. It can reappear with a default name. Use USB setup for a physical reset.'," en de lokale storingsgeschiedenis? Het bordje blijft verbonden en kan terugkeren met een standaardnaam. Gebruik USB voor een fysieke reset.")))return
     forget.disabled=true
     try{await action({action:'forget-router',key:r.key,confirm:true});await loadRouters()}
     catch(err){set('coverage',err.message);forget.disabled=false}
@@ -140,22 +144,31 @@ function devices(){
    actions.append(forget)
   }
   row('routerDevices',r.name,details.filter(Boolean).join(' · '),actions)
+  box.lastElementChild.prepend(tile(r.local?'server':'router'))
+  box.lastElementChild.classList.add(active?'online':'unknown')
  }
- if(!box.children.length)box.append(el('p',!inventoryReady?'Waiting for router status…':inventory.length?'No matching routers.':'Waiting for the first Thread network scan…'))
+ if(!box.children.length)box.append(el('p',!inventoryReady?tr('Waiting for router status…',"Wachten op routerstatus…"):inventory.length?tr('No matching routers.',"Geen routers gevonden."):tr('Waiting for the first Thread network scan…',"Wachten op de eerste netwerkscan…")))
  const matches=(nodes||[]).filter(n=>(!$('filter').value||$('filter').value===String(n.online))&&[n.name,n.vendor,n.model,n.id].join(' ').toLowerCase().includes($('search').value.toLowerCase()))
- for(const n of matches)row('list',n.name,[n.vendor,n.model!==n.name?n.model:'','Node '+n.id].filter(Boolean).join(' · '),pill(n.online,n.online?'Online':'Offline'))
- if(!matches.length)$('list').append(el('p',!nodes?'Waiting for Matter.js…':nodes.length?'No matching devices.':'No Matter devices yet. Select Add device to pair your first Matter device.'))
+ for(const n of matches){
+  const b=cardButton(n.name,[product(n),deviceInfo(n)].join(' · '),iconFor(n),n.online?'online':'offline',()=>openNode(n))
+  b.append(el('span',metricList(n).join(' · ')|| (n.online?'Online':'Offline'),'measurements'))
+  $('list').append(b)
+ }
+ summary()
+ refreshCard()
+ if(!$('network').hidden)drawMap()
+ if(!matches.length)$('list').append(el('p',!nodes?tr('Waiting for Matter.js…',"Wachten op Matter…"):nodes.length?tr('No matching devices.',"Geen apparaten gevonden."):tr('No Matter devices yet. Select Add device to pair your first Matter device.',"Nog geen Matter-apparaten. Kies Apparaat toevoegen om te beginnen.")))
 }
 $('search').oninput=$('filter').onchange=devices
 function render(d){
  data=d
  const t=d.thread,m=d.matter,active=['leader','router','child'].includes(t?.state?.toLowerCase())
- set('time','Updated '+clock(d.time));set('ip',d.ip);set('serverName',d.serverName||'Local server')
- set('name',active?(t.name||'Thread'):t?'Set up network':'Radio unreachable')
- $('state').replaceChildren(pill(active,active?'Connected':t?'Open Getting started':'Check OTBR'))
+ set('time',tr('Updated ',"Bijgewerkt om ")+clock(d.time));set('ip',d.ip);set('serverName',d.serverName||tr('Local server',"Lokale server"))
+ set('name',active?(t.name||'Thread'):t?tr('Set up network',"Netwerk instellen"):tr('Radio unreachable',"Radio onbereikbaar"))
+ $('state').replaceChildren(pill(active,active?tr('Connected',"Verbonden"):t?tr('Open Getting started',"Open Aan de slag"):tr('Check OTBR',"Controleer OTBR")))
  set('channel',t?.channel||'–');set('role',t?.state||'–');set('routers',t?.routers||'–');set('rloc',active&&t.rloc?t.rloc:'–')
- $('ot').replaceChildren(pill(t,t?'Active':'Offline'));$('ms').replaceChildren(pill(m,m?'Active':'Offline'))
- set('radio','XIAO ESP32-C6 · USB-RCP');set('version',m?.version||'WebSocket unreachable')
+ $('ot').replaceChildren(pill(t,t?tr('Active',"Actief"):'Offline'));$('ms').replaceChildren(pill(m,m?tr('Active',"Actief"):'Offline'))
+ set('radio','XIAO ESP32-C6 · USB-RCP');set('version',m?.version||tr('WebSocket unreachable',"WebSocket onbereikbaar"))
  set('score',Object.values(d.checks).filter(Boolean).length+' / '+Object.keys(d.checks).length+' →')
  set('nic',d.nic+' · '+d.ip);$('matter').hidden=location.protocol==='https:';$('matter').href='http://'+d.ip+':5580/'
  for(const id of ['checks','events'])$(id).replaceChildren()
@@ -164,27 +177,27 @@ function render(d){
  if($('urls').dataset.ip!==d.ip){
   $('urls').dataset.ip=d.ip;$('urls').replaceChildren()
   for(const [k,url] of [['OpenThread Border Router','http://'+d.ip+':8586'],['Matter','ws://'+d.ip+':5580/ws']]){
-   const btn=el('button','Copy')
-   btn.onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch{const box=el('textarea');box.value=url;document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();if(!ok)return prompt('Copy this address',url)}
-    btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1500)}
+   const btn=el('button',tr('Copy',"Kopiëren"))
+   btn.onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch{const box=el('textarea');box.value=url;document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();if(!ok)return prompt(tr('Copy this address',"Kopieer dit adres"),url)}
+    btn.textContent=tr('Copied',"Gekopieerd");setTimeout(()=>btn.textContent=tr('Copy',"Kopiëren"),1500)}
    row('urls',k,url,btn)
   }
  }
- devices();updateSetup(d);networkStatus(d)
+ updateSetup(d);networkStatus(d);devices()
 }
 let refreshId=0
 async function refresh(){
  const request=++refreshId
- if(!$('devices').hidden||!$('activity').hidden)loadRouters()
+ loadRouters()
  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(6000)});if(r.status===401){location.reload();return}if(!r.ok)throw Error();const snapshot=await r.json();if(request!==refreshId)return;render(snapshot);$('alert').hidden=true}
- catch{if(request!==refreshId)return;statusLost();$('alert').hidden=false;set('alert',data?'Connection lost. Showing the last known status.':'Waiting for the first status update…')}
+ catch{if(request!==refreshId)return;statusLost();summary();refreshCard();drawMap();$('alert').hidden=false;set('alert',data?tr('Connection lost. Showing the last known status.',"Verbinding verbroken. Je ziet de laatst bekende status."):tr('Waiting for the first status update…',"Wachten op de eerste meting…"))}
 }
 $('refresh').onclick=refresh;route();refresh();setInterval(refresh,10000)
 
 function recoveryCommand(){
  const path=$('backupPath').value,name=$('backupName').value
  const valid=/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(name)&&/^\/mnt\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(path)
- set('backupCommand',valid?'bash tools/recovery.sh '+$('backupMode').value+' '+name+' '+path:'Enter a container name and absolute path under /mnt without spaces.')
+ set('backupCommand',valid?'bash tools/recovery.sh '+$('backupMode').value+' '+name+' '+path:tr('Enter a container name and absolute path under /mnt without spaces.',"Vul een containernaam in en een absoluut pad onder /mnt zonder spaties."))
 }
 for(const field of ['backupName','backupPath','backupMode'])$(field).oninput=recoveryCommand
 recoveryCommand()
@@ -197,7 +210,7 @@ $('checkVersion').onclick=async()=>{
   const upstream=(await res.text()).match(/org\.opencontainers\.image\.version="([0-9]+\.[0-9]+\.[0-9]+)"/)?.[1]
   if(!upstream)throw Error()
   const installed=document.querySelector('footer small:last-child').textContent.trim()
-  set('versionCheck',installed+' installed · GitHub main '+upstream+'. Check Docker in Unraid for a published image update. Back up before applying it.')
- }catch{set('versionCheck','Version check unavailable. Check Docker in Unraid.')}
+  set('versionCheck',installed+tr(' installed · GitHub main '," geïnstalleerd · GitHub main ")+upstream+tr('. Check Docker in Unraid for a published image update. Back up before applying it.',". Controleer Docker in Unraid op een nieuwe image. Maak voor de update een back-up."))
+ }catch{set('versionCheck',tr('Version check unavailable. Check Docker in Unraid.',"Versiecontrole niet beschikbaar. Controleer Docker in Unraid."))}
  finally{$('checkVersion').disabled=false}
 }

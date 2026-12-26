@@ -14,7 +14,7 @@ Use this guide for the **second XIAO ESP32-C6** running the public [Mesh Extende
 
 ## Connect after flashing
 
-1. Confirm that **Thread Network** shows the network you want to extend. Choose **USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
+1. Confirm that **Network** shows the network you want to extend. Choose **Settings → Advanced → Routers and USB → USB setup**. You do not need a Matter pairing code, Bluetooth or a second container.
 2. This public image targets the **external 2.4 GHz antenna**. With the power off, fit the antenna to the U.FL socket. If you want the built-in antenna, select **Built-in** in the [private builder](routers.md#2-prepare-a-private-firmware-file) instead. Connect only the extender to a computer with a USB data cable. In [ESPHome Web](https://web.esphome.io/), select **Connect → Install** and the public Mesh Extender file. Check the port carefully. Flashing replaces the installed program. Close the flasher and all serial monitors when finished.
 3. Save [threaddock_usb.py](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/threaddock_usb.py) on that computer. Use Python 3.11 or newer. Open a terminal in the download folder. On Windows run each line separately.
 
@@ -74,7 +74,7 @@ A connection between two routers shows mesh membership. For evidence of relaying
 
 **Remove router** opens instructions. You need physical access to the extender. A router ID can change, and deleting a route cannot erase a board's credentials.
 
-1. Choose **Thread Network → Remove router**. Leave the first radio connected to the server. Plug only the intended USB extender into the computer. Close the flasher and any serial monitors.
+1. Choose **Settings → Advanced → Routers and USB → Remove router**. Leave the first radio connected to the server. Plug only the intended USB extender into the computer. Close the flasher and any serial monitors.
 2. From the helper folder, run the following lines one at a time. Stop if the port is wrong. If you see `READY` the board is already empty.
 
 ```powershell

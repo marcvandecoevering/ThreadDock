@@ -43,7 +43,7 @@ cd "$source_dir"
 1. Allow space and time for ESPHome to download the ESP-IDF framework and compiler. Look for `Unconfigured factory image ready`. The output is `firmware/router-base.bin` in the source tree. **Never flash this empty template.**
 2. With Node.js available, run `node tests/mesh.mjs --require-template` from the source directory. This exercises the image logic using synthetic data.
 3. Copy the source tree including `firmware/router-base.bin` to Unraid. Use [the installer](../README.md#install-on-unraid) or [the update procedure](maintenance.md#update). Build from the prepared source, with no older Docker archive in the installation folder.
-4. Open [Thread Network → Add router](routers.md) to create the private image. Keep the template separate from personal downloads. Rebuild the template when the recipe or its profile layout changes.
+4. Open [Settings → Advanced → Routers and USB → Firmware builder](routers.md) to create the private image. Keep the template separate from personal downloads. Rebuild the template when the recipe or its profile layout changes.
 
 ## How it works
 

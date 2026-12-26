@@ -3,14 +3,14 @@ import {createServer} from 'node:net'
 import {unlinkSync} from 'node:fs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {pipe,parseMesh,targetFor} from './mesh.mjs'
+import {pipe,parseMesh,targetFor,childDetails} from './mesh.mjs'
 const run=promisify(execFile)
 async function ot(...args){
  const {stdout}=await run('ot-ctl',args,{timeout:13000,maxBuffer:256*1024})
  if(!/^Done\s*$/m.test(stdout))throw Error('Incomplete')
  return stdout.replace(/\s*Done\s*$/,'').trim()
 }
-let cache,locked=false,lastTest=0
+let cache,locked=false,lastTest=0,cursor=0
 async function probe(command){
  if(command==='mesh'){
   if(cache&&Date.now()-cache.time<24000)return cache
@@ -22,6 +22,16 @@ async function probe(command){
   const neighbors=await ot('neighbor','table')
   const topology=await ot('meshdiag','topology','children').catch(()=>'')
   cache=parseMesh(table,neighbors,topology,local,Number(id),localMac)
+  // Limit radio work and rotate through busy remote routers. A timeout is not evidence of absence.
+  const remote=cache.routers.filter(r=>!r.local&&r.reported&&r.children.length)
+  if(remote.length){
+   const start=Date.now()
+   for(let i=0;i<remote.length&&Date.now()-start<3500;i++){
+    const r=remote[cursor++%remote.length]
+    const output=await ot('meshdiag','childtable',r.rloc).catch(()=>'')
+    childDetails(r,output)
+   }
+  }
   return cache
  }
  if(!cache||!/^0x[0-9a-f]{4}$/.test(command)||Date.now()-lastTest<10000)throw Error('Blocked')

@@ -1,3 +1,4 @@
+import {equipment} from './equipment.mjs'
 import {registry} from './routers.mjs'
 import {lookup} from './mesh-client.mjs'
 import {loadTemplate} from './firmware.mjs'
@@ -18,15 +19,12 @@ if(/^[a-z0-9][a-z0-9_.-]*$/.test(host)&&!isIPv4(host)){
  allowedHosts.add(host)
  if(!host.includes('.'))allowedHosts.add(host+'.local')
 }
-const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js','network.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript','text/javascript'][i]]]))
+const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js','network.js','design.css','ui.js','language.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript','text/javascript','text/css','text/javascript','text/javascript'][i]]]))
 const text=v=>String(v??'').replace(/[\x00-\x1f]/g,'').slice(0,100)
 async function matter(){
  try{
   const {info,result}=await rpc(ip,'get_nodes',{},4200)
-  const nodes=result.map(n=>{
-   const a=n.attributes??{}, id=text(n.node_id)
-   return {id,name:text(a['0/40/5']||a['0/40/3']||'Node '+id),model:text(a['0/40/3']),vendor:text(a['0/40/1']),online:n.available===true}
-  })
+  const nodes=result.map(n=>devices.describe(n))
   return {version:text(info.sdk_version),nodes,bluetooth:info.bluetooth_enabled===true,credentials:info.thread_credentials_set===true}
  }catch{return null}
 }
@@ -65,6 +63,7 @@ async function sample(){
 async function loop(){try{await sample()}catch(e){console.error(e.message)}setTimeout(loop,10000)}
 loop()
 const directory=env.THREADDOCK_DASHBOARD||'/dashboard'
+const devices=equipment(directory)
 const names=existsSync(directory)?registry(directory):null
 // Only isolated test fixtures bind loopback. LAN installations always use TLS.
 const testOnly=ip.startsWith('127.')&&env.THREADDOCK_TEST==='loopback'
@@ -120,6 +119,12 @@ async function action(req,res){
    try{names.forget(input.key)}catch{return send(409,'Refresh Devices and verify this extender is offline.')}
    return send(200,'Local record forgotten. The board still has its network credentials.')
   }
+  if(input?.action==='rename-device'){
+   try{devices.rename(input.ref,input.name,cache?.matter?.nodes)}
+   catch{return send(400,'Check the device and name.')}
+   await sample()
+   return send(200,'Device name saved.')
+  }
   if(input?.action==='rename-router'){
    if(!names)return send(503,'Router storage unavailable.')
    try{names.rename(input.key,input.name)}
@@ -152,6 +157,24 @@ async function handle(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/marcvandecoevering/ThreadDock/main/Dockerfile; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
  if(!allowedHosts.has(req.headers.host?.split(':')[0].toLowerCase()))return res.writeHead(403).end()
+ if(req.method==='POST'&&req.url==='/api/display-names'){
+  // Only accept the configured HA peer over TLS. Browser clients never write this feed.
+  if(!tls||!env.HA_IP||req.socket.remoteAddress!==env.HA_IP||req.headers.origin||
+    req.headers['x-threaddock']!=='inventory'||req.headers['content-type']!=='application/json')
+   return res.writeHead(403).end()
+  let raw=''
+  req.setEncoding('utf8')
+  for await(const chunk of req){
+   raw+=chunk
+   if(raw.length>64000)return res.writeHead(413).end()
+  }
+  try{
+   const {instance,items}=JSON.parse(raw)
+   if(!names||instance!==names.list().instance)throw Error()
+   devices.updateHA(items)
+  }catch{return res.writeHead(400).end()}
+  return res.writeHead(204).end()
+ }
  if(gate&&await gate(req,res,async()=>({thread:await thread(),dataset:await activeForBuild(thread)})))return
  if(req.method==='POST'&&req.url==='/api/action')return action(req,res)
  if(req.method!=='GET')return res.writeHead(405).end()

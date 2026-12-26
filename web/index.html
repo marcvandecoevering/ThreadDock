@@ -1,58 +1,62 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
-<body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
-<nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.9.0</small></footer></aside>
-<main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/design.css">
+<body>
+<div class="bar"><div class="top">
+<a class="brand" href="#network"><img src="/mark.svg" width="38" alt="">ThreadDock</a>
+<nav><a href="#network">Network</a><a href="#devices">Devices</a><a href="#settings">Settings</a></nav>
+<label class="lang"><select id="lang" aria-label="Language"><option value="en">English</option><option value="nl">Nederlands</option></select></label>
+</div></div>
+<main>
+<header><div><a id="settingsBack" href="#settings" hidden>← Settings</a><h1 id="title">My network</h1><p id="summary" role="status"></p></div>
+<div class="end"><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button></div></header>
 <p id="alert" hidden></p>
-<section id="overview">
+<section id="network">
 <a class="next" id="next" href="#setup" hidden><span id="nextText"></span><span>Getting started →</span></a>
-<div class="hero"><div><div class="label">THREAD NETWORK</div><h2 id="name">Connecting…</h2><div id="state"></div><a id="openNetwork" href="#network">View network map →</a><div class="facts"><div>Role<b id="role">–</b></div><div>Router table<b id="routers">–</b></div><div>Channel<b id="channel">–</b></div><div>RLOC16<b id="rloc">–</b></div></div></div>
-<svg viewBox="0 0 360 245" aria-hidden="true"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff38"/></pattern></defs><rect width="360" height="245" fill="url(#grid)"/><g stroke="#bdfa9f48" fill="none"><circle cx="178" cy="122" r="62"/><circle cx="178" cy="122" r="97"/><circle cx="178" cy="122" r="138"/><path stroke-dasharray="4 5" d="M55 60L178 122L251 58M178 122L271 155L308 77M178 122L119 199"/></g><g fill="#c2f78f"><circle cx="178" cy="122" r="38"/><circle cx="55" cy="60" r="6"/><circle cx="251" cy="58" r="6"/><circle cx="271" cy="155" r="8"/><circle cx="308" cy="77" r="4"/><circle cx="119" cy="199" r="6"/></g><g stroke="#113936" stroke-width="4" fill="none" stroke-linecap="round"><path d="M167 111q-10 11 0 22m22-22q10 11 0 22M161 105q-16 17 0 34m34-34q16 17 0 34"/><circle cx="178" cy="122" r="4" fill="#113936"/></g></svg></div>
-<div class="tiles"><article><div class="between"><strong>OpenThread</strong><span id="ot"></span></div><small id="radio">USB radio</small></article><article><div class="between"><strong>Matter.js</strong><span id="ms"></span></div><small id="version"></small></article><article><div class="between"><strong>Host checks</strong><a href="#diagnostics" id="score">–</a></div><small id="nic"></small></article></div>
-</section>
-<section id="network" hidden>
-<div class="between meshHead"><div><div class="label">NETWORK MAP</div><h2 id="meshTitle">Reading network…</h2></div><div class="usbButtons"><button id="usbSetup">USB setup</button><button id="removeRouter">Remove router</button><button id="scanMesh">Refresh map</button></div></div>
-<div class="mapBox">
-<div class="between"><span id="mapSummary"></span><span id="mapClock"></span></div>
-<div id="map" aria-label="Router connections"></div>
-<div class="mapLegend"><span>● This server</span><span>━━ Strong</span><span>━━ Fair</span><span>┄┄ Weak</span></div>
-</div>
+<div class="mapBox"><div id="map" aria-label="Network map"></div></div>
 <p id="mapNote" role="status"></p>
+<div id="unlinked"></div>
+<div class="between stamp"><small id="mapClock"></small><button id="scanMesh">Refresh map</button></div>
+</section>
+<section id="settings" hidden>
+<article class="settingsList">
+<a href="#connections">Home Assistant<small>Controller addresses and automatic device names</small></a>
+<a href="#access">Dashboard access<small>Sign-in and certificate</small></a>
+<a href="#activity">Activity<small>Outages, recovery and recent changes</small></a>
+<details id="advanced"><summary>Advanced</summary>
+<a href="#setup">Getting started<small>Radio, antenna and Thread settings</small></a>
+<a href="#tools">Routers and USB<small>Firmware, setup and removal</small></a>
+<a href="#technical">Connection details<small>Routes, signal and connection tests</small></a>
+<a href="#diagnostics">Maintenance<small>Diagnostics, updates and backup</small></a>
+</details></article>
+<footer><span id="serverName"></span><small id="ip"></small><small>ThreadDock 0.9.1</small></footer>
+</section>
+<section id="tools" hidden><article class="guide"><h2>Manage extenders</h2><p>Keep the first radio connected to your server.</p>
+<div class="usbButtons"><button id="usbSetup">USB setup</button><button id="addRouter">Firmware builder</button><button id="removeRouter">Remove router</button></div></article></section>
+<section id="technical" hidden><article><h2 id="meshTitle"></h2><span id="mapSummary"></span><p id="time"></p><button id="refresh">Refresh</button></article>
 <div class="meshColumns">
 <article><div class="between"><h2>Routers <em id="meshCount">0</em></h2><small>Avg. RSSI</small></div><div id="routerList"></div></article>
-<article><div id="routeDetail"></div><p id="pathResult" role="status"></p></article>
-</div>
-<p>Link quality runs from 1 to 3. Missing measurements are unknown. Positions show connections, not physical distance. <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/routers.md" target="_blank" rel="noreferrer">Router guide ↗</a></p>
-</section>
-<section id="devices"><div class="between"><h2><span id="inventoryTitle">Devices</span> <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
+<article><div id="routeDetail"></div><p id="pathResult" role="status"></p></article></div></section>
+<section id="devices" hidden><div class="between"><h2><span id="inventoryTitle">Devices</span> <em id="count"></em></h2><a id="matter" target="_blank" rel="noopener noreferrer">Matter dashboard ↗︎</a></div>
 <div class="tools"><input type="search" id="search" aria-label="Search devices" placeholder="Search by name, brand or router ID"><select id="filter" aria-label="Filter"><option value="">All statuses</option><option value="true">Online</option><option value="false">Offline or unknown</option></select></div>
 <div class="between"><h3>Thread routers <em id="routerCount">–</em></h3><a href="#network">Network map →</a></div>
 <a id="incidentLink" href="#activity" hidden></a><p id="coverage" role="status"></p><article id="routerDevices"></article>
 <h3>Matter devices</h3><article id="list"></article>
-<dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">
-<div class="between"><h2 id="renameTitle">Rename router</h2><button id="cancelRename" type="button" aria-label="Close rename">×</button></div>
-<p id="routerIdentity"></p><small class="finger" id="idPreview"></small>
-<label>Device name<input id="routerName" maxlength="64" required autocomplete="off"></label>
-<small>With the <a href="#connections" id="nameHelp">Home Assistant integration</a> 0.3.3 or later, saving or resetting a name also changes this router’s sensor IDs. Check references in your automations and dashboards afterwards.</small>
-<p role="status" id="nameError" hidden></p>
-<div class="actions"><button id="resetName" type="button">Use default</button><button class="primary" id="saveName">Save name</button></div>
-</form></dialog></section>
-<section id="diagnostics" hidden><article id="checks"></article><article class="guide"><h2>Updates</h2><p id="versionCheck">Installed version appears in the sidebar. A manual check contacts GitHub for the public main version.</p><button id="checkVersion">Check version on GitHub</button><h2>Backup and recovery</h2><p>Run the command in the Unraid host terminal from the extracted ThreadDock release folder. Backups and restores briefly stop this service. Use a new directory on private storage. Protect it like a password.</p>
+</section>
+<section id="diagnostics" hidden><article><div class="between"><strong id="name"></strong><span id="state"></span></div><div class="facts"><div>Role<b id="role"></b></div><div>Routers<b id="routers"></b></div><div>Channel<b id="channel"></b></div><div>RLOC16<b id="rloc"></b></div></div><div class="between">OpenThread <span id="ot"></span></div><small id="radio"></small><div class="between">Matter <span id="ms"></span></div><small id="version"></small><div class="between"><span id="nic"></span><span id="score"></span></div></article><article id="checks"></article><article class="guide"><h2>Updates</h2><p id="versionCheck">Check the public version on GitHub.</p><button id="checkVersion">Check version on GitHub</button><h2>Backup and recovery</h2><p>Run the command in the Unraid host terminal from the extracted ThreadDock release folder. Backups and restores briefly stop this service. Use a new directory on private storage. Protect it like a password.</p>
 <label>Container name<input id="backupName" value="ThreadDock" maxlength="64"></label>
 <label>Snapshot directory<input id="backupPath" placeholder="/mnt/user/private/td-snapshot"></label>
 <label>Task<select id="backupMode"><option value="backup">Create backup</option><option value="verify">Verify backup</option><option value="restore">Restore trusted backup</option></select></label>
 <pre id="backupCommand"></pre><small>Check the actual container name under Docker. Restore requires the original image and data path, prompts for confirmation and retains the previous data. A restore can lose more recent pairings.</small></article><p>If a check fails, review the host settings in the installation guide. For radio errors, check the container logs.</p></section>
 <section id="activity" hidden><h2>Router incidents</h2><p>Alerts start after five minutes of confirmed absence. The last 80 resolved incidents are kept across restarts.</p><article id="incidents"></article><h2>Service activity</h2><article id="events"></article><p>Up to 80 recent changes since the dashboard started. Status is sampled every ten seconds.</p></section>
-<section id="connections" hidden><article id="security" hidden>
+<section id="access" hidden><p id="accessWait">Waiting for the secured dashboard…</p><article id="security" hidden>
 <div class="label">ACCESS</div><h2>Dashboard security</h2><p id="protection"></p>
 <button id="toggleLogin"></button> <button id="signOut">Sign out</button>
-<p id="controllerAccess"></p><small id="pin" class="finger"></small></article><article>
+<p id="controllerAccess"></p><small id="pin" class="finger"></small></article></section><section id="connections" hidden><article>
 <div class="label">OPTIONAL INTEGRATION</div><h2>Home Assistant</h2>
 <p>ThreadDock works on its own. To use your devices in Home Assistant, open <strong>Settings → Devices &amp; services → Add integration</strong>.</p>
 <ol><li>Add <strong>OpenThread Border Router</strong> with the HTTP address below. In Thread, check the preferred network.</li>
 <li>Add <strong>Matter</strong>, turn off the option to install a local server, then paste the WebSocket address.</li></ol>
 <div id="urls"></div>
-<h3>Thread router names</h3>
+<h3>Device names</h3><p>Integration 0.5.1 shares custom Matter device names from this controller. A local name in ThreadDock takes priority.</p>
 <p>Install the optional <a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/router-names.md" target="_blank" rel="noreferrer">ThreadDock integration ↗</a> in Home Assistant. Use the server IP above without a port. Rename a router in <a href="#devices">Devices</a> to update its Home Assistant device name and, from integration 0.3.3, the sensor IDs. A manual display name in Home Assistant takes priority.</p><p>Confirm that both integrations are loaded. Only connect trusted clients to these services.</p>
 <label class="confirm"><input type="checkbox" id="haDone"> I verified both integrations in Home Assistant</label>
 <small>This optional checklist item is saved in this browser.</small>
@@ -79,25 +83,34 @@
 <p><a href="https://github.com/marcvandecoevering/ThreadDock#readme" target="_blank" rel="noreferrer">Read the installation guide ↗</a></p>
 </section>
 </main>
+<dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">
+<div class="between"><h2 id="renameTitle">Rename router</h2><button id="cancelRename" type="button" aria-label="Close rename">×</button></div>
+<p id="routerIdentity"></p><small class="finger" id="idPreview"></small>
+<label>Device name<input id="routerName" maxlength="64" required autocomplete="off"></label>
+<small>With the <a href="#connections" id="nameHelp">Home Assistant integration</a> 0.3.3 or later, saving or resetting a name also changes this router’s sensor IDs. Check references in your automations and dashboards afterwards.</small>
+<p role="status" id="nameError" hidden></p>
+<div class="actions"><button id="resetName" type="button">Use default</button><button class="primary" id="saveName">Save name</button></div>
+</form></dialog>
+<dialog id="card" aria-labelledby="cardName"><div class="between"><h2 id="cardName"></h2><button id="closeCard" aria-label="Close">×</button></div><div id="cardBody"></div></dialog>
 <dialog id="pairDialog" aria-labelledby="pairTitle">
 <div class="between"><div><div class="label" id="pairLabel">THREADDOCK</div><h2 id="pairTitle" tabindex="-1">Add device</h2></div><button id="closeDialog" aria-label="Close">×</button></div>
 <div id="pairChoices">
-<button id="newDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2m-4-8h6m-3-3v6"/></svg><span>New Matter device<small>Keep ThreadDock open on your computer. Use your phone for Bluetooth and scan or type the setup code.</small></span></button>
-<button id="sharedDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4-2 3-3a5 5 0 0 1 7 7l-3 3m-5 3-3 3a5 5 0 0 1-7-7l3-3"/></svg><span>Existing Matter device<small>Use a fresh sharing code or an open pairing window on your network.</small></span></button>
-<button id="extender"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m11 8-5 7m7-7 5 7m-10 3h8"/></svg><span>Thread Mesh Extender<small>Connect a second XIAO ESP32-C6 to your computer for one-time USB setup.</small></span></button>
+<button id="newDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2m-4-8h6m-3-3v6"/></svg><span>New Matter device<small>Use your phone and the code on the product.</small></span></button>
+<button id="sharedDevice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4-2 3-3a5 5 0 0 1 7 7l-3 3m-5 3-3 3a5 5 0 0 1-7-7l3-3"/></svg><span>Existing Matter device<small>Use a sharing code from another app.</small></span></button>
+<button id="extender"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m11 8-5 7m7-7 5 7m-10 3h8"/></svg><span>Extra Thread router<small>Extend your coverage with a second radio.</small></span></button>
 </div>
-<div id="phoneGuide" hidden>
+<div id="phoneGuide" hidden><p id="guideProgress"></p>
 <div class="step"><span>1</span><div><h3>On your computer</h3><p>Leave this window open. No computer camera is needed. ThreadDock watches for new devices on this controller.</p>
-<p>Check the controller addresses in <a href="#connections">Connections</a>.</p>
+<p>Check the controller addresses in <a href="#connections">Home Assistant</a>.</p>
 <strong id="phoneNetwork"></strong> <a id="fixSetup" href="#setup" hidden>Getting started →</a></div></div>
 <p id="pairChecks"></p><div id="phoneSteps">
 <div class="step"><span>2</span><div><h3>On your phone · Sync Thread</h3>
 <div id="platform" role="group" aria-label="Phone platform"><button id="android" aria-pressed="true">Android</button><button id="ios" aria-pressed="false">iOS</button></div>
 <p id="syncTip"></p><small>Confirm the preferred network on your phone. ThreadDock cannot verify it.</small></div></div>
 <div class="step"><span>3</span><div><h3>On your phone · Scan or type the code</h3>
-<p>Enable Bluetooth and pairing mode. In Home Assistant, open Settings → Connectivity → Matter → Add device. Scan with your phone or use Setup without QR-code / More options to enter the numeric code. Then check Devices on your computer.</p></div></div>
+<p>Enable Bluetooth and pairing mode. In the Home Assistant app, open Settings → Connectivity → Matter → Add device → No, it’s new. Scan the label or use More options to enter the numeric code. Finish the prompts on your phone.</p></div></div>
 </div>
-<div id="discovered" hidden></div><div class="watch"><div role="status" id="watchText"></div><button id="showDevices" hidden>View devices →</button></div>
+<button id="advance" class="primary">Next</button><div id="liveSteps" aria-live="polite"></div><div id="discovered" hidden></div><div class="watch"><div role="status" id="watchText"></div><button id="showDevices" hidden>View devices →</button></div>
 <button id="hostBle">Other option · Server Bluetooth</button>
 </div>
 <form id="pairForm" hidden>
@@ -146,4 +159,4 @@
 <div class="usbStep"><h3 id="usbLast"></h3><p id="usbWhat"></p></div>
 <div class="actions"><a href="https://github.com/marcvandecoevering/ThreadDock/blob/main/docs/usb.md" target="_blank" rel="noreferrer">USB guide ↗</a><button id="usbMap">Back to map</button></div>
 </dialog>
-<script src="/access.js"></script><script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/app.js"></script></body></html>
+<script src="/language.js"></script><script src="/access.js"></script><script src="/vendor/jsQR.js"></script><script src="/setup.js"></script><script src="/network.js"></script><script src="/ui.js"></script><script src="/app.js"></script></body></html>

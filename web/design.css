@@ -1,0 +1,115 @@
+body{background:#f6f8f6;color:#123633;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+.bar{background:#103634;color:white}
+.top,main{max-width:1160px;margin:auto;padding:0 36px}
+.top,nav,.equipment,.infoLine,.values,footer{display:flex;align-items:center;gap:14px}
+.top,.infoLine{justify-content:space-between}
+.top{min-height:82px}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.7px;gap:10px;color:white;margin:0}
+.bar a:hover{text-decoration:none;color:white}
+nav{display:flex;gap:5px}
+nav a{margin:0;color:#d1e4dc;font-weight:600}
+nav a.active,nav a:hover{color:white;background:#29504d}
+.lang #lang{margin:0;padding:9px 10px;background:#1a433e;color:white;border:1px solid #ffffff36;min-width:0;font:inherit}
+main{padding-top:42px;padding-bottom:38px}
+p,small{color:#516c68}
+header{margin-bottom:26px}
+header .primary{background:#baf48b;color:#103634;border:0;padding:13px 20px;font-size:16px;border-radius:12px}
+header .primary:hover{color:#103634;background:#a5e572}
+#summary{margin:2px 0 0 4px;font-size:16px}
+#summary:before,.symbol:after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#c48420}
+#summary:before{margin-right:9px}
+#summary.healthy:before{background:#148762;box-shadow:0 0 0 4px #dcefe4}
+#settingsBack{display:inline-block;margin-bottom:8px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #499787;outline-offset:3px}
+footer{padding:16px;flex-wrap:wrap}
+footer small{color:#566a67;margin:0}
+footer small:last-child{margin-left:auto}
+.settingsList,.guide,#access>article,#connections>article,#diagnostics>article{max-width:800px;margin:12px auto}
+.settingsList a,summary{display:block;color:#164e45;cursor:pointer;font-weight:650;padding:16px 8px;border-radius:12px;font-size:17px}
+.settingsList a:hover,summary:hover{background:#f0f7f4;text-decoration:none}
+.settingsList a:after,summary:after{content:'›';float:right;font-size:21px}
+.settingsList a:after{margin-top:-35px}
+.settingsList a small{font-weight:400;margin:4px 18px 0 0}
+details[open]>summary:after{transform:rotate(90deg)}
+details{border-top:1px solid #dfece7;margin-top:8px}
+details a{margin-left:20px}
+#diagnostics .facts,#diagnostics b{color:#20463e}
+.facts{flex-wrap:wrap;gap:16px;margin:12px 0}
+.facts div{padding:0}
+.mapBox{padding:0;background:radial-gradient(#d5e5dd .95px,transparent 1px) 0 0/19px 19px,#f9fcfa;color:inherit;border:1px solid #d4e3db;border-radius:22px}
+#map{display:flex;justify-content:space-around;min-height:426px;max-height:none;overflow:visible;padding:48px 4%;gap:48px;isolation:isolate}
+#map>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;stroke:#489c7f;pointer-events:none}
+#map .quality1{stroke:#c87722;stroke-dasharray:6 6}
+#map .quality2{stroke:#759688}
+.branch{display:flex;flex-direction:column;justify-content:center;gap:32px;flex:1;min-width:0;max-width:252px}
+.equipment{min-width:0;font:inherit;text-align:left;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+.equipment .caption{min-width:0}
+.equipment small{font-size:14px;font-weight:400;margin:2px 0 0;white-space:normal}
+.equipment strong{font-size:17px;font-weight:650;letter-spacing:-.3px}
+#map .equipment{width:100%;flex-direction:column;justify-content:center;text-align:center;gap:10px;min-height:146px;background:white;border-radius:18px;border:1px solid #cddfd6;box-shadow:0 4px 14px #133d3210,0 1px 1px #133d3212;padding:17px 9px}
+#map .equipment:hover,.equipment:hover{background:#effaf4;border-color:#449a81}
+.symbol{display:grid;place-items:center;flex:none;width:50px;height:50px;background:#e4f2ee;color:#176358;border-radius:15px;position:relative}
+.symbol:after{position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border:2px solid white}
+.online .symbol:after{background:#15916a}
+.offline .symbol:after{background:#b54831}
+.symbol svg{width:30px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.symbol.sensor{background:#fff1df;color:#ad6218}
+#mapNote{text-align:center;font-size:16px;margin-bottom:5px}
+#unlinked{display:flex;flex-wrap:wrap;gap:12px}
+#unlinked:empty,#liveSteps:empty{display:none}
+#unlinked button{max-width:100%}
+.stamp button{background:transparent;border:0;color:#216453}
+.stamp small{margin:0}
+#map.stacked{flex-direction:column;padding:22px 14px 22px 40px;gap:20px}
+#map.stacked .branch{flex:none;gap:20px;max-width:none}
+#map.stacked .equipment{flex-direction:row;justify-content:flex-start;min-height:88px;text-align:left;padding:14px}
+.routeVia{color:#247062}
+#list .equipment{width:100%;padding:16px 5px;border:none;border-bottom:1px solid #edf2ef;border-radius:0}
+.measurements{margin-left:auto;font-size:15px;color:#245e55;font-weight:600;text-align:right}
+#routerDevices .row>div:not(.routerActions){flex:1}
+#routerDevices .row .symbol{margin:0}
+#card{width:min(465px,94vw);padding:26px}
+#cardName{overflow-wrap:anywhere}
+#cardBody p{overflow-wrap:anywhere}
+.infoLine{border-top:1px solid #e0ebe6;padding:14px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.values{align-items:stretch;flex-wrap:wrap;margin:18px 0}
+.values div{background:#edf6f1;border-radius:14px;padding:13px;flex:1}
+.values small{margin:0}
+.values strong{display:block;font-size:23px}
+#cardBody input{width:100%}
+#guideProgress{font-weight:600}
+#liveSteps{padding:14px 0;line-height:2}
+.complete{color:#146c53}
+.pending{color:#5d6c68}
+#advance{margin:12px 0}
+#phoneGuide #phoneSteps .step{margin-bottom:10px}
+#phoneGuide .step>span{display:none}
+#phoneGuide .step{display:block}
+#phoneGuide #hostBle{display:block;margin:10px 0}
+#devices #coverage{margin:5px 0}
+@media(max-width:800px){
+ .top,main{padding-left:16px;padding-right:16px}
+ main{padding-top:24px}
+ .top{flex-wrap:wrap;gap:10px;padding-block:14px}
+ nav a{padding:10px}
+}
+@media(max-width:690px){
+ .top nav{order:3;flex:1 0 100%;justify-content:space-between}
+ .top nav a{font-size:14px;flex:1;justify-content:center;padding:9px 5px}
+ .brand{font-size:20px}
+ header{align-items:stretch;flex-direction:column;gap:14px}
+ header .end,header button{width:100%}
+ #summary{font-size:14px}
+ .symbol{width:40px;height:40px}
+ #list .equipment{flex-wrap:wrap;gap:8px}
+ #list .caption{max-width:calc(100% - 50px)}
+ .measurements{margin-left:48px;text-align:left;font-size:14px}
+ #card{padding:18px}
+ .values div{padding:10px}
+ .values strong{font-size:19px}
+ #routerDevices .row{flex-wrap:wrap;gap:10px}
+ #routerDevices .routerActions{flex-direction:row;flex-wrap:wrap;margin-left:auto}
+ #routerDevices .row>div:not(.routerActions){min-width:130px}
+ #tools .usbButtons{flex-wrap:wrap}
+ footer{display:flex}
+}

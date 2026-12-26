@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-const identity=mac=>/^[0-9a-f]{16}$/i.test(mac)&&!/^0{16}$/.test(mac)?createHash('sha256').update('ThreadDock:'+mac.toLowerCase()).digest('hex').slice(0,32):null
+export const identity=mac=>/^[0-9a-f]{16}$/i.test(mac)&&!/^(0{16}|f{16})$/i.test(mac)?createHash('sha256').update('ThreadDock:'+mac.toLowerCase()).digest('hex').slice(0,32):null
 // Parse only radio facts needed by the dashboard. Never forward raw CLI output.
 export const pipe='/run/td-mesh.sock'
 const rows=s=>s.split(/\r?\n/).filter(l=>l.trim().startsWith('|')).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()))
@@ -74,4 +74,18 @@ export function targetFor(snapshot,child,localIP){
  const ip=localIP.match(/^(fd[0-9a-f:]+:ff:fe00:)[0-9a-f]{1,4}$/i)
  if(!parent||!ip)throw Error('No remote child')
  return ip[1]+child.slice(2)
+}
+
+// Accept only children already in this router's topology sample.
+export function childDetails(router,table){
+ for(const block of table.split(/(?=^\s*rloc16:)/m)){
+  const fields=block.match(/^\s*rloc16:(0x[0-9a-f]{4})\s+ext-addr:([0-9a-f]{16})\b/i)
+  if(!fields)continue
+  const c=router.children.find(c=>c.rloc===fields[1].toLowerCase())
+  if(!c||Number(c.rloc)>>10!==router.id)continue
+  const age=block.match(/\bage:(\d+)/),signal=block.match(/\brss\s*-\s*ave:(-?\d+)/)
+  c.key=identity(fields[2].toLowerCase())
+  if(age)c.neighborAge=Number(age[1])
+  if(signal&&Number(signal[1])>=-128&&Number(signal[1])<0)c.rssi=Number(signal[1])
+ }
 }

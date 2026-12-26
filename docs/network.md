@@ -8,8 +8,8 @@ Thread carries IPv6 traffic between low-power devices. The USB radio and OpenThr
 
 ## Getting started
 
-1. Open **Getting started** and check **Connect the radio**. If it stays incomplete, verify the [radio](radio.md).
-2. Open **Diagnostics**. Resolve any failed host checks before changing network settings.
+1. Open **Settings → Advanced → Getting started** and check **Connect the radio**. If it stays incomplete, verify the [radio](radio.md).
+2. Open **Settings → Advanced → Maintenance**. Resolve any failed host checks before changing network settings.
 3. Check **Create or join a Thread network**. Pick the matching case below. An attached network with Matter credentials completes this step automatically.
 4. [Pair the first device](pairing.md). The last required check completes when Matter reports a node. The optional [Home Assistant](home-assistant.md) step is separate.
 
@@ -35,6 +35,6 @@ Back up the [data directory](maintenance.md) once setup is complete.
 
 ## Add a router
 
-For a second XIAO ESP32-C6 with the public image, choose **Thread Network → USB setup**. Follow [USB setup and removal](usb.md). **Add router** builds a private image instead. The [router guide](routers.md) explains the firmware, power supply, placement, link measurements and how to verify forwarding. A second USB RCP connected only to a charger cannot route by itself.
+For a second XIAO ESP32-C6 with the public image, choose **Settings → Advanced → Routers and USB → USB setup**. Follow [USB setup and removal](usb.md). **Firmware builder** builds a private image instead. The [router guide](routers.md) explains the firmware, power supply, placement, link measurements and how to verify forwarding. A second USB RCP connected only to a charger cannot route by itself.
 
 [Back to setup](../README.md#install-on-unraid) · [Troubleshooting](troubleshooting.md)

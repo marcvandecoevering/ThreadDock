@@ -40,7 +40,8 @@ with tempfile.TemporaryDirectory() as d:
    other=browser.new_context(ignore_https_errors=True)
    assert other.request.get(url+'/api/routers').status==401
    page.on('dialog',lambda dialog:dialog.accept())
-   page.click('nav a[href="#connections"]')
+   page.click('nav a[href="#settings"]')
+   page.click('a[href="#access"]')
    page.click('#toggleLogin')
    expect(page.locator('#toggleLogin')).to_have_text('Require sign-in')
    assert other.request.get(url+'/api/routers').status==200

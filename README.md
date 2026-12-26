@@ -4,9 +4,11 @@
 
 [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
-![ThreadDock overview with a connected Thread network, channel, router count and host checks](docs/images/overview.png)
+![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 0.9.0 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 0.9.1 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+
+[Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device on the map for its readings, battery and connection.
 
 ## Start here
 
@@ -62,19 +64,19 @@ Already on an earlier version? Follow [Update and backup](docs/maintenance.md#up
    bash install.sh
    ```
 
-4. Open the address printed by the installer, usually `https://SERVER_IP:8585`. Select **Getting started**. Check the radio and the host, then choose **Create a new network** or **Join an existing network**. If your network is already connected, keep it.
+4. Open the address printed by the installer, usually `https://SERVER_IP:8585`. Select **Settings → Advanced → Getting started**. Check the radio and the host, then choose **Create a new network** or **Join an existing network**. If your network is already connected, keep it.
 5. Wait for **Connected**. Select **Sync credentials to Matter** if offered. Run `bash check.sh` in the installation folder and enable **Autostart** for `threaddock` in Unraid.
 
 The installer builds from source. It reads the server name and address from your host. See [installation options](docs/unraid.md) for multiple addresses or a custom name.
 
 ## Add your first device
 
-1. [Connect Home Assistant](docs/home-assistant.md) to the border router and Matter server shown under **Connections**. Keep your existing Thread network.
+1. [Connect Home Assistant](docs/home-assistant.md) to the border router and Matter server shown under **Settings → Home Assistant**. Keep your existing Thread network.
 2. Open **Devices → Add device → New Matter device**. Choose **Android** or **iOS** and follow the instructions to sync the preferred Thread network to your phone.
 3. Put the device in pairing mode. On your home Wi-Fi, enable Bluetooth and scan the product QR code **in the Home Assistant app** under **Settings → Connectivity → Matter → Add device**.
 4. Return to the open guide. ThreadDock checks for new devices on the shared controller. Select **View devices**, verify the product and test it in Home Assistant. The phone can leave once setup is complete.
 
-**Already paired elsewhere?** Choose **Existing Matter device** and use a fresh sharing code. **Adding a second XIAO?** Choose **Thread Mesh Extender** for [one-time USB setup](docs/usb.md).
+**Already paired elsewhere?** Choose **Existing Matter device** and use a fresh sharing code. **Adding a second XIAO?** Choose **Extra Thread router** for [one-time USB setup](docs/usb.md).
 
 [Detailed phone instructions and other pairing methods](docs/pairing.md) · [Troubleshooting](docs/troubleshooting.md)
 
@@ -94,11 +96,11 @@ The installer builds from source. It reads the server name and address from your
 **Already flashed the public Mesh Extender file? Start at step 2.** A USB charger supplies power. The public file starts without your Thread network.
 
 1. Leave the first radio on Unraid. Flash the [Mesh Extender](#firmware-downloads) on a second board with [ESPHome Web](https://web.esphome.io/). Close the flasher.
-2. Connect the second board to a PC or Mac with a USB data cable. It never needs a USB connection to Unraid. Open **Thread Network → USB setup**. Download the helper and run the commands on the computer with the USB cable.
+2. Connect the second board to a PC or Mac with a USB data cable. It never needs a USB connection to Unraid. Open **Settings → Advanced → Routers and USB → USB setup**. Download the helper and run the commands on the computer with the USB cable.
 3. Check for **READY**, verify the network and port, then type **JOIN**. After the save confirmation, move the board to a charger near the first antenna.
-4. Allow a few minutes. Select **Refresh map**. Look for an attached child or a second router with a link. Thread assigns roles automatically. [Check forwarding and placement](docs/routers.md#5-verify-forwarding).
+4. Allow a few minutes. Select **Refresh map**. Check **Devices** for the extender and confirm it is routing. Thread assigns roles automatically. [Check forwarding and placement](docs/routers.md#5-verify-forwarding).
 
-**Start again** with **Thread Network → Remove router**. The [USB removal guide](docs/usb.md#remove-a-router-and-start-again) explains how to clear one extender with a separate confirmation.
+**Start again** with **Settings → Advanced → Routers and USB → Remove router**. The [USB removal guide](docs/usb.md#remove-a-router-and-start-again) explains how to clear one extender with a separate confirmation.
 
 **Optional private firmware** from [Add router](docs/routers.md) includes credentials and skips USB setup. Keep that file private. Only this method needs the [builder template](docs/firmware.md).
 

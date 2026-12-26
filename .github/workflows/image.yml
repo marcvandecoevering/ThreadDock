@@ -28,6 +28,8 @@ jobs:
           bash ci/mount-test.sh
           bash -n ci/image.sh
           node tests/mesh.mjs
+          node tests/equipment.mjs
+          python3 tests/display_names.py
           node tests/routers.mjs
           node tests/incidents.mjs
           node --test ci/policy.test.mjs

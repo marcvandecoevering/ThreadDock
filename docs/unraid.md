@@ -61,6 +61,6 @@ docker exec threaddock iptables -vnL TD_LAN
 
 Use the firewall tools inside the container for this check. On some hosts, Unraid uses legacy iptables while ThreadDock uses nftables. A missing chain in the host tool alone does not establish whether the rules are active. Check that the dashboard is reachable from a trusted PC and that only the server and the configured Home Assistant host can reach the two controller ports.
 
-A healthy container confirms that the two local APIs respond. Check **Getting started** separately to confirm network membership and device pairing. Enable Unraid Autostart and verify after your next scheduled server restart.
+A healthy container confirms that the two local APIs respond. Check **Settings → Advanced → Getting started** separately to confirm network membership and device pairing. Enable Unraid Autostart and verify after your next scheduled server restart.
 
 [Maintenance and rollback](maintenance.md) · [Troubleshooting](troubleshooting.md)

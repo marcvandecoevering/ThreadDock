@@ -22,7 +22,7 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.0 or later before following the HTTPS steps. Upgrade an existing container in place.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 0.9.1 or later before following the HTTPS steps. Upgrade an existing container in place.
 
 | Field | What to enter |
 | --- | --- |
@@ -39,7 +39,7 @@ Search for **ThreadDock** in **Apps**. Select the template maintained by **marcv
 
 ## After installation
 
-1. Apply the template and enable Autostart in Docker. Complete [secure first login](access.md), then open **Getting started**. Check the radio and diagnostics. If startup fails, check the container log and the paths before changing any network settings.
+1. Apply the template and enable Autostart in Docker. Complete [secure first login](access.md), then open **Settings → Advanced → Getting started**. Check the radio and diagnostics. If startup fails, check the container log and the paths before changing any network settings.
 2. [Create or join one Thread network](network.md). Keep a private backup. A connected network should be reused.
 3. [Connect Home Assistant](home-assistant.md) and [pair a new device](pairing.md) using the Companion app. No Bluetooth adapter on the server is needed for phone setup.
 4. For extra coverage, use **Devices → Add device → Thread Mesh Extender**. The [public USB setup](usb.md) works with the registry image. The optional private firmware builder requires a separate source build with its local template.

@@ -17,7 +17,7 @@ Keep the first board plugged into your server. It is the USB radio for the borde
 
 To start over, see [Remove a router](usb.md#remove-a-router-and-start-again).
 
-Use **Add device** for a Matter product. A dedicated router appears under **Thread Network** and [Devices → Thread routers](router-names.md) and does not add a Matter device or complete the first device checklist item.
+Use **Add device** for a Matter product. A dedicated router appears under **Network** and [Devices → Thread routers](router-names.md) and does not add a Matter device or complete the first device checklist item.
 
 ## 1. Check the first radio
 
@@ -28,7 +28,7 @@ If you want a private image and see **Template unavailable**, complete [the one-
 ## 2. Prepare a private firmware file
 
 1. With the second board unplugged, fit the antenna. For the external antenna, attach the SMA connector to the cable and press the U.FL plug straight down onto the board. Avoid side pressure on the connector.
-2. Select **Thread Network → Add router**. Confirm the network shown in the wizard. Use a XIAO ESP32-C6 with 4 MB flash. Other ESP models and other boards can use different pins.
+2. Select **Settings → Advanced → Routers and USB → Firmware builder**. Confirm the network shown in the wizard. Use a XIAO ESP32-C6 with 4 MB flash. Other ESP models and other boards can use different pins.
 3. Choose **External** for a connected 2.4 GHz U.FL antenna or **Built-in** for the ceramic antenna. The [Seeed RF switch](https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/) is powered by GPIO3 low. The firmware waits 100 ms and sets GPIO14 high for external or low for internal before starting OpenThread.
 4. Read the warning, check **I will keep this file private** and choose **Build & download .bin**. The server uses the active dataset automatically. For the external antenna the file is named `td-extender-external-private.bin`.
 
