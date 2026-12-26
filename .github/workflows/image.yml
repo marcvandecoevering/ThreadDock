@@ -30,6 +30,7 @@ jobs:
       - name: Check source and security policy
         run: |
           bash -n root/start
+          bash ci/mount-test.sh
           bash -n ci/image.sh
           node tests/mesh.mjs
           node tests/routers.mjs
