@@ -10,6 +10,7 @@ function route(){
   else link.removeAttribute('aria-current')
  }
  for(const id of Object.keys(titles))$(id).hidden=id!==page
+ $('viewSwitch').hidden=page!=='network'
  $('settingsBack').hidden=page===top
  $('summary').hidden=top==='settings'
  document.querySelector('header [data-add]').hidden=top==='settings'

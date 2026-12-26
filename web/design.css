@@ -113,3 +113,42 @@ details a{margin-left:20px}
  #tools .usbButtons{flex-wrap:wrap}
  footer{display:flex}
 }
+
+/* Network view switch and router groups */
+#viewSwitch{display:flex;gap:3px;padding:4px;background:#e4ece8;border-radius:12px;width:fit-content}#viewSwitch button{font:600 14px "Segoe UI",sans-serif;background:transparent;color:#42615b;border:0;margin:0;padding:10px 15px;border-radius:9px}
+#viewSwitch button[aria-pressed=true]{color:#fff;background:#175b4e;box-shadow:0 2px 6px #203f3715}
+#groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:18px;align-items:start}
+.routerGroup{border-radius:18px;overflow:hidden;background:white;border:1px solid #d5e3db;box-shadow:0 3px 9px #0f443505}
+.routerGroup button{width:100%;margin:0;display:flex;align-items:center;justify-content:initial;text-align:left;gap:12px;padding:0 16px;border:0;background:white;min-height:45px;font-size:15px;color:#153f3a;border-radius:0;font-weight:500}
+.routerGroup .routerTop{background:#e2f1e9;padding:16px;min-height:83px}
+.routerGroup:first-child .routerTop{background:#d6eddf}
+.routerTop .symbol{background:#ffffffe6;border-radius:12px;width:41px;height:41px}
+.routerTop .symbol svg{width:25px;height:25px}
+.routerTop strong{font-size:17px;display:block}.routerTop small{display:block;color:#42635c;font-size:13px;margin:2px 0 0}.qty{display:grid;place-items:center;min-width:28px;height:28px;font-size:14px;border-radius:50%;margin-left:auto;background:#ffffffc9;font-weight:700}
+.routerGroup .unit{border-top:1px solid #eef2ef;gap:10px;overflow-wrap:anywhere;white-space:normal}.routerGroup button:hover{background:#eef9f4}.unit svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;color:#577b71}
+.unit .temp{color:#ab5a13}.unit .water{color:#3279aa}
+.unit .bars{margin-left:auto;display:inline-flex;height:17px;align-items:end;gap:2px}
+
+#viewSwitch button{white-space:nowrap;line-height:20px}
+#viewSwitch button:hover{background:#d7e5df}
+#suggestCompact{margin:0 0 16px;color:#175b4e;background:#e6f4ec;border:1px solid #cde7da;border-radius:12px;white-space:normal;text-align:left}
+#groups>p{grid-column:1/-1;text-align:center;padding:24px}
+.routerGroup .routerTop{text-align:left;overflow-wrap:anywhere;white-space:normal}
+.routerTop .symbol{flex:none}.routerTop span:nth-child(2){min-width:0}
+.routerGroup button:focus-visible{outline-offset:-3px}
+.routerGroup .unit{padding-block:7px}
+.routerGroup .noUnits{display:block;text-align:center;padding:18px;margin:0}
+.bars{flex:none;min-width:16px;align-items:center;color:#566a67}
+.bars i{background:#208164;display:block;width:4px;border-radius:2px;height:5px}
+.bars i:nth-child(2){height:10px}.bars i:nth-child(3){height:15px}
+.signal2 i{background:#b97214}.signal1 i{background:#b24432}
+.signal2 i:last-child,.signal1 i:not(:first-child){background:#dee5e2}
+.signalKey{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;font-size:14px;margin:16px 0 0;color:#526962}
+.signalKey span:before{content:'';display:inline-block;width:9px;height:9px;background:#208164;border-radius:50%;margin-right:5px}
+.signalKey span:nth-child(2):before{background:#b97214}
+.signalKey span:nth-child(3):before{background:#b24432}
+.signalKey span:last-child:before{content:'—';background:none;width:auto;height:auto}
+#signalKey:not([hidden])+#mapNote{margin-top:5px;font-size:14px}
+@media(min-width:801px) and (max-width:920px){header .end{gap:7px}#viewSwitch button{padding-inline:10px}}
+@media(max-width:800px){header:has(#viewSwitch:not([hidden])){flex-wrap:wrap}header:has(#viewSwitch:not([hidden])) .end{width:100%;justify-content:space-between}}
+@media(max-width:690px){#viewSwitch{width:100%;margin-bottom:5px}#viewSwitch button{flex:1}.signalKey{gap:10px;font-size:13px}}

@@ -77,19 +77,22 @@ def frontend():
   page.on('pageerror',lambda e: errors.append(str(e)))
   page.set_default_timeout(5000)
   extra=[]
+  large=False
   def fixture(route):
    response=route.fetch()
    d=response.json()
    d['checks']={k:True for k in d['checks']}
    d['ip']='192.0.2.24'
    d['time']=time.time()*1000
-   if d['matter'] and extra:d['matter']['nodes'].extend(extra)
+   if large:d['matter']['nodes']=extra
+   elif d['matter'] and extra:d['matter']['nodes'].extend(extra)
    route.fulfill(json=d)
   page.route('**/api/status',fixture)
   sample=json.loads(subprocess.check_output(['node','tests/mesh.mjs','--fixture'],cwd=root))
   def routers(route):
    d=route.fetch().json()
    d['incidents']=[dict(key=d['routers'][1]['key'],start=1700000000000,returned=1700001440000,routing=1700001500000)]
+   if large:d['routers']=sample['routers'];d['incidents']=[]
    for r in d['routers']:
     r.update(state='online',role='Leader' if r['local'] else 'Router',rssi=-56 if r['id']==21 else None)
    route.fulfill(json=d)
@@ -105,6 +108,8 @@ def frontend():
   expect(page.locator('#network')).to_be_visible()
   expect(page.locator('nav a')).to_have_count(3)
   expect(page.locator('#map .equipment')).to_have_count(4)
+  expect(page.locator('#viewMap')).to_have_text('Network map')
+  expect(page.locator('#suggestCompact')).to_be_hidden()
   go('diagnostics')
   expect(page.locator('#name')).to_have_text('Workshop')
   expect(page.locator('#channel')).to_have_text('15')
@@ -334,6 +339,94 @@ def frontend():
   tick()
   expect(page.locator('#unlinked')).to_contain_text('Duplicate')
   expect(page.locator('#map')).not_to_contain_text('Bath sensor')
+  page.click('#viewCompact')
+  expect(page.locator('#groups')).not_to_contain_text('Bath sensor')
+  expect(page.locator('#unlinked')).to_contain_text('Duplicate')
+  page.evaluate("localStorage.removeItem('td-network-view')")
+  extra.clear()
+  large=True
+  labels=['Leader','Router Beneden','Router Boven']
+  groups=[
+   ['Voordeur','Beweging hal','Temp-Gang','Achterdeur','Lekkage bijkeuken','Raam keuken'],
+   ['Temp-Woonkamer','Beweging keuken','Raam woonkamer','Deur tuin','Temp-Eetkamer','Lekkage keuken','Knop bank','Temp-Serre'],
+   ['Temp-Logeerkamer','Raam slaapkamer','Temp-Slaapkamer','Beweging overloop','Temp-Werkkamer','Raam zolder']]
+  sample['edges']=[dict(a=17,b=21,q=3),dict(a=17,b=29,q=3)]
+  for i,r in enumerate(sample['routers']):
+   r.update(alias=labels[i],name=labels[i],children=[],via=None,state='online',role='Leader' if not i else 'Router')
+   if i:r.update(direct=True,cost=1,rssi=-56-i*4,neighborAge=1,**{'in':3,'out':3})
+   for j,name in enumerate(groups[i],1):
+    number=len(extra)+1
+    key=f'{number:032x}'
+    q=2 if number in (4,13,16,19) else 3
+    r['children'].append(dict(rloc=f'0x{r["id"]*1024+j:04x}',key=key,quality=q,neighborAge=12,rssi=-64 if q==3 else -78,full=False))
+    model='Klimaatsensor' if name.startswith('Temp') else 'Bewegingssensor' if name.startswith('Beweging') else 'Watersensor' if name.startswith('Lekkage') else 'Draadloze knop' if name.startswith('Knop') else 'Contactsensor'
+    metrics={'battery':91-number%7*3}
+    if name.startswith('Temp'):metrics.update(temperature=round(19+(number%7)*0.45,1),humidity=48+number%17)
+    extra.append(dict(name=name,key=key,id=str(number),ref=key,model=model,metrics=metrics,online=True))
+  sample['time']=time.time()*1000
+  sample['complete']=True
+  page.set_viewport_size(dict(width=1366,height=768))
+  page.reload()
+  expect(page.locator('#map .equipment')).to_have_count(23)
+  expect(page.locator('#viewMap')).to_have_attribute('aria-pressed','true')
+  expect(page.locator('#suggestCompact')).to_be_visible()
+  page.click('#suggestCompact')
+  expect(page.locator('#viewCompact')).to_have_attribute('aria-pressed','true')
+  expect(page.locator('#viewMap')).to_have_text('Netwerkkaart')
+  expect(page.locator('#mapBox')).to_be_hidden()
+  expect(page.locator('.routerGroup')).to_have_count(3)
+  expect(page.locator('.unit')).to_have_count(20)
+  expect(page.locator('#summary')).to_contain_text('3 routers · 20 apparaten')
+  expect(page.locator('.qty')).to_have_text(['6','8','6'])
+  expect(page.locator('#unlinked')).to_be_empty()
+  page.evaluate("window.scrollTo(0,0)")
+  assert page.locator('#groups').evaluate('(g)=>g.getBoundingClientRect().bottom<=innerHeight')
+  if os.environ.get('THREADDOCK_SCREENSHOTS'):
+   page.screenshot(path=root/'docs/images/compact.png',animations='disabled',full_page=True)
+  page.locator('.routerTop').nth(1).click()
+  expect(page.locator('#cardBody')).to_contain_text('Temp-Woonkamer')
+  expect(page.locator('#cardBody')).to_contain_text('Hernoemen')
+  page.click('#closeCard')
+  for name,expected in [('Voordeur','Leader'),('Knop bank','Router Beneden'),('Temp-Logeerkamer','Router Boven')]:
+   page.locator('#groups').get_by_text(name,exact=True).click()
+   expect(page.locator('#cardBody')).to_contain_text(expected)
+   expect(page.locator('#cardBody')).to_contain_text('Batterij')
+   page.click('#closeCard')
+  go('settings')
+  expect(page.locator('#viewSwitch')).to_be_hidden()
+  go('network')
+  page.reload()
+  expect(page.locator('.unit')).to_have_count(20)
+  page.set_viewport_size(dict(width=390,height=844))
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+  page.click('#viewMap')
+  expect(page.locator('#map .equipment')).to_have_count(23)
+  expect(page.locator('#map>svg path')).to_have_count(22)
+  expect(page.locator('#suggestCompact')).to_be_hidden()
+  page.reload()
+  expect(page.locator('#map .equipment')).to_have_count(23)
+  page.click('#viewCompact')
+  extra[-1]['online']=False
+  extra[-2]['name']='Langenaam'*7
+  sample['routers'][1]['children'][0]['quality']=0
+  sample['routers'][1]['children'][1]['quality']=1
+  sample['routers'][2]['children'][0]['neighborAge']=90
+  sample['routers'][1]['children'].append(sample['routers'][0]['children'].pop(0))
+  sample['routers'][1]['children'][-1]['rloc']='0x540f'
+  page.click('#scanMesh')
+  tick()
+  expect(page.locator('.qty')).to_have_text(['5','9','6'])
+  expect(page.locator('.routerGroup').nth(1)).to_contain_text('Voordeur')
+  expect(page.locator('.signal0').first).to_be_visible()
+  expect(page.locator('.signal1')).to_have_count(1)
+  expect(page.locator('#unlinked')).to_contain_text('Raam zolder')
+  expect(page.locator('#unlinked')).to_contain_text('Temp-Logeerkamer')
+  expect(page.locator('#groups')).not_to_contain_text('Temp-Logeerkamer')
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+  page.click('#viewMap')
+  expect(page.locator('#map')).not_to_contain_text('Temp-Logeerkamer')
+  expect(page.locator('#unlinked')).to_contain_text('Temp-Logeerkamer')
+  print('Passed compact and map views, 3 routers and 20 devices, persistence, route changes and stale reports')
   assert not errors,errors
   browser.close()
 if __name__=='__main__':

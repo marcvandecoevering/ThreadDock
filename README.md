@@ -6,9 +6,11 @@
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 1.0.1 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 1.0.2 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
 [Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
+
+**Network map or Compact** · Follow measured links on the map or group devices by router with signal bars. Use the switch next to **Add device**. Your browser remembers the choice. [See the three-router example with 20 devices](docs/dashboard.md#network-map-or-compact).
 
 ## First installation on Unraid
 

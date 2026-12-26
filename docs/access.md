@@ -1,6 +1,6 @@
 # Secure setup and migration from 0.4.x
 
-ThreadDock 1.0.1 uses HTTPS for port 8585. Back up the entire installation and keep the previous image. Do not update unattended. Select a dedicated trusted network. Guest clients must not have access.
+ThreadDock 1.0.2 uses HTTPS for port 8585. Back up the entire installation and keep the previous image. Do not update unattended. Select a dedicated trusted network. Guest clients must not have access.
 
 The first radio guide and its public firmware are available on the permitted LAN without a sign-in. In guide-only mode the controller services and dashboard APIs are absent. After assigning the USB radio, verify the certificate and complete enrollment below.
 

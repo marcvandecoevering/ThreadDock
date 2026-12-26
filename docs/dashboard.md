@@ -10,13 +10,23 @@ Choose **English** or **Nederlands** in the top bar. Your browser remembers the 
 
 ![Example device details](images/card.png)
 
+## Network map or Compact
+
+On **Network** (**Netwerk**), switch between **Network map** (**Netwerkkaart**) and **Compact** beside **Add device**. The map opens by default. From nine attached devices onward, ThreadDock suggests Compact until you choose a view. Each browser remembers that choice for this dashboard. Switching views does not change any network settings.
+
+- **Network map** draws the measured links. Follow a line to find the router reporting a sensor.
+- **Compact** groups devices under their reporting router. The number in each header counts attached devices, including unnamed Thread endpoints. Select the header to inspect the router, or a device to see readings, battery and connection details. On narrow screens the groups stack vertically.
+- Three green bars mean good link quality, two amber bars mean fair and one red bar means weak. A dash means no current quality reading. A device without a confirmed identity or route stays separate until the next reliable observation.
+
+![Compact view with three routers and twenty simulated devices](images/compact.png)
+
 ## First radio
 
 Choose **Settings → First radio** (**Instellingen → Eerste radio**) or open `/radio` on your own ThreadDock server. The guide is also available on the sign-in page and in **Getting started**. It contains the USB RCP download, antenna instructions, port helper and network checks. The browser processes the port locally. Flashing a new XIAO uses ESPHome Web on a computer. ThreadDock never flashes a board automatically.
 
 ## How names work
 
-Use ThreadDock **1.0.1** with [integration **0.5.2**](router-names.md#optional-home-assistant-integration). Replace the whole component and restart Home Assistant. Its Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. The initial sync takes the custom device name from Home Assistant, including the name saved there during phone setup. This supersedes older local aliases. Names in a separate phone ecosystem, entity labels and room assignments are outside this sync.
+Use ThreadDock **1.0.2** with [integration **0.5.2**](router-names.md#optional-home-assistant-integration). Replace the whole component and restart Home Assistant. Its Matter integration must point to the same host at `ws://SERVER_IP:5580/ws`. The initial sync takes the custom device name from Home Assistant, including the name saved there during phone setup. This supersedes older local aliases. Names in a separate phone ecosystem, entity labels and room assignments are outside this sync.
 
 - **From Home Assistant** rename the Matter device. Open **Network** and select it to check the synchronized name. A newly paired device may show its product name until the first sync.
 - **From ThreadDock** select a linked device → **Rename** → **Save name**. The device card shows a pending message until Home Assistant reports the new name back. Allow one or two polling cycles for the change and confirmation. During startup this can take longer than a minute. **Use default** clears the custom device name on both sides. Each system then chooses its own product label.

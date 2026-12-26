@@ -56,42 +56,125 @@ function mapLabel(r){
  const device=data?.matter?.nodes.find(n=>association(n)?.r===r&&!association(n).c)
  return r.alias||device?.name||routerLabel(r)
 }
+let networkView='map',explicitView=false
+try{
+ const saved=localStorage.getItem('td-network-view')
+ if(['map','compact'].includes(saved)){networkView=saved;explicitView=true}
+}catch{}
+function chooseView(view){
+ networkView=view
+ explicitView=true
+ try{localStorage.setItem('td-network-view',view)}catch{}
+ drawMap()
+}
+byId('viewMap').onclick=()=>chooseView('map')
+byId('viewCompact').onclick=()=>chooseView('compact')
+byId('suggestCompact').onclick=()=>chooseView('compact')
+
+const devicePaths={temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9m6-12h3m-3 4h2',water:'M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2M8 15q0 3 3 3',contact:'M4 3h9v18H4zM16 7h4v10h-4zM8 12H9',move:'M7 17a6 6 0 0 1 0-10m10 0a6 6 0 0 1 0 10M5 4a10 10 0 0 0 0 16M19 4a10 10 0 0 1 0 16M10 12a2 2 0 1 1 4 0a2 2 0 1 1-4 0',knop:'M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10',other:'M3 6l9-4 9 4v12l-9 4-9-4z M3 6l9 5 9-5 M12 11v11'}
+function compactIcon(n){
+ const model=n?.model||''
+ const kind=iconFor(n||{})==='sensor'||/temperature|thermometer|klimaatsensor/i.test(model)?'temp':
+  /water leak|watersensor|lekkage/i.test(model)?'water':
+  /door sensor|contact sensor|contactsensor|door.window/i.test(model)?'contact':
+  /motion|occupancy|bewegingssensor/i.test(model)?'move':
+  /button|draadloze knop/i.test(model)?'knop':'other'
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+ svg.setAttribute('class',kind);svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24')
+ path.setAttribute('d',devicePaths[kind]);svg.append(path)
+ return svg
+}
+function signalBars(q){
+ const bars=el('span','','bars signal'+q)
+ bars.title=quality(q)
+ bars.setAttribute('aria-hidden','true')
+ if(q)bars.append(el('i'),el('i'),el('i'))
+ else bars.textContent='—'
+ return bars
+}
+function compactGroup(r,link){
+ const group=el('div','','routerGroup'),h=el('button','','routerTop online'),cap=el('span')
+ const name=mapLabel(r)
+ const subtitle=r.local?radioText(r):tr('Link to ','Verbinding met ')+mapLabel(link.parent)
+ cap.append(el('strong',name),el('small',subtitle))
+ const qty=r.children.length
+ const count=el('span',String(qty),'qty')
+ count.title=tr('Connected devices','Verbonden apparaten')
+ h.setAttribute('aria-label',name+' · '+subtitle+' · '+count.title+' '+qty)
+ h.append(tile(r.local?'server':'router'),cap,count)
+ h.dataset.mapId='r'+r.id
+ h.onclick=()=>openRouter(r)
+ group.setAttribute('role','group');group.setAttribute('aria-label',name)
+ group.append(h)
+ if(!qty)group.append(el('small',tr('No devices reported','Geen apparaten gemeld'),'noUnits'))
+ return group
+}
+function compactRow(n,label,q,open,key){
+ const b=el('button','','unit')
+ b.dataset.mapId=key
+ b.append(compactIcon(n),el('span',label),signalBars(q))
+ b.setAttribute('aria-label',label+' · '+tr('Link quality','Verbindingskwaliteit')+' '+quality(q))
+ b.onclick=open
+ return b
+}
+// Both views use the same measured tree and the same identity checks.
+function tree(routers,root){
+ const links=new Map([[root.id,{level:0}]]),ordered=[root]
+ for(const r of ordered){
+  for(const edge of mesh.edges.filter(e=>e.a===r.id||e.b===r.id)){
+   const id=edge.a===r.id?edge.b:edge.a
+   const dest=routers.find(d=>d.id===id)
+   if(!dest||links.has(id)||dest.unconfirmed)continue
+   links.set(id,{parent:r,level:links.get(r.id).level+1,q:edge.q})
+   ordered.push(dest)
+  }
+ }
+ return {ordered,links}
+}
 function drawMap(){
- const area=byId('map'),other=byId('unlinked')
- if(!area)return
+ const area=byId('map'),other=byId('unlinked'),groups=byId('groups')
+ const compact=networkView==='compact'
  const selected=document.activeElement?.dataset?.mapId
- area.replaceChildren();other.replaceChildren()
  const nodes=data?.matter?.nodes||[]
- const waiting=nodes.filter(n=>!association(n))
+ byId('viewMap').setAttribute('aria-pressed',String(!compact))
+ byId('viewCompact').setAttribute('aria-pressed',String(compact))
+ byId('mapBox').hidden=compact;groups.hidden=!compact
+ byId('suggestCompact').hidden=true
+ byId('signalKey').hidden=true
+ area.replaceChildren();groups.replaceChildren();other.replaceChildren()
  const fresh=mesh&&Date.now()-mesh.time<75000&&statusAvailable&&connected(data?.thread)
- if(!fresh){
-  area.append(el('p',tr('Waiting for a current network map…','Wachten op een actuele netwerkkaart…')))
+ const routers=mesh?.routers||[],root=routers.find(r=>r.local)
+ if(!fresh||!root){
+  ;(compact?groups:area).append(el('p',tr('Waiting for a current network map…','Wachten op een actuele netwerkkaart…')))
   set('mapNote',tr('Check the radio under Settings if this continues.','Controleer de radio bij Instellingen als dit aanhoudt.'))
+  set('mapClock','')
   return
  }
- const routers=mesh.routers
- const root=routers.find(r=>r.local)
- if(!root)return
- const known=new Map(),edges=[],layers=[],queue=[root]
+ const {ordered,links}=tree(routers,root)
+ const known=new Map(),edges=[],layers=[],children=new Map(),waiting=[]
+ for(const n of nodes){
+  const hit=association(n)
+  if(!hit||!links.has(hit.r.id))waiting.push(n)
+  else if(hit.c)children.set(hit.c,n)
+ }
+ const total=ordered.reduce((count,r)=>count+r.children.length,0)
+ byId('suggestCompact').hidden=explicitView||compact||total<9
+ byId('signalKey').hidden=!compact||!total
  function add(b,key,level,parent,q){
   b.dataset.mapId=key
   known.set(key,b)
   ;(layers[level]??=[]).push(b)
-  if(parent)edges.push({a:parent,b,key,q})
+  if(parent)edges.push({a:parent,b,q})
  }
- const visited=new Set([root.id])
- const levels=new Map([[root.id,0]])
- // Show a readable spanning tree. The full neighbor graph stays under connection details.
- for(const r of queue){
-  const level=levels.get(r.id)
-  const b=cardButton(mapLabel(r),radioText(r),r.local?'server':'router','online',()=>openRouter(r))
-  add(b,'r'+r.id,level)
-  for(const edge of mesh.edges.filter(e=>e.a===r.id||e.b===r.id)){
-   const id=edge.a===r.id?edge.b:edge.a
-   const dest=routers.find(d=>d.id===id)
-   if(!dest||visited.has(id)||dest.unconfirmed)continue
-   visited.add(id);queue.push(dest);levels.set(id,level+1)
-   edges.push({a:b,id,q:edge.q})
+ for(const r of ordered){
+  const link=links.get(r.id)
+  if(compact){
+   const group=compactGroup(r,link)
+   groups.append(group)
+   known.set('r'+r.id,group.firstElementChild)
+  }else{
+   const b=cardButton(mapLabel(r),radioText(r),r.local?'server':'router','online',()=>openRouter(r))
+   add(b,'r'+r.id,link.level,link.parent&&known.get('r'+link.parent.id),link.q)
   }
  }
  for(const r of routers){
@@ -101,15 +184,39 @@ function drawMap(){
    continue
   }
   for(const c of r.children){
-   const n=nodes.find(d=>association(d)?.c===c)
-   const level=levels.get(r.id)+1
+   const n=children.get(c)
    const router=inventory.find(item=>c.key&&item.key===c.key)
-   const b=n?cardButton(n.name,product(n),iconFor(n),'online',()=>openNode(n)):
-    cardButton(router?.name||tr('Thread device','Thread-apparaat'),router?tr('Not routing','Stuurt geen verkeer door'):tr('Identity unknown','Naam onbekend'),'device','unknown',()=>openRouter(r))
-   add(b,n?'d'+n.id:'c'+c.rloc,level,parent,c.quality)
+   const label=n?.name||router?.name||tr('Thread device','Thread-apparaat')
+   const detail=n?product(n):router?tr('Not routing','Stuurt geen verkeer door'):tr('Identity unknown','Naam onbekend')
+   const open=n?()=>openNode(n):()=>openRouter(r)
+   const key=n?'d'+n.id:'c'+c.rloc
+   const q=c.neighborAge>=75?0:c.quality||0
+   if(compact){
+    const row=compactRow(n,label,q,open,key)
+    row.title=detail+' · '+quality(q)
+    parent.parentElement.append(row)
+    known.set(key,row)
+   }else add(cardButton(label,detail,n?iconFor(n):'device',n?'online':'unknown',open),key,links.get(r.id).level+1,parent,q)
   }
  }
- for(const d of waiting)other.append(cardButton(d.name,deviceInfo(d),iconFor(d),d.online?'unknown':'offline',()=>openNode(d)))
+ for(const d of waiting){
+  const info=association(d)?tr('Route unknown','Route onbekend'):deviceInfo(d)
+  const b=cardButton(d.name,info,iconFor(d),d.online?'unknown':'offline',()=>openNode(d))
+  b.dataset.mapId='d'+d.id
+  known.set(b.dataset.mapId,b)
+  other.append(b)
+ }
+ if(!compact)drawBranches(area,layers,edges)
+ if(selected)known.get(selected)?.focus({preventScroll:true})
+ const n=nodes.length===1&&nodes[0],hit=n&&association(n)
+ let note=tr('Select a device for readings and connection details.','Kies een apparaat voor metingen en verbindingsgegevens.')
+ if(hit?.c&&links.has(hit.r.id))note=n.name+tr(' is connected to ',' is verbonden met ')+mapLabel(hit.r)+' · '+quality(hit.c.quality)
+ if(waiting.length)note=tr('Devices without a confirmed route are shown below.','Apparaten zonder bevestigde route staan hieronder.')
+ if(!mesh.complete)note=tr('Some connections could not be verified.','Enkele verbindingen konden niet worden bevestigd.')
+ set('mapNote',note)
+ set('mapClock',tr('Updated ','Bijgewerkt om ')+clock(mesh.time))
+}
+function drawBranches(area,layers,edges){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.setAttribute('aria-hidden','true');area.append(svg)
  for(const group of layers){
@@ -119,7 +226,7 @@ function drawMap(){
  const bounds=area.getBoundingClientRect()
  const mobile=area.classList.contains('stacked')
  for(const e of edges){
-  const target=e.b||known.get('r'+e.id)
+  const target=e.b
   if(!target)continue
   const p=e.a.getBoundingClientRect(),q=target.getBoundingClientRect()
   let x=p.right-bounds.left,y=p.top+p.height/2-bounds.top,X=q.left-bounds.left,Y=q.top+q.height/2-bounds.top
@@ -135,14 +242,6 @@ function drawMap(){
    label.append(el('small','↳ '+e.a.querySelector('strong').textContent,'routeVia'))
   }
  }
- if(selected)known.get(selected)?.focus({preventScroll:true})
- const n=nodes.length===1&&nodes[0],hit=n&&association(n)
- let note=tr('Select a device for readings and connection details.','Kies een apparaat voor metingen en verbindingsgegevens.')
- if(hit?.c)note=n.name+tr(' is connected to ',' is verbonden met ')+mapLabel(hit.r)+' · '+quality(hit.c.quality)
- if(waiting.length)note=tr('Devices without a confirmed route are shown below.','Apparaten zonder bevestigde route staan hieronder.')
- if(!mesh.complete)note=tr('Some connections could not be verified.','Enkele verbindingen konden niet worden bevestigd.')
- set('mapNote',note)
- set('mapClock',tr('Updated ','Bijgewerkt om ')+clock(mesh.time))
 }
 const card=byId('card'),body=byId('cardBody')
 byId('closeCard').onclick=()=>card.close()

@@ -30,7 +30,7 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 1.0.1 or later before following the HTTPS steps. Upgrade an existing container in place.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 1.0.2 or later before following the HTTPS steps. Upgrade an existing container in place.
 
 If Apps does not list ThreadDock yet, download the official XML linked above. Save it as `/boot/config/plugins/dockerMan/templates-user/my-threaddock.xml` on Unraid and select it under **Docker → Add Container**. Use this method for a first installation only. Keep the existing template and its settings on an installed system.
 
