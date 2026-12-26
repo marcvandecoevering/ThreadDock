@@ -20,7 +20,7 @@ if(/^[a-z0-9][a-z0-9_.-]*$/.test(host)&&!isIPv4(host)){
  allowedHosts.add(host)
  if(!host.includes('.'))allowedHosts.add(host+'.local')
 }
-const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js','network.js','design.css','ui.js','language.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript','text/javascript','text/css','text/javascript','text/javascript'][i]]]))
+const files=new Map(['index.html','app.js','style.css','mark.svg','setup.js','vendor/jsQR.js','network.js','design.css','ui.js'].map((name,i)=>['/'+name, [read(new URL(name,import.meta.url)),['text/html','text/javascript','text/css','image/svg+xml','text/javascript','text/javascript','text/javascript','text/css','text/javascript'][i]]]))
 const text=v=>String(v??'').replace(/[\x00-\x1f]/g,'').slice(0,100)
 async function matter(){
  try{

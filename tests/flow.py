@@ -73,7 +73,7 @@ def frontend():
  errors=[]
  with sync_playwright() as pw:
   browser=pw.chromium.launch()
-  page=browser.new_page(viewport={'width':1366,'height':920})
+  page=browser.new_page(locale='nl-NL',viewport={'width':1366,'height':920})
   page.on('pageerror',lambda e: errors.append(str(e)))
   page.set_default_timeout(5000)
   extra=[]
@@ -83,6 +83,7 @@ def frontend():
    d=response.json()
    d['checks']={k:True for k in d['checks']}
    d['ip']='192.0.2.24'
+   if os.environ.get('THREADDOCK_SCREENSHOTS'):d['builder']=True
    d['time']=time.time()*1000
    if large:d['matter']['nodes']=extra
    elif d['matter'] and extra:d['matter']['nodes'].extend(extra)
@@ -254,8 +255,8 @@ def frontend():
   page.locator('#addRouter').click()
   expect(page.locator('#makeFirmware')).to_be_disabled()
   expect(page.locator('#routerDialog .step > span')).to_have_text(['1','2','3'])
+  shot('builder')
   if (root/'firmware/router-base.bin').exists():
-   shot('builder')
    page.locator('#privateFile').check()
    with page.expect_download() as save:
     page.locator('#makeFirmware').click()
@@ -325,15 +326,20 @@ def frontend():
   expect(page.locator('#cardBody')).to_contain_text('Router 21')
   expect(page.locator('#cardBody')).to_contain_text('22.5')
   page.click('#closeCard')
-  page.select_option('#lang','nl')
-  expect(page.locator('#title')).to_have_text('Mijn netwerk')
+  # A former Dutch selection and a Dutch browser must both keep the UI in English.
+  page.evaluate("localStorage.setItem('td-language','nl')")
+  page.reload()
+  expect(page.locator('html')).to_have_attribute('lang','en')
+  expect(page.locator('html')).to_have_attribute('translate','no')
+  expect(page.locator('#lang')).to_have_count(0)
+  expect(page.locator('#title')).to_have_text('My network')
   expect(page.locator('#map')).to_contain_text('Bath sensor')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.locator('#map .sensor').click()
-  expect(page.locator('#cardBody')).to_contain_text('Luchtvochtigheid')
-  expect(page.locator('#cardBody')).to_contain_text('gesynchroniseerd met Home Assistant')
-  page.get_by_role('button',name='Hernoemen',exact=True).click()
-  expect(page.locator('#cardBody')).to_contain_text('Entiteits-ID’s blijven gelijk')
+  expect(page.locator('#cardBody')).to_contain_text('Humidity')
+  expect(page.locator('#cardBody')).to_contain_text('Name synced with Home Assistant')
+  page.get_by_role('button',name='Rename',exact=True).click()
+  expect(page.locator('#cardBody')).to_contain_text('Entity IDs stay the same')
   page.click('#closeCard')
   extra.append(dict(extra[0],id='53',name='Duplicate'))
   tick()
@@ -345,11 +351,11 @@ def frontend():
   page.evaluate("localStorage.removeItem('td-network-view')")
   extra.clear()
   large=True
-  labels=['Leader','Router Beneden','Router Boven']
+  labels=['Leader','Downstairs router','Upstairs router']
   groups=[
-   ['Voordeur','Beweging hal','Temp-Gang','Achterdeur','Lekkage bijkeuken','Raam keuken'],
-   ['Temp-Woonkamer','Beweging keuken','Raam woonkamer','Deur tuin','Temp-Eetkamer','Lekkage keuken','Knop bank','Temp-Serre'],
-   ['Temp-Logeerkamer','Raam slaapkamer','Temp-Slaapkamer','Beweging overloop','Temp-Werkkamer','Raam zolder']]
+   ['Front door','Motion hall','Temp-Hall','Back door','Leak utility room','Kitchen window'],
+   ['Temp-Living room','Motion kitchen','Living room window','Garden door','Temp-Dining room','Leak kitchen','Sofa button','Temp-Sunroom'],
+   ['Temp-Guest room','Bedroom window','Temp-Bedroom','Motion landing','Temp-Office','Attic window']]
   sample['edges']=[dict(a=17,b=21,q=3),dict(a=17,b=29,q=3)]
   for i,r in enumerate(sample['routers']):
    r.update(alias=labels[i],name=labels[i],children=[],via=None,state='online',role='Leader' if not i else 'Router')
@@ -359,7 +365,7 @@ def frontend():
     key=f'{number:032x}'
     q=2 if number in (4,13,16,19) else 3
     r['children'].append(dict(rloc=f'0x{r["id"]*1024+j:04x}',key=key,quality=q,neighborAge=12,rssi=-64 if q==3 else -78,full=False))
-    model='Klimaatsensor' if name.startswith('Temp') else 'Bewegingssensor' if name.startswith('Beweging') else 'Watersensor' if name.startswith('Lekkage') else 'Draadloze knop' if name.startswith('Knop') else 'Contactsensor'
+    model='Climate sensor' if name.startswith('Temp') else 'Motion sensor' if name.startswith('Motion') else 'Water leak sensor' if name.startswith('Leak') else 'Wireless button' if name.endswith('button') else 'Contact sensor'
     metrics={'battery':91-number%7*3}
     if name.startswith('Temp'):metrics.update(temperature=round(19+(number%7)*0.45,1),humidity=48+number%17)
     extra.append(dict(name=name,key=key,id=str(number),ref=key,model=model,metrics=metrics,online=True))
@@ -372,11 +378,11 @@ def frontend():
   expect(page.locator('#suggestCompact')).to_be_visible()
   page.click('#suggestCompact')
   expect(page.locator('#viewCompact')).to_have_attribute('aria-pressed','true')
-  expect(page.locator('#viewMap')).to_have_text('Netwerkkaart')
+  expect(page.locator('#viewMap')).to_have_text('Network map')
   expect(page.locator('#mapBox')).to_be_hidden()
   expect(page.locator('.routerGroup')).to_have_count(3)
   expect(page.locator('.unit')).to_have_count(20)
-  expect(page.locator('#summary')).to_contain_text('3 routers · 20 apparaten')
+  expect(page.locator('#summary')).to_contain_text('3 routers · 20 devices')
   expect(page.locator('.qty')).to_have_text(['6','8','6'])
   expect(page.locator('#unlinked')).to_be_empty()
   page.evaluate("window.scrollTo(0,0)")
@@ -384,13 +390,13 @@ def frontend():
   if os.environ.get('THREADDOCK_SCREENSHOTS'):
    page.screenshot(path=root/'docs/images/compact.png',animations='disabled',full_page=True)
   page.locator('.routerTop').nth(1).click()
-  expect(page.locator('#cardBody')).to_contain_text('Temp-Woonkamer')
-  expect(page.locator('#cardBody')).to_contain_text('Hernoemen')
+  expect(page.locator('#cardBody')).to_contain_text('Temp-Living room')
+  expect(page.locator('#cardBody')).to_contain_text('Rename')
   page.click('#closeCard')
-  for name,expected in [('Voordeur','Leader'),('Knop bank','Router Beneden'),('Temp-Logeerkamer','Router Boven')]:
+  for name,expected in [('Front door','Leader'),('Sofa button','Downstairs router'),('Temp-Guest room','Upstairs router')]:
    page.locator('#groups').get_by_text(name,exact=True).click()
    expect(page.locator('#cardBody')).to_contain_text(expected)
-   expect(page.locator('#cardBody')).to_contain_text('Batterij')
+   expect(page.locator('#cardBody')).to_contain_text('Battery')
    page.click('#closeCard')
   go('settings')
   expect(page.locator('#viewSwitch')).to_be_hidden()
@@ -407,7 +413,7 @@ def frontend():
   expect(page.locator('#map .equipment')).to_have_count(23)
   page.click('#viewCompact')
   extra[-1]['online']=False
-  extra[-2]['name']='Langenaam'*7
+  extra[-2]['name']='Long name'*7
   sample['routers'][1]['children'][0]['quality']=0
   sample['routers'][1]['children'][1]['quality']=1
   sample['routers'][2]['children'][0]['neighborAge']=90
@@ -416,16 +422,16 @@ def frontend():
   page.click('#scanMesh')
   tick()
   expect(page.locator('.qty')).to_have_text(['5','9','6'])
-  expect(page.locator('.routerGroup').nth(1)).to_contain_text('Voordeur')
+  expect(page.locator('.routerGroup').nth(1)).to_contain_text('Front door')
   expect(page.locator('.signal0').first).to_be_visible()
   expect(page.locator('.signal1')).to_have_count(1)
-  expect(page.locator('#unlinked')).to_contain_text('Raam zolder')
-  expect(page.locator('#unlinked')).to_contain_text('Temp-Logeerkamer')
-  expect(page.locator('#groups')).not_to_contain_text('Temp-Logeerkamer')
+  expect(page.locator('#unlinked')).to_contain_text('Attic window')
+  expect(page.locator('#unlinked')).to_contain_text('Temp-Guest room')
+  expect(page.locator('#groups')).not_to_contain_text('Temp-Guest room')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.click('#viewMap')
-  expect(page.locator('#map')).not_to_contain_text('Temp-Logeerkamer')
-  expect(page.locator('#unlinked')).to_contain_text('Temp-Logeerkamer')
+  expect(page.locator('#map')).not_to_contain_text('Temp-Guest room')
+  expect(page.locator('#unlinked')).to_contain_text('Temp-Guest room')
   print('Passed compact and map views, 3 routers and 20 devices, persistence, route changes and stale reports')
   assert not errors,errors
   browser.close()

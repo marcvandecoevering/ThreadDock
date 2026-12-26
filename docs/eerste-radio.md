@@ -4,7 +4,7 @@
 
 De eerste **XIAO ESP32-C6** blijft via USB op de Unraid-server aangesloten. ThreadDock gebruikt hem als radio. De server maakt daarmee de verbinding tussen je thuisnetwerk en Thread. Je hebt hiervoor geen telefoon, QR-code of tweede ESP nodig.
 
-**Liever direct in ThreadDock?** Laat bij een nieuwe installatie de standaardwaarde van **USB Thread radio** staan. Vul de overige Unraid-velden in, kies **Apply** en open **WebUI**. De ingebouwde gids levert het firmwarebestand en berekent de USB-instelling. Bewerk vervolgens dezelfde container om de echte poort in te vullen. Voor een bestaande installatie open je **Instellingen → Eerste radio**. Laat een werkende poort staan.
+**Liever direct in ThreadDock?** Laat bij een nieuwe installatie de standaardwaarde van **USB Thread radio** staan. Vul de overige Unraid-velden in, kies **Apply** en open **WebUI**. De ingebouwde gids levert het firmwarebestand en berekent de USB-instelling. Bewerk vervolgens dezelfde container om de echte poort in te vullen. Voor een bestaande installatie open je **Settings → First radio**. Laat een werkende poort staan.
 
 ## 1. Bereid de radio voor op je computer
 
@@ -35,6 +35,6 @@ Geen nieuwe regel? Controleer de datakabel en de USB-poort. Zorg dat een virtuel
 ## 3. Controleer de radio in ThreadDock
 
 1. Vul de [overige Unraid-instellingen](community-apps.md#fill-in-the-template) in en kies **Apply**. Volg de [eerste aanmelding](access.md).
-2. Open **Instellingen → Geavanceerd → Aan de slag → Radio aansluiten**. Wacht op **De USB-radio reageert.** Controleer zelf de antenne en vink de bevestiging aan. De software kan de antennekabel niet detecteren.
-3. Controleer de server. Bij **Een Thread-netwerk maken of gebruiken** kies je **Nieuw netwerk maken** voor een eerste netwerk. Kies **Bestaand netwerk gebruiken** als je de gegevens van een bestaand netwerk hebt. Is je netwerk al verbonden? Laat het staan.
-4. Open **Netwerk**. Zodra de serverradio online staat en het netwerk verbonden is, kun je **Apparaat toevoegen** gebruiken voor bijvoorbeeld een Matter-sensor. Voor een [extra Thread-router](usb.md) gebruik je een tweede bordje.
+2. Open **Settings → Advanced → Getting started → Connect the radio**. Wacht op **OpenThread is responding through the USB radio.** Controleer zelf de antenne en vink de bevestiging aan. De software kan de antennekabel niet detecteren.
+3. Controleer de server. Bij **Create or join a Thread network** kies je **Create a new network** voor een eerste netwerk. Kies **Join an existing network** als je de gegevens van een bestaand netwerk hebt. Is je netwerk al verbonden? Laat het staan.
+4. Open **Network**. Zodra de serverradio online staat en het netwerk verbonden is, kun je **Add device** gebruiken voor bijvoorbeeld een Matter-sensor. Voor een [extra Thread-router](usb.md) gebruik je een tweede bordje.

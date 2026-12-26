@@ -9,7 +9,6 @@ body{background:#f6f8f6;color:#123633;font:16px/1.45 "Segoe UI",system-ui,sans-s
 nav{display:flex;gap:5px}
 nav a{margin:0;color:#d1e4dc;font-weight:600}
 nav a.active,nav a:hover{color:white;background:#29504d}
-.lang #lang{margin:0;padding:9px 10px;background:#1a433e;color:white;border:1px solid #ffffff36;min-width:0;font:inherit}
 main{padding-top:42px;padding-bottom:38px}
 p,small{color:#516c68}
 header{margin-bottom:26px}

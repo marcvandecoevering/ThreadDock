@@ -29,11 +29,11 @@ function tile(kind){
  svg.append(path);box.append(svg)
  return box
 }
-const fmt=(n,unit)=>Number.isFinite(n)?n.toLocaleString(nl?'nl-NL':'en-GB')+unit:null
-const metricList=n=>[fmt(n.metrics?.temperature,' °C'),fmt(n.metrics?.humidity,'%'),fmt(n.metrics?.battery,'% '+tr('battery','batterij'))].filter(Boolean)
-const product=n=>n.model&&n.model!==n.name?n.model:n.vendor||tr('Matter device','Matter-apparaat')
+const fmt=(n,unit)=>Number.isFinite(n)?n.toLocaleString('en-GB')+unit:null
+const metricList=n=>[fmt(n.metrics?.temperature,' °C'),fmt(n.metrics?.humidity,'%'),fmt(n.metrics?.battery,'% battery')].filter(Boolean)
+const product=n=>n.model&&n.model!==n.name?n.model:n.vendor||'Matter device'
 const iconFor=n=>n.metrics?.temperature!=null||n.metrics?.humidity!=null?'sensor':'device'
-function quality(q){return [tr('Unknown','Onbekend'),tr('Weak','Zwak'),tr('Fair','Redelijk'),tr('Good','Goed')][q||0]}
+function quality(q){return ['Unknown','Weak','Fair','Good'][q||0]}
 function cardButton(name,detail,kind,status,click){
  const b=el('button','','equipment '+status)
  const title=el('span','','caption')
@@ -44,13 +44,13 @@ function cardButton(name,detail,kind,status,click){
 }
 function deviceInfo(n){
  const hit=association(n)
- if(!statusAvailable)return tr('Status unknown','Status onbekend')
+ if(!statusAvailable)return 'Status unknown'
  if(!n.online)return 'Offline'
- if(!hit)return tr('Connection unknown','Verbinding onbekend')
- return hit.c?tr('Via ','Via ')+routerLabel(hit.r):tr('Thread router','Thread-router')
+ if(!hit)return 'Connection unknown'
+ return hit.c?'Via '+routerLabel(hit.r):'Thread router'
 }
 function radioText(r){
- return r.local?tr('Thread radio on ','Thread-radio op ')+(data?.serverName||data?.ip||tr('this server','deze server')):tr('Extra router','Extra router')
+ return r.local?'Thread radio on '+(data?.serverName||data?.ip||'this server'):'Extra router'
 }
 function mapLabel(r){
  const device=data?.matter?.nodes.find(n=>association(n)?.r===r&&!association(n).c)
@@ -95,25 +95,25 @@ function signalBars(q){
 function compactGroup(r,link){
  const group=el('div','','routerGroup'),h=el('button','','routerTop online'),cap=el('span')
  const name=mapLabel(r)
- const subtitle=r.local?radioText(r):tr('Link to ','Verbinding met ')+mapLabel(link.parent)
+ const subtitle=r.local?radioText(r):'Link to '+mapLabel(link.parent)
  cap.append(el('strong',name),el('small',subtitle))
  const qty=r.children.length
  const count=el('span',String(qty),'qty')
- count.title=tr('Connected devices','Verbonden apparaten')
+ count.title='Connected devices'
  h.setAttribute('aria-label',name+' · '+subtitle+' · '+count.title+' '+qty)
  h.append(tile(r.local?'server':'router'),cap,count)
  h.dataset.mapId='r'+r.id
  h.onclick=()=>openRouter(r)
  group.setAttribute('role','group');group.setAttribute('aria-label',name)
  group.append(h)
- if(!qty)group.append(el('small',tr('No devices reported','Geen apparaten gemeld'),'noUnits'))
+ if(!qty)group.append(el('small','No devices reported','noUnits'))
  return group
 }
 function compactRow(n,label,q,open,key){
  const b=el('button','','unit')
  b.dataset.mapId=key
  b.append(compactIcon(n),el('span',label),signalBars(q))
- b.setAttribute('aria-label',label+' · '+tr('Link quality','Verbindingskwaliteit')+' '+quality(q))
+ b.setAttribute('aria-label',label+' · Link quality '+quality(q))
  b.onclick=open
  return b
 }
@@ -145,8 +145,8 @@ function drawMap(){
  const fresh=mesh&&Date.now()-mesh.time<75000&&statusAvailable&&connected(data?.thread)
  const routers=mesh?.routers||[],root=routers.find(r=>r.local)
  if(!fresh||!root){
-  ;(compact?groups:area).append(el('p',tr('Waiting for a current network map…','Wachten op een actuele netwerkkaart…')))
-  set('mapNote',tr('Check the radio under Settings if this continues.','Controleer de radio bij Instellingen als dit aanhoudt.'))
+  ;(compact?groups:area).append(el('p','Waiting for a current network map…'))
+  set('mapNote','Check the radio under Settings if this continues.')
   set('mapClock','')
   return
  }
@@ -180,14 +180,14 @@ function drawMap(){
  for(const r of routers){
   const parent=known.get('r'+r.id)
   if(!parent){
-   other.append(cardButton(mapLabel(r),tr('Route unknown','Route onbekend'),'router','unknown',()=>openRouter(r)))
+   other.append(cardButton(mapLabel(r),'Route unknown','router','unknown',()=>openRouter(r)))
    continue
   }
   for(const c of r.children){
    const n=children.get(c)
    const router=inventory.find(item=>c.key&&item.key===c.key)
-   const label=n?.name||router?.name||tr('Thread device','Thread-apparaat')
-   const detail=n?product(n):router?tr('Not routing','Stuurt geen verkeer door'):tr('Identity unknown','Naam onbekend')
+   const label=n?.name||router?.name||'Thread device'
+   const detail=n?product(n):router?'Not routing':'Identity unknown'
    const open=n?()=>openNode(n):()=>openRouter(r)
    const key=n?'d'+n.id:'c'+c.rloc
    const q=c.neighborAge>=75?0:c.quality||0
@@ -200,7 +200,7 @@ function drawMap(){
   }
  }
  for(const d of waiting){
-  const info=association(d)?tr('Route unknown','Route onbekend'):deviceInfo(d)
+  const info=association(d)?'Route unknown':deviceInfo(d)
   const b=cardButton(d.name,info,iconFor(d),d.online?'unknown':'offline',()=>openNode(d))
   b.dataset.mapId='d'+d.id
   known.set(b.dataset.mapId,b)
@@ -209,12 +209,12 @@ function drawMap(){
  if(!compact)drawBranches(area,layers,edges)
  if(selected)known.get(selected)?.focus({preventScroll:true})
  const n=nodes.length===1&&nodes[0],hit=n&&association(n)
- let note=tr('Select a device for readings and connection details.','Kies een apparaat voor metingen en verbindingsgegevens.')
- if(hit?.c&&links.has(hit.r.id))note=n.name+tr(' is connected to ',' is verbonden met ')+mapLabel(hit.r)+' · '+quality(hit.c.quality)
- if(waiting.length)note=tr('Devices without a confirmed route are shown below.','Apparaten zonder bevestigde route staan hieronder.')
- if(!mesh.complete)note=tr('Some connections could not be verified.','Enkele verbindingen konden niet worden bevestigd.')
+ let note='Select a device for readings and connection details.'
+ if(hit?.c&&links.has(hit.r.id))note=n.name+' is connected to '+mapLabel(hit.r)+' · '+quality(hit.c.quality)
+ if(waiting.length)note='Devices without a confirmed route are shown below.'
+ if(!mesh.complete)note='Some connections could not be verified.'
  set('mapNote',note)
- set('mapClock',tr('Updated ','Bijgewerkt om ')+clock(mesh.time))
+ set('mapClock','Updated '+clock(mesh.time))
 }
 function drawBranches(area,layers,edges){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -251,7 +251,7 @@ function detailLine(k,v){
 }
 function technical(parts){
  const d=el('details')
- d.append(el('summary',tr('Technical details','Technische details')),el('p',parts.filter(Boolean).join(' · ')))
+ d.append(el('summary','Technical details'),el('p',parts.filter(Boolean).join(' · ')))
  body.append(d)
 }
 function refreshCard(){
@@ -267,44 +267,44 @@ function refreshCard(){
 function openNode(n){
  card.dataset.ref=n.ref||''
  set('cardName',n.name)
- body.replaceChildren(el('p',product(n)+' · '+(!statusAvailable?tr('Unknown','Onbekend'):n.online?'Online':'Offline')))
+ body.replaceChildren(el('p',product(n)+' · '+(!statusAvailable?'Unknown':n.online?'Online':'Offline')))
  const hit=association(n),m=n.metrics||{},stats=el('div','','values')
- for(const [label,value] of [[tr('Temperature','Temperatuur'),fmt(m.temperature,' °C')],[tr('Humidity','Luchtvochtigheid'),fmt(m.humidity,'%')]]){
+ for(const [label,value] of [['Temperature',fmt(m.temperature,' °C')],['Humidity',fmt(m.humidity,'%')]]){
   if(!value)continue
   const v=el('div');v.append(el('small',label),el('strong',value));stats.append(v)
  }
  if(stats.childElementCount)body.append(stats)
- detailLine(tr('Connected to','Verbonden met'),hit?mapLabel(hit.r):tr('Unknown','Onbekend'))
- if(hit?.c)detailLine(tr('Connection','Verbinding'),quality(hit.c.quality))
- detailLine(tr('Battery','Batterij'),fmt(m.battery,'%'))
- if(n.observed)detailLine(tr('Last observed reading change','Laatste waargenomen wijziging'),new Date(n.observed).toLocaleString(nl?'nl-NL':'en-GB'))
- if(!statusAvailable||!n.online)body.append(el('p',tr('Last known readings.','Laatst bekende meetwaarden.')))
+ detailLine('Connected to',hit?mapLabel(hit.r):'Unknown')
+ if(hit?.c)detailLine('Connection',quality(hit.c.quality))
+ detailLine('Battery',fmt(m.battery,'%'))
+ if(n.observed)detailLine('Last observed reading change',new Date(n.observed).toLocaleString('en-GB'))
+ if(!statusAvailable||!n.online)body.append(el('p','Last known readings.'))
  const syncInfo={
-  pending:tr('Name saved here. Waiting for Home Assistant to confirm.','Naam hier opgeslagen. Wacht op bevestiging van Home Assistant.'),
-  cached:tr('Last confirmed name. Waiting for Home Assistant.','Laatst bevestigde naam. Wacht op Home Assistant.'),
-  conflict:tr('The name changed in Home Assistant as well. Its name was kept.','De naam is ook in Home Assistant gewijzigd. Die naam is aangehouden.'),
-  linked:tr('Name synced with Home Assistant','Naam gesynchroniseerd met Home Assistant')
+  pending:'Name saved here. Waiting for Home Assistant to confirm.',
+  cached:'Last confirmed name. Waiting for Home Assistant.',
+  conflict:'The name changed in Home Assistant as well. Its name was kept.',
+  linked:'Name synced with Home Assistant'
  }
  if(n.sync)body.append(el('p',syncInfo[n.sync]))
- else if(n.fromHA&&!n.alias)body.append(el('p',tr('Name from Home Assistant','Naam uit Home Assistant')))
+ else if(n.fromHA&&!n.alias)body.append(el('p','Name from Home Assistant'))
  technical(['Matter '+n.id,hit?.c?.rloc,fmt(hit?.c?.rssi,' dBm'),hit?.c?.quality?hit.c.quality+'/3':'',n.vendor,n.model])
- const rename=el('button',tr('Rename','Hernoemen'))
+ const rename=el('button','Rename')
  rename.onclick=()=>{
   const input=el('input');input.maxLength=64;input.value=n.name;input.required=true
-  input.setAttribute('aria-label',tr('Device name','Apparaatnaam'))
-  const form=el('form'),buttons=el('div','','actions'),reset=el('button',tr('Use default','Standaardnaam')),save=el('button',tr('Save name','Naam opslaan'),'primary')
+  input.setAttribute('aria-label','Device name')
+  const form=el('form'),buttons=el('div','','actions'),reset=el('button','Use default'),save=el('button','Save name','primary')
   reset.type='button';reset.disabled=!(n.alias||n.sync)
   const error=el('p')
   async function submit(name){
    save.disabled=reset.disabled=true
    try{await action({action:'rename-device',ref:n.ref,name,version:n.nameVersion});card.close();await refresh();const updated=data?.matter?.nodes.find(d=>d.ref===n.ref);if(updated?.sync&&!card.open)openNode(updated)}
-   catch(e){error.textContent=tr('Could not save. Check the name and reopen the device to see the current name.','Opslaan mislukt. Controleer de naam en open het apparaat opnieuw voor de actuele naam.')}
+   catch(e){error.textContent='Could not save. Check the name and reopen the device to see the current name.'}
    finally{save.disabled=false;reset.disabled=!(n.alias||n.sync)}
   }
   form.onsubmit=e=>{e.preventDefault();if(input.value.trim())submit(input.value.trim())}
   reset.onclick=()=>submit('')
   buttons.append(reset,save)
-  form.append(el('p',n.sync?tr('Changes the device name here and in Home Assistant. Entity IDs stay the same. Use default clears the custom name in both.','Wijzigt de apparaatnaam hier en in Home Assistant. Entiteits-ID’s blijven gelijk. Standaardnaam wist de aangepaste naam in beide.'):tr('No two-way connection yet. This name is local until Home Assistant supplies its name.','Nog geen tweerichtingskoppeling. Deze naam is lokaal tot Home Assistant een naam doorgeeft.')),input,error,buttons)
+  form.append(el('p',n.sync?'Changes the device name here and in Home Assistant. Entity IDs stay the same. Use default clears the custom name in both.':'No two-way connection yet. This name is local until Home Assistant supplies its name.'),input,error,buttons)
   body.replaceChildren(form);input.select()
  }
  body.append(rename)
@@ -313,8 +313,8 @@ function openNode(n){
 function openRouter(r){
  delete card.dataset.ref
  set('cardName',mapLabel(r));body.replaceChildren(el('p',radioText(r)))
- detailLine('Status',r.unconfirmed?tr('Unknown','Onbekend'):'Online')
- detailLine(tr('Connected devices','Verbonden apparaten'),r.children.map(c=>attachedName(c)||tr('Thread device','Thread-apparaat')).join(', ')||tr('None reported','Geen gemeld'))
+ detailLine('Status',r.unconfirmed?'Unknown':'Online')
+ detailLine('Connected devices',r.children.map(c=>attachedName(c)||'Thread device').join(', ')||'None reported')
  const device=data?.matter?.nodes.find(n=>association(n)?.r===r&&!association(n).c)
  if(device){
   const show=el('button',device.name);show.onclick=()=>{card.close();openNode(device)};body.append(show)
@@ -322,9 +322,9 @@ function openRouter(r){
  technical([r.leader?'Leader':'Router',r.rloc,fmt(r.rssi,' dBm')])
  const rec=inventory.find(item=>item.key===r.key)
  if(rec){
-  const rename=el('button',tr('Rename','Hernoemen'));rename.onclick=()=>{card.close();renameDevice(rec)};body.append(rename)
+  const rename=el('button','Rename');rename.onclick=()=>{card.close();renameDevice(rec)};body.append(rename)
  }
- const link=el('button',tr('Connection details','Verbindingsdetails'))
+ const link=el('button','Connection details')
  link.onclick=()=>{card.close();selectedRouter=r.id;location.hash='technical';drawMesh()}
  body.append(link);card.showModal()
 }
@@ -337,11 +337,11 @@ function summary(){
  const ok=known&&up===all
  const box=byId('summary')
  box.classList.toggle('healthy',!!ok)
- box.textContent=!known?tr('Checking connections…','Verbindingen controleren…'):
- (ok?tr('All online','Alles online'):up+' / '+all+' online')+' · '+inventory.length+' router'+(inventory.length===1?'':'s')+' · '+nodes.length+tr(nodes.length===1?' device':' devices',nodes.length===1?' apparaat':' apparaten')
+ box.textContent=!known?'Checking connections…':
+ (ok?'All online':up+' / '+all+' online')+' · '+inventory.length+' router'+(inventory.length===1?'':'s')+' · '+nodes.length+(nodes.length===1?' device':' devices')
  if(inventory.some(r=>r.state==='offline'||r.role==='Child')){
   box.classList.remove('healthy')
-  const a=el('a',tr('Check router status →','Controleer de routers →'));a.href='#devices'
+  const a=el('a','Check router status →');a.href='#devices'
   box.append(' · ',a)
  }
 }

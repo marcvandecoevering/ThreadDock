@@ -5,7 +5,7 @@ const name='ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin'
 const firmware=readFileSync(new URL('../firmware/downloads/'+name,import.meta.url))
 if(createHash('sha256').update(firmware).digest('hex')!=='8343fd02404c2a508eb7802d2390e42cb69898626b5cdc0b85a1e6e12aaa20f5')throw Error('USB radio firmware checksum mismatch')
 const assets=new Map()
-for(const [file,type] of Object.entries({'radio.html':'text/html','radio.js':'text/javascript','radio.css':'text/css','language.js':'text/javascript','mark.svg':'image/svg+xml','style.css':'text/css','design.css':'text/css'})){
+for(const [file,type] of Object.entries({'radio.html':'text/html','radio.js':'text/javascript','radio.css':'text/css','mark.svg':'image/svg+xml','style.css':'text/css','design.css':'text/css'})){
  assets.set('/'+file,[readFileSync(new URL(file,import.meta.url)),type])
 }
 export function radioPage(req,res,setup=false){

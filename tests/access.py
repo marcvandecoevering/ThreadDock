@@ -24,12 +24,14 @@ with tempfile.TemporaryDirectory() as d:
   password=secrets.token_urlsafe(24)
   with sync_playwright() as pw:
    browser=pw.chromium.launch()
-   ctx=browser.new_context(ignore_https_errors=True)
+   ctx=browser.new_context(ignore_https_errors=True,locale='nl-NL')
    page=ctx.new_page()
    assert ctx.request.get(url+'/api/status').status==401
    assert ctx.request.get(url+'/api/routers').status==401
    page.goto(url)
    expect(page.locator('#setupCode')).to_be_visible()
+   expect(page.locator('#welcome')).to_have_text('Create your password')
+   expect(page.locator('#enter')).to_have_text('Set password')
    page.fill('#setupCode',(Path(d)/'setup-code').read_text())
    page.fill('#pass',password)
    page.click('#enter')

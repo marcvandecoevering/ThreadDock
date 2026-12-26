@@ -8,7 +8,7 @@ ThreadDock targets x86-64 Unraid. It runs OpenThread, Matter and the dashboard i
 
 ## Connect the first radio
 
-[Find the USB port and check the radio](radio.md#find-your-port) · [Eerste radio aansluiten (NL)](eerste-radio.md)
+[Find the USB port and check the radio](radio.md#find-your-port) · [First radio guide in Dutch](eerste-radio.md)
 
 **New installations** can leave the USB device at `/dev/null:/dev/td-setup`. This placeholder starts only the built-in guide over HTTPS. The server and appdata settings below are still required. Open **WebUI** and follow the four steps. The dashboard, Thread and Matter start after you edit the same container and replace the placeholder with your actual radio mapping. Existing installations must keep their current USB value.
 
@@ -30,7 +30,7 @@ sysctl net/ipv6/conf/br0/{disable_ipv6,autoconf,accept_ra_defrtr,accept_ra,accep
 
 ## Fill in the template
 
-Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 1.0.2 or later before following the HTTPS steps. Upgrade an existing container in place.
+Search for **ThreadDock** in **Apps**. Select the template maintained by **marcvandecoevering**. Use the [official template](https://github.com/marcvandecoevering/unraid-templates/blob/main/templates/threaddock.xml) and `ghcr.io/marcvandecoevering/threaddock:latest`. Verify version 1.0.3 or later before following the HTTPS steps. Upgrade an existing container in place.
 
 If Apps does not list ThreadDock yet, download the official XML linked above. Save it as `/boot/config/plugins/dockerMan/templates-user/my-threaddock.xml` on Unraid and select it under **Docker → Add Container**. Use this method for a first installation only. Keep the existing template and its settings on an installed system.
 

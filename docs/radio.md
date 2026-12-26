@@ -2,7 +2,7 @@
 
 # Prepare the USB radio
 
-[Lees dit in het Nederlands](eerste-radio.md)
+[First radio guide in Dutch](eerste-radio.md)
 
 [Download USB RCP for the external antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) · [Checksums](../firmware/downloads/checksums.sha256)
 

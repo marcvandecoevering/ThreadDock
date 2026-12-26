@@ -1,11 +1,11 @@
-# ThreadDock 1.0.2 verification
+# ThreadDock 1.0.3 verification
 
 Unraid uses one update channel, `latest`. The table separates observed results from additional tests that are still open. Do not mix the HTTPS template, USB helper or integration with older releases. Use one instance per installation.
 
 | Area | Evidence | Additional testing |
 | --- | --- | --- |
 | Network views | Browser tests check 3 routers and 20 simulated devices across both views, saved preference, router changes, stale and duplicate identities, details and mobile layout. | Compare several physical sensors during simultaneous route changes. |
-| First radio | A local test checks the guide without a radio, the firmware checksum, input conversion, language switching, unavailable controller APIs and the transition to protected login. CI also checks the download inside the image. | Confirm the complete fresh-install flow on a second physical Unraid server. |
+| First radio | A local test checks the guide without a radio, the firmware checksum, input conversion, English labels with a Dutch browser and a previous language preference, unavailable controller APIs and the transition to protected login. CI also checks the download inside the image. | Confirm the complete fresh-install flow on a second physical Unraid server. |
 | Router monitoring | A two-board Unraid installation retained its dataset. Both roles and signal returned in Home Assistant. Tests cover incomplete observations, a five-minute alert, restart, rename and two recovery events. | Physically confirm notification delivery and distinguish intermittent radio loss from incomplete scans. |
 | Access | Isolated browser tests exercise TLS, enrollment, login, revocation, open mode and restart. A migration to HTTPS preserved the active dataset. An unauthenticated PC reached the HTTPS setup page, received HTTP 401 for router and status data and could not reach either controller port. The configured Home Assistant host loaded all four integrations and retained both router devices and their existing sensors. | Test certificate renewal separately. |
 | Pairing | Simulated devices exercise phone guidance, manual and QR formats, new node detection, USB safeguards and naming. A real temperature and humidity sensor paired through the Home Assistant app. | Test erase on a spare board. |

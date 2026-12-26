@@ -2,13 +2,13 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and add Matter devices. Use the Home Assistant app for phone setup or pair directly from the dashboard with a compatible server.
 
-[First radio](docs/radio.md) · [Eerste radio aansluiten (NL)](docs/eerste-radio.md) · [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[First radio](docs/radio.md) · [First radio guide in Dutch](docs/eerste-radio.md) · [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
-*Version 1.0.2 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
+*Version 1.0.3 · For x86-64 Unraid. Screenshots use simulated devices and example addresses.*
 
-[Explore the dashboard in English or Dutch](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
+[Explore the dashboard](docs/dashboard.md) · Select a device for readings, battery and connection. With the optional Home Assistant integration 0.5.2, [Matter device names sync in both directions](docs/dashboard.md#how-names-work).
 
 **Network map or Compact** · Follow measured links on the map or group devices by router with signal bars. Use the switch next to **Add device**. Your browser remembers the choice. [See the three-router example with 20 devices](docs/dashboard.md#network-map-or-compact).
 
