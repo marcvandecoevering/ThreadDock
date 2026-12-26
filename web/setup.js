@@ -109,7 +109,15 @@ byId('sync').onclick=()=>configureNetwork('sync')
 
 function phoneStatus(){
  const t=setupStatus?.thread, nodes=setupStatus?.matter?.nodes
- const ready=statusAvailable&&connected(t)&&Array.isArray(nodes)
+ const ready=statusAvailable&&connected(t)&&Array.isArray(nodes)&&setupStatus.matter.credentials
+ const checked=byId('haDone').checked
+ say('pairChecks',!statusAvailable?'Waiting for server status.':!connected(t)?'Connect Thread in Getting started.':
+  !Array.isArray(nodes)?'Check the Matter service in Diagnostics.':!setupStatus.matter.credentials?
+  'Sync Thread credentials with Matter in Getting started.':
+  'Thread and Matter are ready. '+(checked?'You marked Home Assistant as connected.':'Check that Home Assistant uses this Matter server under Connections.'))
+ const discovered=byId('discovered')
+ discovered.hidden=true
+ discovered.replaceChildren()
  byId('phoneSteps').hidden=!ready
  byId('fixSetup').hidden=ready
  say('phoneNetwork',ready?[t.name||'Thread',t.channel&&'Channel '+t.channel].filter(Boolean).join(' · '):
@@ -125,6 +133,15 @@ function phoneStatus(){
  if(!watch||watch.network!==network)watch={network,ids:new Set(nodes.map(n=>n.id)),start:Date.now()}
  const added=nodes.filter(n=>!watch.ids.has(n.id))
  if(added.length){
+  discovered.hidden=false
+  for(const node of added){
+   const line=document.createElement('p')
+   line.textContent=[node.name,node.vendor,node.model,'Node '+node.id,node.online?'Online':'Offline'].filter(Boolean).join(' · ')
+   discovered.append(line)
+  }
+  const note=document.createElement('small')
+  note.textContent='Confirm the identity in Home Assistant and operate the device. A new node alone does not confirm the QR scan. If it is listed, do not pair again.'
+  discovered.append(note)
   const first=added[0]
   const label=added.length===1?first.name+' · Node '+first.id+' · '+(first.online?'Online':'Offline'):added.length+' new Matter devices'
   say('watchText','New on this controller — '+label+'. Check that this is your device.')
@@ -256,6 +273,10 @@ byId('pairForm').onsubmit=async e=>{
   verified=!pairing&&pair.open&&codeBox.value===code
   say('pairResult',result)
   if(pairing)await refresh()
- }catch(err){verified=false;say('pairResult',err.message,true)}
+ }catch(err){
+  verified=false
+  if(pairing)await refresh()
+  say('pairResult',err.message+(pairing?' Check Devices before retrying. If absent, open a fresh pairing window.':''),true)
+ }
  finally{working=false;fields.disabled=false;pairOptions()}
 }

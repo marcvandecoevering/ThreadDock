@@ -243,6 +243,8 @@ def frontend():
   extra.append(dict(id='52',name='Kitchen plug',online=True))
   page.evaluate('document.dispatchEvent(new Event("visibilitychange"))')
   expect(page.locator('#watchText')).to_contain_text('Kitchen plug')
+  expect(page.locator('#discovered')).to_contain_text('Kitchen plug')
+  expect(page.locator('#discovered')).to_contain_text('do not pair again')
   page.locator('#showDevices').click()
   expect(page.locator('#list')).to_contain_text('Kitchen plug')
   page.locator('header [data-add]').click()

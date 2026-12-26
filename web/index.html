@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThreadDock · Network</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
 <body><aside><div class="brand"><img src="/mark.svg" width="40" alt="">ThreadDock</div>
 <nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#network">Thread Network</a><a href="#diagnostics">Diagnostics</a><a href="#activity">Activity</a><a href="#connections">Connections</a><a href="#setup">Getting started</a></nav>
-<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.5.1</small></footer></aside>
+<footer><span class="led"></span> <span id="serverName">Local server</span><small id="ip">Connecting…</small><small>ThreadDock 0.6.0</small></footer></aside>
 <main><header><div><div class="label">HOME NETWORK</div><h1 id="title">Overview</h1></div><div class="end"><button class="primary" id="addRouter" hidden>＋ Add router</button><button class="primary" data-add><span aria-hidden="true">＋</span> Add device</button><small id="time">Connecting…</small><button id="refresh" aria-label="Refresh" title="Refresh">↻</button></div></header>
 <p id="alert" hidden></p>
 <section id="overview">
@@ -86,14 +86,14 @@
 <div class="step"><span>1</span><div><h3>Check Home Assistant</h3>
 <p>Use the Matter server and border router shown in <a href="#connections">Connections</a>. In the Companion app, open Settings → Connectivity → Thread. Check the preferred network.</p>
 <strong id="phoneNetwork"></strong> <a id="fixSetup" href="#setup" hidden>Getting started →</a></div></div>
-<div id="phoneSteps">
+<article id="pairReadiness"><strong>Before scanning</strong><p id="pairChecks"></p><small>Check the preferred Thread network on your phone. The dashboard cannot read phone credentials or verify your Home Assistant settings.</small></article><div id="phoneSteps">
 <div class="step"><span>2</span><div><h3>Sync Thread to your phone</h3>
 <div id="platform" role="group" aria-label="Phone platform"><button id="android" aria-pressed="true">Android</button><button id="ios" aria-pressed="false">iOS</button></div>
 <p id="syncTip"></p></div></div>
 <div class="step"><span>3</span><div><h3>Scan in the Companion app</h3>
 <p>Join your home Wi-Fi and turn on Bluetooth. Put the device in pairing mode near the phone. Open Settings → Connectivity → Matter → Add device → No, it’s new. Scan the product QR code and finish in the app.</p></div></div>
 </div>
-<div class="watch"><div role="status" id="watchText"></div><button id="showDevices" hidden>View devices →</button></div>
+<div id="discovered" hidden></div><div class="watch"><div role="status" id="watchText"></div><button id="showDevices" hidden>View devices →</button></div>
 <button id="hostBle">Use server Bluetooth instead</button>
 </div>
 <form id="pairForm" hidden>
