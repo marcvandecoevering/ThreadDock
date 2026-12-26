@@ -12,7 +12,7 @@ Open **Devices** for the difference between routing and reachable. **Child** mea
 
 After five minutes of continuous confirmed absence, **Activity** records one incident. Gaps and incomplete scans interrupt that timer. The same incident shows when the board reconnects and when forwarding resumes. The latest 80 resolved incidents stay in the dashboard data directory. They survive a restart.
 
-Install the entire matching Home Assistant integration (0.4.2 or newer) using the instructions below. Persistent notifications appear inside Home Assistant without enabling phone pushes. The notification is updated as the router returns. An already resolved incident is not announced on first installation. Keep Home Assistant and the dashboard on the same supported version.
+For ThreadDock 0.9.0, install the bundled Home Assistant integration 0.5.0 using the instructions below. Persistent notifications appear inside Home Assistant without enabling phone pushes. The notification is updated as the router returns. An already resolved incident is not announced on first installation.
 
 ## Choose a name
 
@@ -28,9 +28,9 @@ Names are saved on the server in `dashboard/routers.json` inside the ThreadDock 
 
 Thread routing works without these steps. Install this custom integration to see individual routers in the Home Assistant device registry and follow the names you set in ThreadDock. The integration reads your local inventory. It needs no additional container, cloud account, MQTT broker or Home Assistant token on the server.
 
-1. Install matching versions of ThreadDock and the integration. HTTPS requires integration 0.5.0 or later. Open **Devices** and verify your routers. For automatic sensor renaming, install version **0.3.3** or later of the Home Assistant integration. Existing users should update the full integration folder and restart Home Assistant. Keep the existing configuration entry.
+1. Complete [first login](access.md), set **HA_IP** to the address Home Assistant uses to reach the server, and verify your routers under **Devices**. Keep the existing Home Assistant entry when upgrading. The integration included with ThreadDock 0.9.0 supports HTTPS and automatic sensor renaming.
 2. Back up Home Assistant. Download the [source archive](https://github.com/marcvandecoevering/ThreadDock/archive/refs/heads/main.zip) and review [the integration files](../custom_components/threaddock/manifest.json). Copy the complete `custom_components/threaddock` folder, including `translations`, to the Home Assistant configuration directory. The manifest should be at `/config/custom_components/threaddock/manifest.json`.
-3. Check the configuration and restart Home Assistant once. Under **Settings → Devices & services → Add integration**, search for **ThreadDock**. Enter the private IPv4 address without a port and the current certificate fingerprint. Use the address shown in **Connections**.
+3. Check the configuration and restart Home Assistant once. Under **Settings → Devices & services → Add integration**, search for **ThreadDock**. Enter the private IPv4 address without a port and the current certificate fingerprint. Use the address shown in **Connections**. During an upgrade, Home Assistant can report that this server is already configured. Confirm that the existing entry loads and its sensors update. Do not remove the entry or pair your devices again.
 4. Open **ThreadDock → Devices** in Home Assistant. Look for each router's status sensor and, for remote routers, a signal sensor in dBm. New routers appear automatically. Give the first scan and synchronization about a minute.
 
 Home Assistant polls `https://SERVER_IP:8585/api/routers` every 30 seconds. Enter the SHA-256 certificate fingerprint from Connections. Use [the matching component](access.md) for HTTPS. The server stores its own installation ID. If only its IP changes, add the same server at the new address to update the connection. Preserve the installation ID across upgrades.

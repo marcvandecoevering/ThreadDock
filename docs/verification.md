@@ -5,11 +5,11 @@ The single update channel follows the tested image on latest. Version 1.0 requir
 | Area | Evidence | Still required |
 | --- | --- | --- |
 | 0.4.1 and 0.4.2 | A two-board Unraid installation retained its dataset. Both roles and signal returned in Home Assistant. Tests cover incomplete observations, a five-minute alert, restart, rename and two recovery events. | Physically confirm notification delivery and distinguish intermittent radio loss from incomplete scans. |
-| 0.5 | Isolated browser tests exercise TLS, enrollment, login, revocation, open mode and restart. | Verify controller restrictions on a trusted LAN and migration of a real Home Assistant installation. |
+| 0.5 | Isolated browser tests exercise TLS, enrollment, login, revocation, open mode and restart. A real 0.4.2 → 0.9.0 upgrade preserved the active dataset. An unauthenticated PC reached the HTTPS setup page, received HTTP 401 for router and status data and could not reach either controller port. The configured Home Assistant host loaded all four integrations and retained both router devices and their existing sensors. | Test certificate renewal separately. |
 | 0.6 | Simulated devices exercise phone guidance, manual and QR formats, new node detection, USB safeguards and naming. | Pair a real product, use it after restart, prove its route through the extender, and test erase on a spare board. |
 | 0.7 | A temporary directory and a Docker test double exercise restore confirmation, damaged backups and preservation of old data. | Restore a real paired test system and verify control. |
 | 0.8 | Policy tests cover rejection and improvement. CI starts a TLS dashboard with no physical radio. | Observe scheduled maintenance and a genuine fixable rebuild. Applying a published image is a separate Unraid action. |
-| 0.9 | One template tracks the published image. Review the migration before updating. | Check a clean Apps installation, verify restart with non-default paths, and compare with an upgrade. |
+| 0.9 | One template tracks the published image. The upgrade tested the automatic fallback and a successful retry after correcting the [firewall check](unraid.md#verify). Review the [migration](access.md) before updating. | Check a clean Apps installation, verify restart with non-default paths, and compare with an upgrade. |
 
 ## Release decision
 
