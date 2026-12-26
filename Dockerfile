@@ -1,5 +1,7 @@
 FROM ghcr.io/matter-js/matterjs-server@sha256:b7c58f3b8195b81a4ed344acb4f7faa584b7f62b1a29f6c3fd613ee528a6e6b4 AS matter
 FROM ghcr.io/ownbee/hass-otbr-docker@sha256:72f10a8cc32a269dfb7f2f994ef22b6d1f381eb07992fd66a725e6d39e60963b
+ARG SECURITY_UPDATES=0
+RUN if [ "$SECURITY_UPDATES" = 1 ]; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends upgrade && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
 COPY --from=matter /usr/local/bin/node /usr/local/bin/node
 COPY --from=matter /app /app
 COPY root/ /

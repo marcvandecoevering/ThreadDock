@@ -7,6 +7,17 @@ set -eu
 [[ -c /dev/ttyUSB0 && -c /dev/net/tun ]] || { echo "Missing radio or TUN"; exit 2; }
 # Apply the LAN restrictions before any of the three services can listen.
 : "${LAN_CIDR:?Set LAN_CIDR}"
+if [[ ${THREADDOCK_CA:-0} == 1 ]]; then
+    # Community Apps starts the image directly, bypassing install.sh.
+    [[ -d /td-ipv6 && /td-ipv6/disable_ipv6 -ef "/proc/sys/net/ipv6/conf/$BACKBONE_IF/disable_ipv6" ]] || { echo "Match the IPv6 settings path to the LAN interface"; exit 1; }
+    [[ $(cat /proc/sys/net/ipv6/conf/all/forwarding) == 1 && $(cat /proc/sys/net/ipv4/ip_forward) == 1 ]] || { echo 'Host forwarding is required'; exit 1; }
+    [[ ! -e /sys/class/net/wpan0 ]] || { echo 'Another Thread interface is active'; exit 1; }
+    /usr/local/bin/node /dock/preflight.mjs
+    [[ -d /dashboard && ! -L /dashboard && -d /data && ! -L /data && ! /dashboard -ef /data ]] || { echo 'Check private data paths'; exit 1; }
+    for p in /data/matter /data/thread; do [[ ! -L $p ]] || exit 1; done
+    install -d -m 700 -o 1001 -g 1001 /dashboard
+    export SERVER_HOSTNAME="${HOST_HOSTNAME:-$(hostname -s)}"
+fi
 ensure_rule() {
     local tool=$1
     shift

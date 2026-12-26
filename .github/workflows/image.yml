@@ -1,0 +1,52 @@
+name: Build and maintain ThreadDock
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/image.yml', 'ci/**', 'Dockerfile', '.dockerignore', 'root/**', 'web/**']
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: threaddock-image-publication
+  cancel-in-progress: false
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check source and security policy
+        run: |
+          bash -n root/start
+          bash -n ci/image.sh
+          node tests/mesh.mjs
+          node tests/routers.mjs
+          node --test ci/policy.test.mjs
+          python3 tests/entity_ids.py
+          python3 tests/server_identity.py
+      - name: Scan, rebuild when fixable and promote tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci/image.sh
+      - name: Report blocked publication once
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue='ThreadDock image maintenance needs review'
+          count=$(gh issue list --state open --json title --limit 100 | jq --arg title "$issue" '[.[]|select(.title==$title)]|length')
+          if [ "$count" = 0 ]; then
+            gh issue create --title "$issue" --body "Review the failing checks and upstream fixes before publishing. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
