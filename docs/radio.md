@@ -4,6 +4,8 @@
 
 [First radio guide in Dutch](eerste-radio.md)
 
+[Print and assemble the optional enclosure](../hardware/enclosure/)
+
 [Download USB RCP for the external antenna (.bin)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/firmware/downloads/ThreadDock-XIAO-ESP32C6-USB-RCP-External-Antenna.bin) · [Checksums](../firmware/downloads/checksums.sha256)
 
 For a guided installation, keep the default USB setting on a new Unraid template and open WebUI. On an existing server choose **Settings → First radio**. Keep the current USB mapping.

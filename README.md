@@ -2,7 +2,7 @@
 
 **Run a Thread border router and a Matter controller in one Unraid container.** Map your Thread network, prepare a second XIAO as a mesh extender and add Matter devices. Use the Home Assistant app for phone setup or pair directly from the dashboard with a compatible server.
 
-[First radio](docs/radio.md) · [First radio guide in Dutch](docs/eerste-radio.md) · [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
+[First radio](docs/radio.md) · [First radio guide in Dutch](docs/eerste-radio.md) · [3D print files](hardware/enclosure/) · [Unraid Apps](docs/community-apps.md) · [Manual install](#install-on-unraid) · [Add a device](#add-your-first-device) · [Firmware downloads](#firmware-downloads) · [Add or remove a router](#extend-your-network) · [Name routers](#name-your-routers) · [Detailed guides](#detailed-guides) · [Troubleshooting](docs/troubleshooting.md)
 
 ![A named climate sensor connected through a second router](docs/images/overview.png)
 
@@ -40,6 +40,14 @@ Your **first radio stays connected to the server by USB**. The second board is o
 
 > **Before you install**  
 > Sign-in is on by default. Restrict HTTP and WebSocket controller access to a trusted Home Assistant source address. Keep these ports private. The container uses host networking and changes network settings. Read [network access and recovery](docs/unraid.md) first.
+
+## 3D-printed enclosure
+
+The optional **ThreadDock V2** case fits a XIAO ESP32-C6 with pin headers. Four clips hold the lid in place. Two spring tabs steady the board while leaving the USB-C port and SMA connector accessible.
+
+[![The lid lifts to reveal the XIAO, antenna lead and SMA connector](hardware/enclosure/assembly.gif)](hardware/enclosure/)
+
+[Print files and assembly guide](hardware/enclosure/) · [Nederlandse handleiding](hardware/enclosure/NL.md) · [Animated 3D model (.glb)](https://github.com/marcvandecoevering/ThreadDock/raw/refs/heads/main/hardware/enclosure/ThreadDock-V2.glb)
 
 ## Firmware downloads
 

@@ -4,6 +4,8 @@
 
 De eerste **XIAO ESP32-C6** blijft via USB op de Unraid-server aangesloten. ThreadDock gebruikt hem als radio. De server maakt daarmee de verbinding tussen je thuisnetwerk en Thread. Je hebt hiervoor geen telefoon, QR-code of tweede ESP nodig.
 
+[Zelf de behuizing printen en monteren](../hardware/enclosure/NL.md)
+
 **Liever direct in ThreadDock?** Laat bij een nieuwe installatie de standaardwaarde van **USB Thread radio** staan. Vul de overige Unraid-velden in, kies **Apply** en open **WebUI**. De ingebouwde gids levert het firmwarebestand en berekent de USB-instelling. Bewerk vervolgens dezelfde container om de echte poort in te vullen. Voor een bestaande installatie open je **Settings → First radio**. Laat een werkende poort staan.
 
 ## 1. Bereid de radio voor op je computer
